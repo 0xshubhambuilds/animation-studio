@@ -1,0 +1,12 @@
+{
+ "sample_rate": 48000,
+ "master_samples": 1608000,
+ "decoded_samples": 1608704,
+ "best_lag_samples": 0,
+ "best_lag_ms": 0.0,
+ "decoded_vs_master_snr_db": 36.0,
+ "silence_runs_over_10ms": [],
+ "envelope_50ms_correlation": 0.99999,
+ "envelope_max_abs_diff_db": 0.22,
+ "clipped_samples": 0
+}
