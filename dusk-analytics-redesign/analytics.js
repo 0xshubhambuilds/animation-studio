@@ -454,38 +454,119 @@ function themeButton() {
 }
 function brand(req) {
   return '<a class="brand" href="' + u(req, '/') + '"><span class="brand-icon">' + icon('logo') +
-    '</span><span><span class="brand-name">Dusk Facts</span><span class="brand-sub" style="display:block">Social analytics</span></span></a>';
+    '</span><span class="brand-text"><span class="brand-name">Dusk Facts</span><span class="brand-sub">Creator analytics</span></span></a>';
 }
-function layout(req, sess, title, active, bodyHtml) {
-  const nav = [['/', 'Overview','overview'], ['/accounts', 'Accounts','accounts'], ['/videos', 'Videos','videos'],
-    ['/compare', 'Compare','compare'], ['/activity', 'Activity','activity'], ['/reports', 'Reports','reports'], ['/settings', 'Settings','settings']];
-  const descriptions = {Overview:'Track content performance across your connected accounts.',Accounts:'Manage accounts, connections and synchronization.',Videos:'Explore individual videos and their performance.',Compare:'Compare performance by account and language.',Activity:'Track publishing events and synchronization results.',Reports:'Review and export analytics.',Settings:'Manage integrations, sources and dashboard security.'};
+const NAV = [['/', 'Overview', 'overview'], ['/accounts', 'Accounts', 'accounts'], ['/videos', 'Videos', 'videos'],
+  ['/compare', 'Compare', 'compare'], ['/activity', 'Activity', 'activity'], ['/reports', 'Reports', 'reports'], ['/settings', 'Settings', 'settings']];
+const PAGE_DESCRIPTIONS = {
+  Overview: 'Performance across every connected channel. “—” means unavailable, never zero.',
+  Accounts: 'Channels, connections and sync health.',
+  Videos: 'Every video and reel with its latest metrics.',
+  Compare: 'Channels side by side, by platform, by account and by language.',
+  Activity: 'Publishing events and sync results, newest first.',
+  Reports: 'Totals by platform and exports.',
+  Settings: 'Instagram API tokens, integrations, sync and security.'
+};
+const BRAND_BY_SLUG = { 'dusk-facts': 'dusk', 'twilight-facts': 'twilight', 'midnight-mechanics': 'midnight', 'dusk-facts-in': 'hindi' };
+function brandOfAccount(a) { return BRAND_BY_SLUG[channelInfoForAccount(a).slug] || null; }
+function brandOfSlug(slug) { return BRAND_BY_SLUG[slug] || null; }
+// Per-account health for the header dots, cards and Settings.
+// bad: reconnect needed / token expired or <=3 days; warn: stale (>48h since
+// last success), never synced via the API yet, last sync error, token <=14 days.
+function accountHealth(a) {
+  const now = Date.now();
+  const direct = isIgDirect(a);
+  const ia = a.igApi || {};
+  const exp = direct ? Date.parse(a.oauth.tokenExpiresAt || '') : NaN;
+  if (direct && ia.reconnectNeeded) return { level: 'bad', label: 'Reconnect needed' };
+  if (direct && Number.isFinite(exp) && exp <= now) return { level: 'bad', label: 'Token expired' };
+  if (direct && Number.isFinite(exp) && exp - now <= 3 * 864e5) return { level: 'bad', label: 'Token expires in ' + Math.max(0, Math.floor((exp - now) / 864e5)) + ' day(s)' };
+  const lastOk = Date.parse((direct ? ia.lastSuccessAt : null) || a.lastSyncAt || '') || 0;
+  if (!lastOk) return direct ? { level: 'warn', label: 'Token saved — not synced yet' } : { level: 'idle', label: 'Never synced' };
+  if (now - lastOk > IG_STALE_MS) return { level: 'warn', label: 'Stale since ' + fmtDate(new Date(lastOk).toISOString()), stale: true, staleSince: lastOk };
+  if (a.lastError || (direct && ia.lastError)) return { level: 'warn', label: 'Last sync had a problem' };
+  if (direct && Number.isFinite(exp) && exp - now <= 14 * 864e5) return { level: 'warn', label: 'Token expires in ' + Math.floor((exp - now) / 864e5) + ' days' };
+  return { level: 'ok', label: 'Healthy · synced ' + fmtRelative(lastOk) };
+}
+function healthSummary(accounts) {
+  const items = (accounts || db.accounts).map((a) => ({ acc: a, h: accountHealth(a) }));
+  const counts = { ok: 0, warn: 0, bad: 0, idle: 0 };
+  for (const x of items) counts[x.h.level]++;
+  return { items: items, counts: counts };
+}
+function healthText(counts) {
+  const parts = [];
+  if (counts.ok) parts.push(counts.ok + ' healthy');
+  if (counts.warn) parts.push(counts.warn + ' need attention');
+  if (counts.bad) parts.push(counts.bad + ' failing');
+  if (counts.idle) parts.push(counts.idle + ' not synced');
+  return parts.join(', ') || 'no accounts';
+}
+function healthDots(items, opts) {
+  const o = opts || {};
+  return '<span class="dots" aria-hidden="true">' + items.slice(0, o.max || 12).map((x) =>
+    '<span class="dot ' + x.h.level + (brandOfAccount(x.acc) ? ' b-' + brandOfAccount(x.acc) : '') + '" title="' +
+    esc(accountLabel(x.acc) + ' — ' + x.h.label) + '"></span>').join('') +
+    (items.length > (o.max || 12) ? '<span class="dot-more">+' + (items.length - (o.max || 12)) + '</span>' : '') + '</span>';
+}
+function healthPill(h) {
+  return '<span class="pill ' + esc(h.level) + '">' + '<span class="dot ' + esc(h.level) + '" aria-hidden="true"></span>' + esc(h.label) + '</span>';
+}
+function layout(req, sess, title, active, bodyHtml, opts) {
+  const o = opts || {};
   const flash = sess ? flashes.get(sess.idHash) : null;
   if (sess && flash) flashes.delete(sess.idHash);
-  const navItem = n => '<a href="' + u(req,n[0]) + '" class="nav-item' + (active === n[1] ? ' on" aria-current="page' : '') + '">' + icon(n[2]) + '<span>' + n[1] + '</span></a>';
+  const navItem = (n) => '<a href="' + u(req, n[0]) + '" class="nav-item' + (active === n[1] ? ' on" aria-current="page' : '') + '">' + icon(n[2]) + '<span>' + n[1] + '</span></a>';
+  const tabItem = (n) => '<a href="' + u(req, n[0]) + '" class="tab-item' + (active === n[1] ? ' on" aria-current="page' : '') + '">' + icon(n[2]) + '<span>' + n[1] + '</span></a>';
   const syncAt = db.settings.lastGlobalSyncAt;
-  const initial = sess ? esc(String(sess.username || 'A').slice(0,1).toUpperCase()) : 'A';
+  const running = !!syncState.running;
+  const initial = sess ? esc(String(sess.username || 'A').slice(0, 1).toUpperCase()) : 'A';
+  const hs = sess ? healthSummary() : null;
+  const healthLabel = hs ? 'Account health: ' + healthText(hs.counts) + '. Open accounts.' : '';
+  const heading = esc(active === 'Videos' && title !== 'Videos' ? 'Video analytics' : title);
   return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">' +
-    '<meta name="viewport" content="width=device-width, initial-scale=1">' +
+    '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">' +
+    '<meta name="color-scheme" content="dark light"><meta name="theme-color" content="#07080f">' +
     '<meta name="robots" content="noindex,nofollow"><title>' + esc(title) + ' — Dusk Facts Analytics</title>' +
-    THEME_INIT + '<style>' + CSS + '</style></head><body>' +
-    '<div class="app-shell"><button class="nav-backdrop" type="button" aria-label="Close navigation"></button><aside class="sidebar" id="sidebar">' +
-    '<div class="rowflex" style="flex-wrap:nowrap;gap:0">' + brand(req) + '<button type="button" class="mobile-close icon-btn" aria-label="Close navigation">' + icon('chevron') + '</button></div>' +
-    '<nav aria-label="Main navigation"><div class="nav-group"><div class="nav-label">Workspace</div>' + nav.slice(0,4).map(navItem).join('') +
-    '</div><div class="nav-group" style="margin-top:24px"><div class="nav-label">Management</div>' + nav.slice(4).map(navItem).join('') + '</div></nav>' +
-    '<div class="nav-bottom"><div class="sidebar-status"><div class="status-heading"><span class="status-dot' + (syncAt ? '' : ' idle') + '"></span>' + (syncAt ? 'Last global sync' : 'No global sync yet') + '</div>' +
-    (syncAt ? esc(fmtDate(syncAt)) : 'Connect a source to begin') + '<div style="margin-top:4px">Auto-sync: ' + (db.settings.syncIntervalHours ? 'every ' + esc(db.settings.syncIntervalHours) + 'h' : 'off') + '</div></div>' +
-    (sess ? '<div class="profile"><div class="profile-circle">' + initial + '</div><div style="min-width:0"><div class="profile-name">' + esc(sess.username) + '</div><div class="profile-role">Administrator</div></div>' +
-    '<form class="inline" method="post" action="' + u(req, '/logout') + '">' + csrfField(sess) + '<button class="icon-btn" type="submit" aria-label="Log out" title="Log out">' + icon('logout') + '</button></form></div>' : '') +
-    '</div></aside><div class="workspace"><header class="topbar"><div class="crumb"><button class="icon-btn mobile-menu" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar">' +
-    icon('menu') + '</button><span class="crumb-base">Analytics</span>' + icon('chevron') + '<strong>' + esc(active) + '</strong></div><div class="top-actions">' + themeButton() +
-    (sess ? '<form class="inline" method="post" action="' + u(req, '/sync/all') + '">' + csrfField(sess) + '<button class="sync-btn ghost" type="submit" aria-label="Refresh all" title="Refresh all">' + icon('refresh') + '<span>Refresh all</span></button></form>' : '') +
-    '</div></header><main class="page-' + esc(active.toLowerCase()) + '" id="main-content">' +
-    '<div class="page-heading"><div><h1>' + esc(active === 'Videos' && title !== 'Videos' ? 'Video analytics' : title) + '</h1>' +
-    (title === active && descriptions[active] ? '<p>' + esc(descriptions[active]) + '</p>' : '') + '</div></div>' +
-    (flash ? '<div class="notice" role="status">' + flash + '</div>' : '') + bodyHtml +
-    '<footer class="foot-note">' + icon('shield') + '<span>Private dashboard. “—” = unavailable, not zero. Combined reach is not unique audience reach.</span></footer>' +
-    '</main></div></div><script>' + CLIENT + '</script></body></html>';
+    THEME_INIT + '<style>' + CSS + '</style></head>' +
+    '<body' + (running ? ' data-sync-running="1"' : '') + ' data-sync-status-url="' + esc(u(req, '/sync/status')) + '">' +
+    '<a class="skip-link" href="#main-content">Skip to content</a><div class="nav-progress" aria-hidden="true"></div>' +
+    '<div class="app-shell"><button class="nav-backdrop" type="button" aria-label="Close navigation" tabindex="-1"></button>' +
+    '<aside class="sidebar" id="sidebar" aria-label="Sidebar">' +
+    '<div class="sidebar-top">' + brand(req) + '<button type="button" class="mobile-close icon-btn" aria-label="Close navigation">' + icon('close') + '</button></div>' +
+    '<nav aria-label="Main navigation"><div class="nav-group"><div class="nav-label">Workspace</div>' + NAV.slice(0, 4).map(navItem).join('') +
+    '</div><div class="nav-group"><div class="nav-label">Management</div>' + NAV.slice(4).map(navItem).join('') + '</div></nav>' +
+    '<div class="nav-bottom"><div class="sidebar-status"><div class="status-heading"><span class="dot ' + (running ? 'run' : syncAt ? 'ok' : 'idle') + '" aria-hidden="true"></span>' +
+    (running ? 'Sync running' : syncAt ? 'Last global sync' : 'No global sync yet') + '</div>' +
+    (syncAt ? '<span title="' + esc(fmtDate(syncAt)) + '">' + esc(fmtDate(syncAt)) + '</span>' : 'Connect a source to begin') +
+    '<div class="status-sub">Auto-sync: ' + (db.settings.syncIntervalHours ? 'every ' + esc(db.settings.syncIntervalHours) + 'h' : 'off') + '</div></div>' +
+    (sess ? '<div class="profile"><div class="profile-circle" aria-hidden="true">' + initial + '</div><div class="profile-text"><div class="profile-name">' + esc(sess.username) + '</div><div class="profile-role">Administrator</div></div>' +
+      '<form class="inline" method="post" action="' + u(req, '/logout') + '">' + csrfField(sess) + '<button class="icon-btn ghost-icon" type="submit" aria-label="Log out" title="Log out">' + icon('logout') + '</button></form></div>' : '') +
+    '</div></aside><div class="workspace"><header class="topbar">' +
+    '<div class="topbar-left"><button class="icon-btn mobile-menu" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar">' + icon('menu') + '</button>' +
+    '<div class="crumb"><span class="crumb-base">Analytics</span>' + icon('chevron') + '<strong>' + esc(active || title) + '</strong></div></div>' +
+    '<div class="top-actions">' +
+    (hs && hs.items.length ? '<a class="health" href="' + u(req, '/accounts#health') + '" aria-label="' + esc(healthLabel) + '" title="' + esc(healthText(hs.counts)) + '">' +
+      healthDots(hs.items) + '<span class="health-text">' + esc(hs.counts.bad ? hs.counts.bad + ' failing' : hs.counts.warn ? hs.counts.warn + ' to check' : 'All healthy') + '</span></a>' : '') +
+    (sess ? '<span class="last-sync" title="' + esc(syncAt ? 'Last global sync: ' + fmtDate(syncAt) : 'No global sync yet') + '">' + icon('clock') +
+      '<span class="last-sync-text" data-sync-label>' + esc(running ? 'Syncing…' : syncAt ? 'Synced ' + fmtRelative(syncAt) : 'Not synced') + '</span></span>' : '') +
+    themeButton() +
+    (sess ? '<form class="inline refresh-form" method="post" action="' + u(req, '/sync/all') + '">' + csrfField(sess) +
+      '<button class="btn-refresh' + (running ? ' is-busy' : '') + '" type="submit" aria-label="Refresh all"' + (running ? ' disabled aria-busy="true"' : '') + '>' +
+      icon('refresh') + '<span>' + (running ? 'Syncing…' : 'Refresh all') + '</span></button></form>' : '') +
+    '</div></header>' +
+    (running ? '<div class="sync-banner" role="status"><span class="sync-bar" aria-hidden="true"></span><span>' + icon('refresh', 'spin') +
+      ' <b>' + esc(syncState.label || 'Sync') + '</b> running — <span data-sync-step>' + esc(syncState.step || 'starting') + '</span>. This page refreshes when it finishes.</span></div>' : '') +
+    '<main class="page-' + esc(String(active || 'page').toLowerCase()) + '" id="main-content" tabindex="-1">' +
+    '<div class="page-heading"><div class="page-heading-text"><h1>' + heading + '</h1>' +
+    (title === active && PAGE_DESCRIPTIONS[active] ? '<p>' + esc(PAGE_DESCRIPTIONS[active]) + '</p>' : (o.subtitle ? '<p>' + o.subtitle + '</p>' : '')) + '</div>' +
+    (o.actions ? '<div class="page-actions">' + o.actions + '</div>' : '') + '</div>' +
+    (flash ? '<div class="notice flash" role="status">' + icon('check') + '<div>' + flash + '</div></div>' : '') + bodyHtml +
+    '<footer class="foot-note">' + icon('shield') + '<span>Private dashboard. “—” = unavailable, not zero. Combined reach is not unique audience reach. Dates in IST.</span></footer>' +
+    '</main></div></div>' +
+    (sess ? '<nav class="tabbar" aria-label="Quick navigation">' + NAV.slice(0, 4).map(tabItem).join('') +
+      '<button type="button" class="tab-item tab-more mobile-menu-alt" aria-controls="sidebar" aria-expanded="false">' + icon('menu') + '<span>More</span></button></nav>' : '') +
+    '<script>' + CLIENT + '</script></body></html>';
 }
 function chartMax(values) {
   const max = Math.max(0, ...values.filter(v => v != null && Number.isFinite(Number(v))).map(Number));
@@ -530,8 +611,82 @@ function lineChart(points, opts) {
   const path=coords.map(c=>c.join(',')).join(' ');
   content+='<polyline class="plot-line" points="'+path+'"/>';
   pts.forEach((p,i)=>{const c=coords[i],tip=fmtDate(p.at)+': '+fmtFull(p.value);content+='<g class="plot-point" tabindex="0" role="img" aria-label="'+esc(tip)+'" data-tip="'+esc(tip)+'"><circle class="plot-dot" cx="'+c[0]+'" cy="'+c[1]+'" r="4"/><circle class="plot-hit" cx="'+c[0]+'" cy="'+c[1]+'" r="9"/></g>';});
-  content+='<text class="chart-axis" x="'+L+'" y="'+(H-8)+'">'+esc(new Date(start).toISOString().slice(0,10))+'</text><text class="chart-axis" text-anchor="end" x="'+(W-R)+'" y="'+(H-8)+'">'+esc(new Date(end).toISOString().slice(0,10))+'</text>';
+  content+='<text class="chart-axis" x="'+L+'" y="'+(H-8)+'">'+esc(istDayKey(start))+'</text><text class="chart-axis" text-anchor="end" x="'+(W-R)+'" y="'+(H-8)+'">'+esc(istDayKey(end))+'</text>';
   return '<div class="plot"><svg viewBox="0 0 '+W+' '+H+'" role="group" aria-label="'+esc(o.title||'Growth')+'">'+content+'</svg></div>';
+}
+// Sparklines are inline SVG built on the server from snapshots; a series with
+// fewer than two known points renders an explicit "not enough history" state.
+let sparkSeq = 0;
+function sparkline(series, opts) {
+  const o = opts || {};
+  const W = o.width || 132, H = o.height || 38, P = 3;
+  const vals = series.map((p) => (p.value === null || p.value === undefined || !Number.isFinite(Number(p.value)) ? null : Number(p.value)));
+  const known = vals.filter((v) => v !== null);
+  if (known.length < 2) {
+    return '<span class="spark spark-empty" role="img" aria-label="' + esc((o.label || 'Trend') + ': not enough history yet') + '">' +
+      '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true" focusable="false"><line x1="1" y1="' + (H - P) + '" x2="' + (W - 1) + '" y2="' + (H - P) + '"/></svg>' +
+      '<span class="spark-note">' + esc(o.emptyText || 'Trend after 2+ days of syncs') + '</span></span>';
+  }
+  let min = Math.min.apply(null, known), max = Math.max.apply(null, known);
+  if (o.zeroBased && min > 0) min = 0;
+  if (max === min) { max += 1; min -= 1; }
+  const n = vals.length;
+  const x = (i) => (n === 1 ? W / 2 : P + i * (W - 2 * P) / (n - 1));
+  const y = (v) => H - P - (v - min) / (max - min) * (H - 2 * P);
+  let d = '', area = '', seg = [], lastPt = null;
+  const pt = (p) => p[0].toFixed(1) + ' ' + p[1].toFixed(1);
+  const flush = () => {
+    if (seg.length) {
+      d += 'M' + seg.map(pt).join('L');
+      if (seg.length > 1) area += 'M' + seg[0][0].toFixed(1) + ' ' + (H - P) + 'L' + seg.map(pt).join('L') + 'L' + seg[seg.length - 1][0].toFixed(1) + ' ' + (H - P) + 'Z';
+    }
+    seg = [];
+  };
+  vals.forEach((v, i) => { if (v === null) flush(); else { seg.push([x(i), y(v)]); lastPt = [x(i), y(v)]; } });
+  flush();
+  const first = known[0], last = known[known.length - 1];
+  const fmt = o.format || fmtFull;
+  const aria = (o.label || 'Trend') + ': ' + fmt(first) + ' → ' + fmt(last) + ' (' + (o.span || n + ' days') + ')';
+  const gid = 'sg' + (++sparkSeq);
+  return '<span class="spark' + (o.cls ? ' ' + o.cls : '') + '" role="img" aria-label="' + esc(aria) + '" title="' + esc(aria) + '">' +
+    '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true" focusable="false"><defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1">' +
+    '<stop offset="0" stop-color="currentColor" stop-opacity=".30"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>' +
+    (area ? '<path class="spark-area" d="' + area + '" fill="url(#' + gid + ')"/>' : '') + '<path class="spark-line" d="' + d + '"/>' +
+    (lastPt ? '<circle class="spark-dot" cx="' + lastPt[0].toFixed(1) + '" cy="' + lastPt[1].toFixed(1) + '" r="2.6"/>' : '') + '</svg></span>';
+}
+function sparkBars(series, opts) {
+  const o = opts || {};
+  const W = o.width || 132, H = o.height || 38, P = 2;
+  const vals = series.map((p) => (p.value === null || p.value === undefined || !Number.isFinite(Number(p.value)) ? null : Number(p.value)));
+  const known = vals.filter((v) => v !== null);
+  if (known.length < 2) {
+    return '<span class="spark spark-empty" role="img" aria-label="' + esc((o.label || 'Daily values') + ': not enough history yet') + '">' +
+      '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true" focusable="false"><line x1="1" y1="' + (H - P) + '" x2="' + (W - 1) + '" y2="' + (H - P) + '"/></svg>' +
+      '<span class="spark-note">' + esc(o.emptyText || 'Needs 2+ days of syncs') + '</span></span>';
+  }
+  const max = Math.max(0, ...known), min = Math.min(0, ...known), span = (max - min) || 1;
+  const zeroY = H - P - (0 - min) / span * (H - 2 * P);
+  const bw = (W - 2 * P) / vals.length;
+  let bars = '';
+  vals.forEach((v, i) => {
+    const xx = P + i * bw + bw * 0.15, w = Math.max(1, bw * 0.7);
+    if (v === null) { bars += '<rect class="spark-gap" x="' + xx.toFixed(1) + '" y="' + (zeroY - 0.5).toFixed(1) + '" width="' + w.toFixed(1) + '" height="1"/>'; return; }
+    const yy = H - P - (v - min) / span * (H - 2 * P);
+    const top = Math.min(yy, zeroY), h = Math.max(1, Math.abs(zeroY - yy));
+    bars += '<rect class="spark-bar' + (v < 0 ? ' neg' : '') + '" x="' + xx.toFixed(1) + '" y="' + top.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="1"/>';
+  });
+  const total = known.reduce((a, b) => a + b, 0);
+  const aria = (o.label || 'Daily values') + ': ' + fmtFull(total) + ' over ' + known.length + ' day(s) with data';
+  return '<span class="spark' + (o.cls ? ' ' + o.cls : '') + '" role="img" aria-label="' + esc(aria) + '" title="' + esc(aria) + '">' +
+    '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true" focusable="false">' + bars + '</svg></span>';
+}
+function kpiTile(o) {
+  const na = o.value === '—';
+  return '<div class="kpi' + (o.big ? ' kpi-big' : '') + (o.brand ? ' brand-' + o.brand : '') + (o.cls ? ' ' + o.cls : '') + '">' +
+    '<div class="kpi-head"><span class="kpi-label">' + esc(o.label) + '</span>' + (o.icon ? '<span class="kpi-icon">' + icon(o.icon) + '</span>' : '') + '</div>' +
+    '<div class="kpi-value num' + (na ? ' is-na' : '') + '"' + (o.title || na ? ' title="' + esc(o.title || 'Unavailable (not zero)') + '"' : '') + '>' + esc(o.value) + '</div>' +
+    (o.sub ? '<div class="kpi-sub">' + esc(o.sub) + '</div>' : '') +
+    (o.spark ? '<div class="kpi-spark">' + o.spark + '</div>' : '') + '</div>';
 }
 
 // ---------------------------------------------------------------- domain upserts
@@ -1033,7 +1188,7 @@ function buildMetaAuthUrl(req, state) {
     scope: 'instagram_basic,instagram_manage_insights,pages_show_list,pages_read_engagement',
     state: state
   });
-  return 'https://www.facebook.com/v21.0/dialog/oauth?' + params.toString();
+  return 'https://www.facebook.com/' + GRAPH_VERSION + '/dialog/oauth?' + params.toString();
 }
 async function fetchJson(url, opts, label) {
   const ctrl = new AbortController();
@@ -2000,44 +2155,178 @@ const scheduler = setInterval(() => {
 }, 15 * 60 * 1000);
 if (scheduler.unref) scheduler.unref();
 
+// ---------------------------------------------------------------- series from snapshots
+// Source preference when one video has snapshots from several sources: the
+// most direct source wins for a given day, so gains are never double counted.
+const SOURCE_RANK = ['instagram-api', 'meta-oauth', 'google-oauth', 'zernio', 'agent-push'];
+function srcRank(s) { const i = SOURCE_RANK.indexOf(s); return i < 0 ? SOURCE_RANK.length : i; }
+// Followers per IST day: last known value, carried forward per account. A day
+// is only plotted once every tracked account has data (no fake jumps).
+function followerSeries(accounts, days) {
+  const keys = lastIstDays(days);
+  const ends = keys.map((k) => istDayStartMs(k) + 864e5);
+  const ids = new Set(accounts.map((a) => a.id));
+  const per = new Map();
+  for (const s of db.followerSnapshots) {
+    if (!s || !ids.has(s.accountId) || s.followers === null || s.followers === undefined) continue;
+    const t = Date.parse(s.at), n = Number(s.followers);
+    if (!Number.isFinite(t) || !Number.isFinite(n)) continue;
+    let l = per.get(s.accountId);
+    if (!l) { l = []; per.set(s.accountId, l); }
+    l.push([t, n]);
+  }
+  if (!per.size) return keys.map((k) => ({ day: k, value: null }));
+  const daily = [];
+  for (const l of per.values()) {
+    l.sort((a, b) => a[0] - b[0]);
+    const vals = [];
+    let j = 0, cur = null;
+    for (const e of ends) { while (j < l.length && l[j][0] < e) { cur = l[j][1]; j++; } vals.push(cur); }
+    daily.push(vals);
+  }
+  return keys.map((k, i) => {
+    let sum = 0;
+    for (const vals of daily) { if (vals[i] === null) return { day: k, value: null }; sum += vals[i]; }
+    return { day: k, value: sum };
+  });
+}
+// Views gained per IST day = last snapshot of the day minus last snapshot of
+// the previous day, per video and source (both must exist). Days without two
+// real snapshots stay null; nothing is interpolated.
+function viewsGainedSeries(vids, days) {
+  const keys = lastIstDays(days + 1);
+  const keyIdx = new Map(keys.map((k, i) => [k, i]));
+  const idx = snapshotIndex();
+  const totals = new Array(keys.length).fill(null);
+  for (const v of vids) {
+    const snaps = idx.get(v.id);
+    if (!snaps || snaps.length < 2) continue;
+    const bySrc = new Map();
+    for (const s of snaps) {
+      const val = s.metrics && s.metrics.views;
+      if (val === null || val === undefined || !Number.isFinite(Number(val))) continue;
+      const i = keyIdx.get(istDayKey(Date.parse(s.at)));
+      if (i === undefined) continue;
+      let arr = bySrc.get(s.source);
+      if (!arr) { arr = new Array(keys.length).fill(undefined); bySrc.set(s.source, arr); }
+      arr[i] = Number(val); // sorted ascending: last of the day wins
+    }
+    if (!bySrc.size) continue;
+    const srcs = Array.from(bySrc.keys()).sort((a, b) => srcRank(a) - srcRank(b));
+    for (let i = 1; i < keys.length; i++) {
+      for (const name of srcs) {
+        const arr = bySrc.get(name);
+        if (arr[i] !== undefined && arr[i - 1] !== undefined) { totals[i] = (totals[i] || 0) + (arr[i] - arr[i - 1]); break; }
+      }
+    }
+  }
+  return keys.slice(1).map((k, i) => ({ day: k, value: totals[i + 1] }));
+}
+function publishedSeries(vids, days) {
+  const keys = lastIstDays(days);
+  const counts = new Map(keys.map((k) => [k, 0]));
+  for (const v of vids) {
+    const t = Date.parse(v.publishedAt || '');
+    if (!Number.isFinite(t)) continue;
+    const k = istDayKey(t);
+    if (counts.has(k)) counts.set(k, counts.get(k) + 1);
+  }
+  return keys.map((k) => ({ day: k, value: counts.get(k) })); // a real count: 0 = nothing published
+}
+function videoViewSeries(v, maxPoints) {
+  const snaps = (snapshotIndex().get(v.id) || []).filter((s) => s.metrics && s.metrics.views !== null && s.metrics.views !== undefined);
+  if (!snaps.length) return [];
+  const best = Math.min.apply(null, snaps.map((s) => srcRank(s.source)));
+  let pts = snaps.filter((s) => srcRank(s.source) === best).map((s) => ({ at: s.at, value: Number(s.metrics.views) }));
+  const n = maxPoints || 24;
+  if (pts.length > n) { const step = (pts.length - 1) / (n - 1); pts = Array.from({ length: n }, (_, i) => pts[Math.round(i * step)]); }
+  return pts;
+}
+// Age-matched views: the snapshot closest to 24h / 72h / 7d after publishing,
+// only inside a tolerance window (18–36h, 60–96h, 6–9d). Outside: null.
+const AGE_MARKS = [
+  { key: '24h', ms: 24 * 3600e3, lo: 18 * 3600e3, hi: 36 * 3600e3 },
+  { key: '72h', ms: 72 * 3600e3, lo: 60 * 3600e3, hi: 96 * 3600e3 },
+  { key: '7d', ms: 7 * 864e5, lo: 6 * 864e5, hi: 9 * 864e5 }
+];
+function ageMatchedViews(v) {
+  const pub = Date.parse(v.publishedAt || '');
+  const snaps = snapshotIndex().get(v.id) || [];
+  const out = {};
+  for (const mk of AGE_MARKS) {
+    let best = null;
+    if (Number.isFinite(pub)) {
+      for (const s of snaps) {
+        const val = s.metrics && s.metrics.views;
+        if (val === null || val === undefined || !Number.isFinite(Number(val))) continue;
+        const age = Date.parse(s.at) - pub;
+        if (age < mk.lo || age > mk.hi) continue;
+        const c = { value: Number(val), age: age, d: Math.abs(age - mk.ms), r: srcRank(s.source), source: s.source };
+        if (!best || c.r < best.r || (c.r === best.r && c.d < best.d)) best = c;
+      }
+    }
+    out[mk.key] = best;
+  }
+  return out;
+}
+function median(list) {
+  const a = list.filter((x) => Number.isFinite(x)).sort((x, y) => x - y);
+  if (!a.length) return null;
+  const m = Math.floor(a.length / 2);
+  return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
+}
+function deltaChip(value, base) {
+  if (value === null || value === undefined || base === null || base === undefined || !base) return '';
+  const pct = (value - base) / base * 100;
+  const cls = pct >= 5 ? 'up' : pct <= -5 ? 'down' : 'flat';
+  return '<span class="chip ' + cls + '" title="vs channel median at the same age">' + (pct > 0 ? '+' : pct < 0 ? '−' : '±') + Math.abs(pct).toFixed(0) + '%</span>';
+}
+
 // ---------------------------------------------------------------- pages
 function filterForm(req, q, opts) {
   const o = opts || {};
   const rangeOpts = [['7', 'Last 7 days'], ['30', 'Last 30 days'], ['90', 'Last 90 days'], ['365', 'Last 365 days'], ['all', 'All time']];
   const sel = (name, options, current) => '<select id="filter-' + name + '" name="' + name + '">' + options.map((op) =>
     '<option value="' + esc(op[0]) + '"' + (String(current || '') === String(op[0]) ? ' selected' : '') + '>' + esc(op[1]) + '</option>').join('') + '</select>';
-  return '<form class="filters" method="get" action="' + u(req, o.action || '/') + '">' +
+  const hidden = Object.entries(o.hidden || {}).map(([k, v]) => '<input type="hidden" name="' + esc(k) + '" value="' + esc(v) + '">').join('');
+  return '<form class="filters" method="get" action="' + u(req, o.action || '/') + '">' + hidden +
     '<div><label for="filter-range">Published in</label>' + sel('range', rangeOpts, q.range || '30') + '</div>' +
     '<div><label for="filter-language">Language</label>' + sel('language', [['all', 'All'], ['english', 'English'], ['hindi', 'Hindi'], ['other', 'Other']], q.language || 'all') + '</div>' +
     (o.allAccounts ? '' : '<div><label for="filter-account">Account</label>' + sel('account', [['all', 'All accounts']].concat(db.accounts.map((a) => [a.id, accountLabel(a)])), q.account || 'all') + '</div>') +
-    (o.search ? '<div><label for="filter-search">Search</label><input id="filter-search" type="search" name="search" value="' + esc(q.search || '') + '" placeholder="title or content ID"></div>' : '') +
-    '<div class="filter-actions"><button type="submit">' + icon('filter') + ' Apply filters</button><a class="btn ghost" href="' + u(req,o.action || '/') + '">Reset</a></div></form>' +
-    '<p class="filter-note">Date range filters publish dates. Metrics are lifetime totals, not daily audience activity.</p>';
+    (o.search ? '<div class="filter-search"><label for="filter-search">Search</label><input id="filter-search" type="search" name="search" value="' + esc(q.search || '') + '" placeholder="Title or content ID"></div>' : '') +
+    '<div class="filter-actions"><button type="submit">' + icon('filter') + ' Apply</button><a class="btn ghost" href="' + u(req, o.action || '/') + (o.hidden && o.hidden.view ? '?view=' + encodeURIComponent(o.hidden.view) : '') + '">Reset</a></div></form>' +
+    '<p class="filter-note">The date range filters by publish date. Metrics are lifetime totals, not daily audience activity.</p>';
 }
-function kpi(label, value, sub, symbol) {
-  return '<div class="card kpi' + (symbol?' primary':'') + '"><div class="kpi-top"><div class="label">' + esc(label) + '</div>' +
-    (symbol?'<span class="kpi-icon">'+icon(symbol)+'</span>':'') + '</div><div class="value">' + esc(value) +
-    '</div>' + (sub ? '<div class="sub">' + esc(sub) + '</div>' : '') + '</div>';
+function kpi(label, value, sub, symbol) { // kept for compatibility; renders the new tile
+  return kpiTile({ label: label, value: value, sub: sub, icon: symbol });
 }
 function platformBadge(platform) {
-  const name=String(platform||'unknown').toLowerCase();
-  return '<span class="platform '+(name==='youtube'||name==='instagram'?name:'')+'">'+icon(name==='youtube'||name==='instagram'?name:'videos')+' '+esc(platform||'unknown')+'</span>';
+  const name = String(platform || 'unknown').toLowerCase();
+  const known = name === 'youtube' || name === 'instagram';
+  return '<span class="platform ' + (known ? name : '') + '">' + icon(known ? name : 'videos') + '<span>' + esc(platform || 'unknown') + '</span></span>';
+}
+function thumbHtml(v, cls) {
+  const ph = '<span class="thumb-placeholder' + (cls ? ' ' + cls : '') + '"' + (v.thumbnailUrl ? ' hidden' : '') + '>' + icon('videos') + '</span>';
+  return (v.thumbnailUrl ? '<img class="thumb' + (cls ? ' ' + cls : '') + '" src="' + esc(v.thumbnailUrl) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.hidden=true;this.nextElementSibling.removeAttribute(\'hidden\')">' : '') + ph;
+}
+function metricCell(val, formatted) {
+  return '<td class="metric-cell num" data-kind="number" data-sort-value="' + esc(val === null || val === undefined ? '' : val) + '" title="' +
+    esc(val === null || val === undefined ? 'Unavailable (not zero)' : (String(formatted).includes('%') || /[hms]$/.test(formatted) ? formatted : fmtFull(val))) + '">' + esc(formatted) + '</td>';
 }
 function videoRow(req, v) {
   const acc = findAccountById(v.accountId);
   const m = v.metrics || {};
-  const cell=(v,formatted)=>'<td class="metric-cell" data-kind="number" data-sort-value="'+esc(v==null?'':v)+'" title="'+esc(v==null?'Unavailable':(formatted.includes('%')?formatted:fmtFull(v)))+'">'+esc(formatted)+'</td>';
-  const thumb=v.thumbnailUrl?'<img class="thumb" src="'+esc(v.thumbnailUrl)+'" alt="" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.removeAttribute(\'hidden\')">' : '';
-  return '<tr><td data-sort-value="'+esc(v.title||'')+'"><div class="video-info">'+thumb+'<span class="thumb-placeholder" '+(v.thumbnailUrl?'hidden':'')+'>'+icon('videos')+'</span>'+
-    '<div><a class="video-title" href="'+u(req,'/videos/'+v.id)+'">'+esc(v.title||'(untitled)')+'</a><div class="small">'+platformBadge(v.platform)+' · '+esc(acc?accountLabel(acc):'unknown')+'<br>'+esc(fmtDate(v.publishedAt))+'</div></div></div></td>'+
-    '<td data-sort-value="'+esc(v.language||'')+'">'+langTag(v.language)+'</td>'+
-    cell(m.views,fmtNum(m.views))+cell(m.reach,fmtNum(m.reach))+cell(m.likes,fmtNum(m.likes))+cell(m.comments,fmtNum(m.comments))+cell(m.shares,fmtNum(m.shares))+cell(m.saves,fmtNum(m.saves))+cell(m.engagementRate,fmtPct(m.engagementRate))+'</tr>';
+  return '<tr><td data-sort-value="' + esc(v.title || '') + '"><div class="video-info">' + thumbHtml(v) +
+    '<div class="video-text"><a class="video-title" href="' + u(req, '/videos/' + v.id) + '">' + esc(v.title || '(untitled)') + '</a><div class="small">' + platformBadge(v.platform) + ' · ' + esc(acc ? accountLabel(acc) : 'unknown') + '<br>' + esc(fmtDate(v.publishedAt)) + '</div></div></div></td>' +
+    '<td data-sort-value="' + esc(v.language || '') + '">' + langTag(v.language) + '</td>' +
+    metricCell(m.views, fmtNum(m.views)) + metricCell(m.reach, fmtNum(m.reach)) + metricCell(m.likes, fmtNum(m.likes)) + metricCell(m.comments, fmtNum(m.comments)) +
+    metricCell(m.shares, fmtNum(m.shares)) + metricCell(m.saves, fmtNum(m.saves)) + metricCell(m.engagementRate, fmtPct(m.engagementRate)) + '</tr>';
 }
 function videoTable(req, vids) {
-  if (!vids.length) return '<div class="empty">'+icon('inbox')+'<strong>No videos to show</strong>Sync connected accounts or let a Muse agent report analytics.<br><a class="btn ghost" href="'+u(req,'/settings')+'">Manage connections</a></div>';
-  return '<div class="table-shell" data-video-table><div class="tblwrap video-table"><table><thead><tr>'+
-    ['Video','Language','Views','Reach','Likes','Comments','Shares','Saves','Eng.'].map(t=>'<th scope="col" data-sort>'+t+'</th>').join('')+
-    '</tr></thead><tbody>'+vids.map(v=>videoRow(req,v)).join('')+'</tbody></table></div></div>';
+  if (!vids.length) return '<div class="empty">' + icon('inbox') + '<strong>No videos to show</strong>Sync connected accounts or let a Muse agent report analytics.<br><a class="btn ghost" href="' + u(req, '/settings') + '">Manage connections</a></div>';
+  return '<div class="table-shell" data-video-table><div class="tblwrap video-table"><table><thead><tr>' +
+    ['Video', 'Language', 'Views', 'Reach', 'Likes', 'Comments', 'Shares', 'Saves', 'Eng.'].map((t) => '<th scope="col" data-sort>' + t + '</th>').join('') +
+    '</tr></thead><tbody>' + vids.map((v) => videoRow(req, v)).join('') + '</tbody></table></div></div>';
 }
 function bucketSeries(vids, range) {
   const days = { '7': 7, '30': 30, '90': 90, '365': 365 }[range] || 30;
@@ -2047,8 +2336,9 @@ function bucketSeries(vids, range) {
   if(range==='all' && dates.length)start=new Date(Math.min(now.getTime(),...dates.map(d=>d.getTime())));
   const span=(now-start)/864e5;
   const mode=span<=31?'day':span<=120?'week':'month';
+  const shift=(d)=>new Date(d.getTime()+IST_OFFSET_MS); // bucket by IST calendar
   const floor=d=>{
-    d=new Date(d); d.setUTCHours(0,0,0,0);
+    d=shift(new Date(d)); d.setUTCHours(0,0,0,0);
     if(mode==='week')d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));
     if(mode==='month')d.setUTCDate(1);
     return d;
@@ -2056,8 +2346,8 @@ function bucketSeries(vids, range) {
   const keyOf=d=>floor(d).toISOString().slice(0,mode==='month'?7:10);
   const buckets=new Map();
   const label=k=>mode==='month'?k.slice(2):k.slice(5);
-  for(let d=floor(start),limit=0;d<=now && limit<2400;limit++){
-    const k=keyOf(d);buckets.set(k,{label:label(k),published:0,views:null});
+  for(let d=floor(start),limit=0;d.getTime()-IST_OFFSET_MS<=now.getTime() && limit<2400;limit++){
+    const k=d.toISOString().slice(0,mode==='month'?7:10);buckets.set(k,{label:label(k),published:0,views:null});
     if(mode==='month')d.setUTCMonth(d.getUTCMonth()+1);else d.setUTCDate(d.getUTCDate()+(mode==='week'?7:1));
   }
   for(const v of vids){
@@ -2068,55 +2358,98 @@ function bucketSeries(vids, range) {
   }
   return {mode,rows:Array.from(buckets.entries()).sort((a,b)=>a[0].localeCompare(b[0])).map(e=>e[1])};
 }
+function insightsTable(req, accounts, opts) {
+  const o = opts || {};
+  const rows = accounts.filter((a) => a.metaInsights28d && a.metaInsights28d.metrics);
+  if (!rows.length) return o.emptyHtml || '';
+  const c = (v) => '<td class="num" data-kind="number">' + esc(fmtNum(v)) + '</td>';
+  return '<section class="band" aria-labelledby="ins28-' + (o.id || 'x') + '"><div class="band-head"><div><h2 id="ins28-' + (o.id || 'x') + '">Instagram · last 28 days</h2>' +
+    '<p class="small">Meta account insights — period totals, may lag 48h. Kept separate from lifetime per-video sums.</p></div></div>' +
+    '<div class="tblwrap"><table><thead><tr><th scope="col">Account</th><th scope="col">Views</th><th scope="col">Reach</th><th scope="col">Accounts engaged</th><th scope="col">Interactions</th>' +
+    '<th scope="col">Likes</th><th scope="col">Comments</th><th scope="col">Shares</th><th scope="col">Saves</th><th scope="col">Updated</th></tr></thead><tbody>' +
+    rows.map((a) => {
+      const i = a.metaInsights28d, m = i.metrics;
+      return '<tr><td><span class="acct-cell">' + (brandOfAccount(a) ? '<span class="dot brand b-' + brandOfAccount(a) + '" aria-hidden="true"></span>' : '') + '<b>' + esc(accountLabel(a)) + '</b></span></td>' +
+        c(m.views) + c(m.reach) + c(i.accountsEngaged) + c(i.totalInteractions) + c(m.likes) + c(m.comments) + c(m.shares) + c(m.saves) +
+        '<td class="small" title="' + esc(fmtDate(i.since) + ' → ' + fmtDate(i.until)) + '">' + esc(fmtRelative(i.fetchedAt)) + '</td></tr>';
+    }).join('') + '</tbody></table></div><p class="small">Impressions are not shown: Meta deprecated them. Missing values are “—”, never 0.</p></section>';
+}
 function pageOverview(req, sess, q) {
-  const vids=filterVideos(q),agg=aggregate(vids);
-  const accs=db.accounts.filter(a=>(!q.language||q.language==='all'||a.language===q.language)&&(!q.account||q.account==='all'||a.id===q.account));
-  const followersVals=accs.map(a=>a.followers).filter(x=>x!=null);
-  const followers=followersVals.length?followersVals.reduce((a,b)=>a+b,0):null;
-  const connected=accs.filter(a=>String(a.status).startsWith('connected')).length;
-  const en=aggregate(vids.filter(v=>v.language==='english')),hi=aggregate(vids.filter(v=>v.language==='hindi'));
-  const series=bucketSeries(vids,q.range||'30');
-  const maxLang=Math.max(1,en.views||0,hi.views||0);
-  const languageRow=(label,agg,cls)=>'<div class="lang-overview-row"><div><span class="tag '+cls+'">'+label+'</span><div class="small" style="margin-top:5px">'+agg.videos+' video'+(agg.videos===1?'':'s')+'</div></div><div style="text-align:right"><strong>'+fmtNum(agg.views)+'</strong><div class="small">views</div></div><div class="track '+(cls==='hi'?'hindi':'')+'">'+(agg.views!=null?'<span style="width:'+Math.min(100,Math.max(0,agg.views/maxLang*100))+'%"></span>':'')+'</div></div>';
-  let html='';
-  if(!db.accounts.length||(!db.zernioConnections.length&&!db.videos.length)){
-    html+='<div class="notice warn onboarding"><div><strong class="onboard-title">Connect your first data source</strong>Add a Zernio connection or let your Muse agent push analytics. No sample numbers are shown.</div><a class="btn" href="'+u(req,'/settings')+'">Connect accounts '+icon('arrow')+'</a></div>';
+  const vids = filterVideos(q), agg = aggregate(vids);
+  const accs = db.accounts.filter((a) => (!q.language || q.language === 'all' || a.language === q.language) && (!q.account || q.account === 'all' || a.id === q.account));
+  const followersVals = accs.map((a) => a.followers).filter((x) => x !== null && x !== undefined);
+  const followers = followersVals.length ? followersVals.reduce((a, b) => a + Number(b), 0) : null;
+  const connected = accs.filter((a) => String(a.status).startsWith('connected')).length;
+  const en = aggregate(vids.filter((v) => v.language === 'english')), hi = aggregate(vids.filter((v) => v.language === 'hindi'));
+  const series = bucketSeries(vids, q.range || '30');
+  const maxLang = Math.max(1, en.views || 0, hi.views || 0);
+  const gained = viewsGainedSeries(vids, 30), fser = followerSeries(accs, 30), pub = publishedSeries(vids, 30);
+  const gainedKnown = gained.filter((p) => p.value !== null);
+  const languageRow = (label, a, cls) => '<div class="lang-overview-row"><div><span class="tag ' + cls + '">' + label + '</span><div class="small">' + a.videos + ' video' + (a.videos === 1 ? '' : 's') + '</div></div>' +
+    '<div class="lang-num"><strong class="num">' + fmtNum(a.views) + '</strong><div class="small">views</div></div><div class="track ' + (cls === 'hi' ? 'hindi' : '') + '">' +
+    (a.views !== null ? '<span style="width:' + Math.min(100, Math.max(0, a.views / maxLang * 100)) + '%"></span>' : '') + '</div></div>';
+  let html = '';
+  if (!db.accounts.length || (!db.zernioConnections.length && !db.videos.length && !db.accounts.some(isIgDirect))) {
+    html += '<div class="notice warn onboarding"><div><strong class="onboard-title">Connect your first data source</strong>Paste an Instagram API token in Settings, add a Zernio connection, or let your Muse agent push analytics. No sample numbers are shown.</div><a class="btn" href="' + u(req, '/settings#instagram-api') + '">Open Settings ' + icon('arrow') + '</a></div>';
   }
-  html+=filterForm(req,q,{});
-  html+='<div class="primary-grid">'+
-    kpi('Total views',fmtNum(agg.views),agg.views==null?'Unavailable from sources':fmtFull(agg.views),'eye')+
-    kpi('Reach',fmtNum(agg.reach),'Sum, not unique audience','reach')+
-    kpi('Followers',fmtNum(followers),followers==null?'Unavailable':accs.length+' account'+(accs.length===1?'':'s'),'accounts')+
-    kpi('Published videos',fmtNum(agg.videos),connected+' connected account'+(connected===1?'':'s'),'videos')+'</div>'+
-    '<details class="metric-detail"><summary><span>More performance metrics</span>'+icon('chevron')+'</summary><div class="grid">'+
-    kpi('Impressions',fmtNum(agg.impressions))+kpi('Likes',fmtNum(agg.likes))+kpi('Comments',fmtNum(agg.comments))+
-    kpi('Shares',fmtNum(agg.shares))+kpi('Saves',fmtNum(agg.saves))+
-    kpi('Engagement rate',fmtPct(agg.engagementRate),'Average / derived where available')+
-    kpi('Watch time',fmtDur(agg.watchTimeSeconds))+kpi('Avg view duration',fmtDur(agg.avgWatchTimeSeconds))+
-    kpi('Revenue',agg.revenue==null?'—':fmtFull(agg.revenue),agg.revenue==null?'Unavailable':'')+'</div></details>';
-  html+='<div class="chart-grid"><div class="card chart-card"><div class="chart-header"><div><h3>Content performance</h3><p class="small">By '+esc(series.mode)+' of publication</p></div>'+
-    '<div class="chart-tabs" role="tablist" aria-label="Chart metric" data-chart-tabs><button id="chart-tab-views" role="tab" aria-controls="chart-views" aria-selected="true" type="button">Views</button><button id="chart-tab-publishing" role="tab" aria-controls="chart-publishing" aria-selected="false" tabindex="-1" type="button">Publishing</button></div></div>'+
-    '<div class="chart-panel" id="chart-views" role="tabpanel" aria-labelledby="chart-tab-views">'+
-    barChart(series.rows.map(r=>({label:r.label,value:r.views})),{title:'Lifetime views by publication date'})+
-    '<div class="chart-legend"><span class="legend-dot"></span>Lifetime views of videos published in each period</div></div>'+
-    '<div class="chart-panel" id="chart-publishing" role="tabpanel" aria-labelledby="chart-tab-publishing" hidden>'+
-    barChart(series.rows.map(r=>({label:r.label,value:r.published})),{title:'Published videos by date',secondary:true})+
-    '<div class="chart-legend"><span class="legend-dot mint"></span>Videos published</div></div></div>'+
-    '<div class="card lang-summary"><div class="chart-header"><div><h3>English vs Hindi</h3><p class="small">Lifetime views of filtered videos</p></div></div>'+
-    languageRow('English',en,'en')+languageRow('Hindi',hi,'hi')+
-    '<a class="btn ghost" href="'+u(req,'/compare')+'?range='+encodeURIComponent(q.range||'30')+'">Compare accounts '+icon('arrow')+'</a></div></div>';
-  const cmpRow=(label,a,b,fmt)=>'<tr><td>'+esc(label)+'</td><td>'+esc(fmt(a))+'</td><td>'+esc(fmt(b))+'</td></tr>';
-  html+='<details class="metric-detail"><summary><span>Detailed language comparison</span>'+icon('chevron')+'</summary><div class="tblwrap"><table><thead><tr><th>Metric</th><th>English</th><th>Hindi</th></tr></thead><tbody>'+
-    cmpRow('Videos',en.videos,hi.videos,fmtNum)+cmpRow('Views',en.views,hi.views,fmtNum)+cmpRow('Reach',en.reach,hi.reach,fmtNum)+
-    cmpRow('Likes',en.likes,hi.likes,fmtNum)+cmpRow('Comments',en.comments,hi.comments,fmtNum)+cmpRow('Shares',en.shares,hi.shares,fmtNum)+
-    cmpRow('Saves',en.saves,hi.saves,fmtNum)+cmpRow('Engagement rate',en.engagementRate,hi.engagementRate,fmtPct)+cmpRow('Watch time',en.watchTimeSeconds,hi.watchTimeSeconds,fmtDur)+
+  html += filterForm(req, q, {});
+  html += '<div class="kpi-grid">' +
+    kpiTile({ big: true, label: 'Total views', value: fmtNum(agg.views), sub: agg.views === null ? 'Unavailable from sources' : fmtFull(agg.views) + ' lifetime', icon: 'eye',
+      spark: sparkBars(gained, { label: 'Views gained per day, last 30 days', emptyText: 'Daily gains after 2+ days of syncs' }) +
+        (gainedKnown.length ? '<span class="spark-cap">Gained per day · tracked videos</span>' : '') }) +
+    kpiTile({ big: true, label: 'Followers', value: fmtNum(followers), sub: followers === null ? 'Unavailable' : accs.length + ' account' + (accs.length === 1 ? '' : 's') + ' · current', icon: 'accounts',
+      spark: sparkline(fser, { label: 'Followers, last 30 days', span: '30 days' }) }) +
+    kpiTile({ big: true, label: 'Reach', value: fmtNum(agg.reach), sub: 'Sum of per-video reach — not unique audience', icon: 'reach' }) +
+    kpiTile({ big: true, label: 'Published videos', value: fmtNum(agg.videos), sub: connected + ' connected account' + (connected === 1 ? '' : 's'), icon: 'videos',
+      spark: sparkBars(pub, { label: 'Videos published per day, last 30 days' }) }) + '</div>' +
+    '<details class="metric-detail"><summary><span>More performance metrics</span>' + icon('chevron') + '</summary><div class="grid">' +
+    kpi('Impressions', fmtNum(agg.impressions), agg.impressions === null ? 'Deprecated by Meta / unavailable' : '') + kpi('Likes', fmtNum(agg.likes)) + kpi('Comments', fmtNum(agg.comments)) +
+    kpi('Shares', fmtNum(agg.shares)) + kpi('Saves', fmtNum(agg.saves)) +
+    kpi('Engagement rate', fmtPct(agg.engagementRate), 'Average / derived where available') +
+    kpi('Watch time', fmtDur(agg.watchTimeSeconds)) + kpi('Avg view duration', fmtDur(agg.avgWatchTimeSeconds)) +
+    kpi('Revenue', agg.revenue === null ? '—' : fmtFull(agg.revenue), agg.revenue === null ? 'Unavailable' : '') + '</div></details>';
+  const groups = channelGroups();
+  if (groups.length) {
+    html += '<div class="section-head"><div><h2>Channels</h2><p class="small">Lifetime totals per brand. Open a channel for full stats.</p></div><a href="' + u(req, '/compare') + '">Compare channels ' + icon('arrow') + '</a></div>' +
+      '<div class="channel-strip">' + groups.map((ch) => channelMini(req, ch)).join('') + '</div>';
+  }
+  html += insightsTable(req, accs.filter(isIgDirect), { id: 'ov' });
+  html += '<div class="chart-grid"><div class="card chart-card"><div class="chart-header"><div><h3>Content performance</h3><p class="small">By ' + esc(series.mode) + ' of publication (IST)</p></div>' +
+    '<div class="chart-tabs" role="tablist" aria-label="Chart metric" data-chart-tabs><button id="chart-tab-views" role="tab" aria-controls="chart-views" aria-selected="true" type="button">Views</button><button id="chart-tab-publishing" role="tab" aria-controls="chart-publishing" aria-selected="false" tabindex="-1" type="button">Publishing</button></div></div>' +
+    '<div class="chart-panel" id="chart-views" role="tabpanel" aria-labelledby="chart-tab-views">' +
+    barChart(series.rows.map((r) => ({ label: r.label, value: r.views })), { title: 'Lifetime views by publication date' }) +
+    '<div class="chart-legend"><span class="legend-dot"></span>Lifetime views of videos published in each period</div></div>' +
+    '<div class="chart-panel" id="chart-publishing" role="tabpanel" aria-labelledby="chart-tab-publishing" hidden>' +
+    barChart(series.rows.map((r) => ({ label: r.label, value: r.published })), { title: 'Published videos by date', secondary: true }) +
+    '<div class="chart-legend"><span class="legend-dot mint"></span>Videos published</div></div></div>' +
+    '<div class="card lang-summary"><div class="chart-header"><div><h3>English vs Hindi</h3><p class="small">Lifetime views of filtered videos</p></div></div>' +
+    languageRow('English', en, 'en') + languageRow('Hindi', hi, 'hi') + platformMini(req, vids, q) +
+    '<a class="btn ghost" href="' + u(req, '/compare') + '?view=language&range=' + encodeURIComponent(q.range || '30') + '">Compare languages ' + icon('arrow') + '</a></div></div>';
+  const cmpRow = (label, a, b, fmt) => '<tr><td>' + esc(label) + '</td><td class="num">' + esc(fmt(a)) + '</td><td class="num">' + esc(fmt(b)) + '</td></tr>';
+  html += '<details class="metric-detail"><summary><span>Detailed language comparison</span>' + icon('chevron') + '</summary><div class="tblwrap"><table><thead><tr><th>Metric</th><th>English</th><th>Hindi</th></tr></thead><tbody>' +
+    cmpRow('Videos', en.videos, hi.videos, fmtNum) + cmpRow('Views', en.views, hi.views, fmtNum) + cmpRow('Reach', en.reach, hi.reach, fmtNum) +
+    cmpRow('Likes', en.likes, hi.likes, fmtNum) + cmpRow('Comments', en.comments, hi.comments, fmtNum) + cmpRow('Shares', en.shares, hi.shares, fmtNum) +
+    cmpRow('Saves', en.saves, hi.saves, fmtNum) + cmpRow('Engagement rate', en.engagementRate, hi.engagementRate, fmtPct) + cmpRow('Watch time', en.watchTimeSeconds, hi.watchTimeSeconds, fmtDur) +
     '</tbody></table></div></details>';
-  const withViews=vids.filter(v=>v.metrics&&v.metrics.views!=null).sort((a,b)=>b.metrics.views-a.metrics.views);
-  html+='<div class="section-head"><div><h2>Top performing videos</h2><p class="small">Ranked by lifetime views</p></div><a href="'+u(req,'/videos')+'?range='+encodeURIComponent(q.range||'30')+'&language='+encodeURIComponent(q.language||'all')+'&account='+encodeURIComponent(q.account||'all')+'">All videos '+icon('arrow')+'</a></div>'+
-    videoTable(req,withViews.slice(0,5))+
-    '<details class="metric-detail"><summary><span>Lowest performing videos</span>'+icon('chevron')+'</summary>'+
-    (withViews.length>5?videoTable(req,withViews.slice(-5).reverse()):'<p class="muted">At least 6 videos with known views are needed to show the lowest performers.</p>')+'</details>';
-  return layout(req,sess,'Overview','Overview',html);
+  const withViews = vids.filter((v) => v.metrics && v.metrics.views !== null && v.metrics.views !== undefined).sort((a, b) => b.metrics.views - a.metrics.views);
+  html += '<div class="section-head"><div><h2>Top performing videos</h2><p class="small">Ranked by lifetime views</p></div><a href="' + u(req, '/videos') + '?range=' + encodeURIComponent(q.range || '30') + '&language=' + encodeURIComponent(q.language || 'all') + '&account=' + encodeURIComponent(q.account || 'all') + '">All videos ' + icon('arrow') + '</a></div>' +
+    videoTable(req, withViews.slice(0, 5)) +
+    '<details class="metric-detail"><summary><span>Lowest performing videos</span>' + icon('chevron') + '</summary>' +
+    (withViews.length > 5 ? videoTable(req, withViews.slice(-5).reverse()) : '<p class="muted">At least 6 videos with known views are needed to show the lowest performers.</p>') + '</details>';
+  return layout(req, sess, 'Overview', 'Overview', html);
+}
+function platformMini(req, vids, q) {
+  const by = {};
+  for (const v of vids) (by[v.platform || 'unknown'] = by[v.platform || 'unknown'] || []).push(v);
+  const keys = Object.keys(by).sort();
+  if (!keys.length) return '';
+  const max = Math.max(1, ...keys.map((k) => aggregate(by[k]).views || 0));
+  return '<div class="platform-mini"><h3>By platform</h3>' + keys.map((k) => {
+    const a = aggregate(by[k]);
+    return '<div class="lang-overview-row"><div>' + platformBadge(k) + '<div class="small">' + a.videos + ' video' + (a.videos === 1 ? '' : 's') + '</div></div>' +
+      '<div class="lang-num"><strong class="num">' + fmtNum(a.views) + '</strong><div class="small">views</div></div><div class="track p-' + esc(k) + '">' +
+      (a.views !== null ? '<span style="width:' + Math.min(100, a.views / max * 100) + '%"></span>' : '') + '</div></div>';
+  }).join('') + '<a class="small" href="' + u(req, '/compare') + '?view=platform&range=' + encodeURIComponent(q.range || '30') + '">Full by-platform view ' + icon('arrow') + '</a></div>';
 }
 
 // ---------------------------------------------------------------- channel grouping
@@ -2142,148 +2475,218 @@ function channelGroups() {
   }
   return Array.from(map.values()).sort((x, y) => x.order - y.order || x.name.localeCompare(y.name)).map((ch) => {
     ch.accounts.sort((a, b) => String(a.platform).localeCompare(String(b.platform)));
-    ch.videos = db.videos.filter((v) => ch.accounts.some((a) => a.id === v.accountId))
+    const ids = new Set(ch.accounts.map((a) => a.id));
+    ch.videos = db.videos.filter((v) => ids.has(v.accountId))
       .sort((a, b) => new Date(b.publishedAt || 0) - new Date(a.publishedAt || 0));
     ch.agg = aggregateAccounts(ch.accounts, ch.videos);
     const fol = ch.accounts.map((a) => a.followers).filter((x) => x !== null && x !== undefined);
     ch.followers = fol.length ? fol.reduce((x, y) => x + Number(y), 0) : null;
+    ch.brand = brandOfSlug(ch.slug);
     return ch;
   });
 }
 function channelHandles(ch) {
   return ch.accounts.map((a) => platformBadge(a.platform) + ' <strong>' +
-    esc(a.username ? '@' + a.username : a.displayName || a.id) + '</strong>').join(' &nbsp;·&nbsp; ');
+    esc(a.username ? '@' + a.username : a.displayName || a.id) + '</strong>').join(' <span class="sep">·</span> ');
 }
 function channelStat(label, value) {
-  return '<div><span class="small">' + esc(label) + '</span><strong>' + esc(value) + '</strong></div>';
+  return '<div class="ch-stat"><span class="small">' + esc(label) + '</span><strong class="num">' + esc(value) + '</strong></div>';
+}
+function channelAvatar(ch) {
+  const pic = ch.accounts.map((a) => safeUrl(a.profilePicture)).find(Boolean);
+  return '<span class="ch-avatar" aria-hidden="true">' + (pic ? '<img src="' + esc(pic) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : '') +
+    '<span class="ch-initial">' + esc(String(ch.name || '?').replace(/^the\s+/i, '').slice(0, 1).toUpperCase()) + '</span></span>';
+}
+function channelMini(req, ch) {
+  const hs = healthSummary(ch.accounts);
+  return '<a class="channel-mini brand-' + esc(ch.brand || 'none') + '" href="' + u(req, '/channels/' + ch.slug) + '" target="_blank" rel="noopener">' +
+    '<span class="ch-top">' + channelAvatar(ch) + '<span class="ch-name">' + esc(ch.name) + '</span>' + healthDots(hs.items, { max: 4 }) + '</span>' +
+    '<span class="ch-big num">' + esc(fmtNum(ch.followers)) + '</span><span class="small">followers</span>' +
+    sparkline(followerSeries(ch.accounts, 30), { label: ch.name + ' followers, 30 days', cls: 'on-brand', emptyText: 'Trend soon' }) +
+    '<span class="ch-mini-stats"><span><b class="num">' + esc(fmtNum(ch.agg.views)) + '</b> views</span><span><b class="num">' + esc(fmtNum(ch.agg.videos)) + '</b> videos</span></span></a>';
 }
 function channelCards(req) {
   const groups = channelGroups();
   if (!groups.length) return '';
-  return '<h2>Channels</h2><p class="small">Click a channel card to open its full stats page in a new tab.</p>' +
-    '<div class="account-grid channel-grid">' + groups.map((ch) =>
-      '<a class="card account-card channel-card channel-'+ch.slug+'" href="' + u(req, '/channels/' + ch.slug) + '" target="_blank" rel="noopener">' +
-      '<div class="account-title"><div class="account-avatar">' + icon('accounts') + '</div>' +
-      '<div class="account-title-text"><strong>' + esc(ch.name) + '</strong><div class="small">' + channelHandles(ch) + '</div></div>' +
-      langTag(ch.accounts[0] && ch.accounts[0].language) + '</div>' +
-      '<div class="account-numbers channel-numbers">' +
-      channelStat('Followers', fmtNum(ch.followers)) + channelStat('Videos', fmtNum(ch.agg.videos)) +
-      channelStat('Views', fmtNum(ch.agg.views)) + channelStat('Reach', fmtNum(ch.agg.reach)) +
-      channelStat('Likes', fmtNum(ch.agg.likes)) + channelStat('Comments', fmtNum(ch.agg.comments)) +
-      channelStat('Shares', fmtNum(ch.agg.shares)) + channelStat('Saves', fmtNum(ch.agg.saves)) +
-      '</div><div class="small">Open full channel stats ' + icon('arrow') + '</div></a>'
-    ).join('') + '</div>';
+  return '<div class="section-head"><div><h2>Channels</h2><p class="small">Click a channel card to open its full stats page in a new tab.</p></div></div>' +
+    '<div class="channel-grid">' + groups.map((ch) => {
+      const hs = healthSummary(ch.accounts);
+      const stale = hs.items.map((x) => x.h).filter((h) => h.stale);
+      return '<a class="channel-card brand-' + esc(ch.brand || 'none') + '" href="' + u(req, '/channels/' + ch.slug) + '" target="_blank" rel="noopener">' +
+        '<span class="ch-head">' + channelAvatar(ch) + '<span class="ch-title"><strong>' + esc(ch.name) + '</strong><span class="small ch-handles">' + channelHandles(ch) + '</span></span>' +
+        langTag(ch.accounts[0] && ch.accounts[0].language) + '</span>' +
+        '<span class="ch-hero-row"><span><span class="ch-big num">' + esc(fmtNum(ch.followers)) + '</span><span class="small"> followers</span></span>' +
+        sparkline(followerSeries(ch.accounts, 30), { label: ch.name + ' followers, 30 days', cls: 'on-brand', width: 150, height: 42 }) + '</span>' +
+        '<span class="ch-stats">' + channelStat('Videos', fmtNum(ch.agg.videos)) + channelStat('Views', fmtNum(ch.agg.views)) +
+        channelStat('Reach', fmtNum(ch.agg.reach)) + channelStat('Likes', fmtNum(ch.agg.likes)) + channelStat('Comments', fmtNum(ch.agg.comments)) +
+        channelStat('Shares', fmtNum(ch.agg.shares)) + channelStat('Saves', fmtNum(ch.agg.saves)) + channelStat('Eng.', fmtPct(ch.agg.engagementRate)) + '</span>' +
+        '<span class="ch-foot">' + healthDots(hs.items, { max: 6 }) + '<span class="small">' + esc(healthText(hs.counts)) + '</span>' +
+        (stale.length ? '<span class="pill warn">Stale since ' + esc(fmtDate(new Date(Math.min.apply(null, stale.map((h) => h.staleSince))).toISOString())) + '</span>' : '') +
+        '<span class="ch-open">Full stats ' + icon('arrow') + '</span></span></a>';
+    }).join('') + '</div>';
 }
 function channelVideoTable(req, vids) {
   if (!vids.length) return '<div class="empty">' + icon('inbox') + '<strong>No videos yet for this channel</strong>Videos will appear here after sync/agent push.</div>';
-  const cell = (val, formatted) => '<td class="metric-cell" data-kind="number" data-sort-value="' + esc(val == null ? '' : val) + '">' + esc(formatted) + '</td>';
-  return '<div class="table-shell" data-video-table><div class="tblwrap video-table"><table><thead><tr>' +
+  return '<div class="table-shell" data-video-table><div class="tblwrap video-table wide"><table><thead><tr>' +
     ['Video','Views','Reach','Impressions','Likes','Comments','Shares','Saves','Eng.','Watch time','Avg view','Retention','Revenue']
       .map((t) => '<th scope="col" data-sort>' + t + '</th>').join('') + '</tr></thead><tbody>' +
     vids.map((v) => {
       const acc = findAccountById(v.accountId), m = v.metrics || {};
-      const thumb = v.thumbnailUrl ? '<img class="thumb" src="' + esc(v.thumbnailUrl) + '" alt="" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.removeAttribute(\'hidden\')">' : '';
-      return '<tr><td data-sort-value="' + esc(v.title || '') + '"><div class="video-info">' + thumb +
-        '<span class="thumb-placeholder" ' + (v.thumbnailUrl ? 'hidden' : '') + '>' + icon('videos') + '</span>' +
-        '<div><a class="video-title" href="' + u(req, '/videos/' + v.id) + '">' + esc(v.title || '(untitled)') + '</a>' +
+      return '<tr><td data-sort-value="' + esc(v.title || '') + '"><div class="video-info">' + thumbHtml(v) +
+        '<div class="video-text"><a class="video-title" href="' + u(req, '/videos/' + v.id) + '">' + esc(v.title || '(untitled)') + '</a>' +
         '<div class="small">' + platformBadge(v.platform) + ' · ' + esc(acc ? accountLabel(acc) : 'unknown') + '<br>' + esc(fmtDate(v.publishedAt)) +
         (v.publishedUrl ? ' · <a href="' + esc(v.publishedUrl) + '" target="_blank" rel="noopener noreferrer">Open ↗</a>' : '') +
         '</div></div></div></td>' +
-        cell(m.views, fmtNum(m.views)) + cell(m.reach, fmtNum(m.reach)) + cell(m.impressions, fmtNum(m.impressions)) +
-        cell(m.likes, fmtNum(m.likes)) + cell(m.comments, fmtNum(m.comments)) + cell(m.shares, fmtNum(m.shares)) +
-        cell(m.saves, fmtNum(m.saves)) + cell(m.engagementRate, fmtPct(m.engagementRate)) +
-        cell(m.watchTimeSeconds, fmtDur(m.watchTimeSeconds)) + cell(m.avgWatchTimeSeconds, fmtDur(m.avgWatchTimeSeconds)) +
-        cell(m.retentionRate, fmtPct(m.retentionRate)) +
-        cell(m.revenue, m.revenue == null ? '—' : fmtFull(m.revenue)) + '</tr>';
+        metricCell(m.views, fmtNum(m.views)) + metricCell(m.reach, fmtNum(m.reach)) + metricCell(m.impressions, fmtNum(m.impressions)) +
+        metricCell(m.likes, fmtNum(m.likes)) + metricCell(m.comments, fmtNum(m.comments)) + metricCell(m.shares, fmtNum(m.shares)) +
+        metricCell(m.saves, fmtNum(m.saves)) + metricCell(m.engagementRate, fmtPct(m.engagementRate)) +
+        metricCell(m.watchTimeSeconds, fmtDur(m.watchTimeSeconds)) + metricCell(m.avgWatchTimeSeconds, fmtDur(m.avgWatchTimeSeconds)) +
+        metricCell(m.retentionRate, fmtPct(m.retentionRate)) +
+        metricCell(m.revenue, m.revenue === null || m.revenue === undefined ? '—' : fmtFull(m.revenue)) + '</tr>';
     }).join('') + '</tbody></table></div></div>';
+}
+function bestWorst(req, ch) {
+  const known = ch.videos.filter((v) => v.metrics && v.metrics.views !== null && v.metrics.views !== undefined);
+  if (!known.length) return '';
+  const item = (v, rank) => '<li class="bw-item"><span class="bw-rank num">' + rank + '</span>' + thumbHtml(v, 'sm') +
+    '<span class="bw-text"><a href="' + u(req, '/videos/' + v.id) + '">' + esc(v.title || '(untitled)') + '</a><span class="small">' + platformBadge(v.platform) + ' · ' + esc(fmtDate(v.publishedAt)) + '</span></span>' +
+    '<span class="bw-num num">' + esc(fmtNum(v.metrics.views)) + '<span class="small"> views</span></span></li>';
+  const best = known.slice().sort((a, b) => b.metrics.views - a.metrics.views).slice(0, 3);
+  const mature = known.filter((v) => Number.isFinite(Date.parse(v.publishedAt || '')) && Date.now() - Date.parse(v.publishedAt) >= 7 * 864e5);
+  const worst = mature.length >= 4 ? mature.slice().sort((a, b) => a.metrics.views - b.metrics.views).slice(0, 3) : [];
+  return '<div class="grid2 best-worst"><div class="card"><h3>' + icon('trend-up') + ' Best (lifetime views)</h3><ol class="bw-list">' + best.map((v, i) => item(v, i + 1)).join('') + '</ol></div>' +
+    '<div class="card"><h3>' + icon('trend-down') + ' Lowest (published 7+ days ago)</h3>' +
+    (worst.length ? '<ol class="bw-list">' + worst.map((v, i) => item(v, i + 1)).join('') + '</ol>' : '<p class="muted">Needs at least 4 videos older than 7 days with known views.</p>') + '</div></div>';
+}
+function ageMatchedSection(req, ch) {
+  const vids = ch.videos.filter((v) => Number.isFinite(Date.parse(v.publishedAt || '')));
+  if (!vids.length) return '';
+  const rows = vids.map((v) => ({ v: v, a: ageMatchedViews(v) }));
+  const med = {};
+  for (const mk of AGE_MARKS) med[mk.key] = median(rows.map((r) => r.a[mk.key] && r.a[mk.key].value));
+  const counts = {};
+  for (const mk of AGE_MARKS) counts[mk.key] = rows.filter((r) => r.a[mk.key]).length;
+  const latest = rows.slice(0, 12);
+  const cell = (r, key) => {
+    const x = r.a[key];
+    if (!x) return '<td class="num na" title="No snapshot in the window for this age">—</td>';
+    return '<td class="num" data-kind="number" title="' + esc('Snapshot at ' + Math.round(x.age / 3600e3) + 'h after publishing (' + x.source + ')') + '">' + esc(fmtNum(x.value)) + ' ' + deltaChip(x.value, med[key]) + '</td>';
+  };
+  return '<section class="card age-card"><div class="chart-header"><div><h3>Age-matched views</h3><p class="small">Views at the same age after publishing, from sync snapshots (24h: 18–36h, 72h: 60–96h, 7d: 6–9 days). Chips compare with the channel median at that age. No snapshot in the window = “—”.</p></div></div>' +
+    '<div class="tblwrap"><table class="age-table"><thead><tr><th scope="col">Video</th><th scope="col">Trend</th><th scope="col">24h</th><th scope="col">72h</th><th scope="col">7d</th><th scope="col">Now</th></tr></thead><tbody>' +
+    '<tr class="median-row"><td><b>Channel median</b><div class="small">' + AGE_MARKS.map((mk) => mk.key + ': ' + counts[mk.key] + ' videos').join(' · ') + '</div></td><td></td>' +
+    AGE_MARKS.map((mk) => '<td class="num"><b>' + esc(fmtNum(med[mk.key])) + '</b></td>').join('') + '<td></td></tr>' +
+    latest.map((r) => '<tr><td><a href="' + u(req, '/videos/' + r.v.id) + '">' + esc(clampStr(r.v.title || '(untitled)', 80)) + '</a><div class="small">' + platformBadge(r.v.platform) + ' · ' + esc(fmtDate(r.v.publishedAt)) + '</div></td>' +
+      '<td>' + sparkline(videoViewSeries(r.v, 20), { label: 'Views over time', width: 84, height: 26, emptyText: '—', span: 'all snapshots' }) + '</td>' +
+      cell(r, '24h') + cell(r, '72h') + cell(r, '7d') + '<td class="num">' + esc(fmtNum(r.v.metrics && r.v.metrics.views)) + '</td></tr>').join('') +
+    '</tbody></table></div></section>';
 }
 function pageChannel(req, sess, slug) {
   const ch = channelGroups().find((c) => c.slug === slug);
   if (!ch) return null;
   const agg = ch.agg;
-  let html = '<p><a href="' + u(req, '/accounts') + '">← All channels & accounts</a></p>' +
-    '<div class="section-head channel-hero channel-'+ch.slug+'" style="margin-top:0"><div><h2>' + esc(ch.name) + '</h2>' +
-    '<p class="small">' + channelHandles(ch) + '</p></div>' + langTag(ch.accounts[0] && ch.accounts[0].language) + '</div>' +
-    '<div class="primary-grid">' +
-    kpi('Followers', fmtNum(ch.followers), ch.followers == null ? 'Unavailable' : 'Sum across platforms', 'accounts') +
-    kpi('Total views', fmtNum(agg.views), agg.views == null ? 'Unavailable' : fmtFull(agg.views), 'eye') +
-    kpi('Reach', fmtNum(agg.reach), 'Sum, not unique audience', 'reach') +
-    kpi('Videos', fmtNum(agg.videos), ch.accounts.length + ' connected account(s)', 'videos') + '</div>' +
-    '<div class="grid" style="margin-top:12px">' +
+  const hs = healthSummary(ch.accounts);
+  const igs = ch.accounts.filter(isIgDirect);
+  let html = '<p class="backlink"><a href="' + u(req, '/accounts') + '">' + icon('back') + ' All channels &amp; accounts</a></p>' +
+    '<section class="channel-hero brand-' + esc(ch.brand || 'none') + '"><div class="hero-main">' + channelAvatar(ch) + '<div><h2>' + esc(ch.name) + '</h2>' +
+    '<p class="small ch-handles">' + channelHandles(ch) + '</p></div>' + langTag(ch.accounts[0] && ch.accounts[0].language) + '</div>' +
+    '<div class="hero-health">' + hs.items.map((x) => '<span class="hero-acct">' + platformBadge(x.acc.platform) + ' ' + healthPill(x.h) + '</span>').join('') + '</div></section>' +
+    '<div class="kpi-grid">' +
+    kpiTile({ big: true, brand: ch.brand, label: 'Followers', value: fmtNum(ch.followers), sub: ch.followers === null ? 'Unavailable' : 'Sum across platforms (not unique)', icon: 'accounts',
+      spark: sparkline(followerSeries(ch.accounts, 30), { label: 'Followers, last 30 days', span: '30 days' }) }) +
+    kpiTile({ big: true, brand: ch.brand, label: 'Lifetime views', value: fmtNum(agg.views), sub: agg.views === null ? 'Unavailable' : fmtFull(agg.views), icon: 'eye',
+      spark: sparkBars(viewsGainedSeries(ch.videos, 30), { label: 'Views gained per day, last 30 days' }) }) +
+    kpiTile({ big: true, brand: ch.brand, label: 'Reach', value: fmtNum(agg.reach), sub: 'Sum, not unique audience', icon: 'reach' }) +
+    kpiTile({ big: true, brand: ch.brand, label: 'Videos', value: fmtNum(agg.videos), sub: ch.accounts.length + ' account(s)', icon: 'videos',
+      spark: sparkBars(publishedSeries(ch.videos, 30), { label: 'Published per day, last 30 days' }) }) + '</div>' +
+    '<div class="grid metrics-grid">' +
     kpi('Impressions', fmtNum(agg.impressions)) + kpi('Likes', fmtNum(agg.likes)) +
     kpi('Comments', fmtNum(agg.comments)) + kpi('Shares', fmtNum(agg.shares)) +
     kpi('Saves', fmtNum(agg.saves)) + kpi('Engagement rate', fmtPct(agg.engagementRate)) +
     kpi('Watch time', fmtDur(agg.watchTimeSeconds)) + kpi('Avg view duration', fmtDur(agg.avgWatchTimeSeconds)) +
     kpi('Retention', fmtPct(agg.retentionRate)) +
-    kpi('Revenue', agg.revenue == null ? '—' : fmtFull(agg.revenue), agg.revenue == null ? 'Unavailable' : '') +
-    '</div><p class="small">Missing metrics show — (unavailable), never 0. Reach/followers are sums across platforms, not unique audience.</p>';
-  html += '<h2>By platform</h2><div class="tblwrap"><table><thead><tr><th>Account</th><th>Followers</th><th>Videos</th><th>Views</th><th>Reach</th><th>Likes</th><th>Comments</th><th>Shares</th><th>Saves</th><th>Watch time</th><th>Last sync</th></tr></thead><tbody>' +
+    kpi('Revenue', agg.revenue === null || agg.revenue === undefined ? '—' : fmtFull(agg.revenue), agg.revenue === null || agg.revenue === undefined ? 'Unavailable' : '') +
+    '</div><p class="small">Lifetime per-video sums. Missing metrics show — (unavailable), never 0. Reach/followers are sums across platforms, not unique audience.</p>';
+  html += insightsTable(req, igs, { id: 'ch', emptyHtml: ch.accounts.some((a) => a.platform === 'instagram')
+    ? '<div class="notice info">' + icon('info') + '<div>Last-28-day Meta account insights appear here after an Instagram API token is saved for this channel in <a href="' + u(req, '/settings#instagram-api') + '">Settings</a> and synced.</div></div>' : '' });
+  html += '<div class="section-head"><div><h2>By platform</h2></div></div><div class="tblwrap"><table><thead><tr><th>Account</th><th>Health</th><th>Followers</th><th>Videos</th><th>Views</th><th>Reach</th><th>Likes</th><th>Comments</th><th>Shares</th><th>Saves</th><th>Watch time</th><th>Last sync</th></tr></thead><tbody>' +
     ch.accounts.map((a) => {
       const av = ch.videos.filter((v) => v.accountId === a.id), aa = aggregateAccounts([a], av);
       return '<tr><td><b>' + esc(accountLabel(a)) + '</b>' +
         (a.profileUrl ? '<div class="small"><a href="' + esc(a.profileUrl) + '" target="_blank" rel="noopener noreferrer">View profile ↗</a></div>' : '') +
-         '</td><td>' + fmtNum(a.followers) + '</td><td>' + fmtNum(aa.videos) + '</td><td>' + fmtNum(aa.views) + '</td>' +
-        '<td>' + fmtNum(aa.reach) + '</td><td>' + fmtNum(aa.likes) + '</td><td>' + fmtNum(aa.comments) + '</td>' +
-        '<td>' + fmtNum(aa.shares) + '</td><td>' + fmtNum(aa.saves) + '</td><td>' + fmtDur(aa.watchTimeSeconds) + '</td>' +
-        '<td>' + esc(fmtDate(a.lastSyncAt)) + '</td></tr>';
+        '</td><td>' + healthPill(accountHealth(a)) + '</td><td class="num">' + fmtNum(a.followers) + '</td><td class="num">' + fmtNum(aa.videos) + '</td><td class="num">' + fmtNum(aa.views) + '</td>' +
+        '<td class="num">' + fmtNum(aa.reach) + '</td><td class="num">' + fmtNum(aa.likes) + '</td><td class="num">' + fmtNum(aa.comments) + '</td>' +
+        '<td class="num">' + fmtNum(aa.shares) + '</td><td class="num">' + fmtNum(aa.saves) + '</td><td class="num">' + fmtDur(aa.watchTimeSeconds) + '</td>' +
+        '<td class="small">' + esc(fmtDate(a.lastSyncAt)) + '</td></tr>';
     }).join('') + '</tbody></table></div>';
-  const withViews = ch.videos.filter((v) => v.metrics && v.metrics.views != null);
-  if (withViews.length) {
-    const top = withViews.slice().sort((a, b) => b.metrics.views - a.metrics.views)[0];
-    html += '<p class="small">Top video: <a href="' + u(req, '/videos/' + top.id) + '">' + esc(top.title || '(untitled)') +
-      '</a> — ' + fmtNum(top.metrics.views) + ' views</p>';
-  }
-  html += '<h2>All videos (' + ch.videos.length + ')</h2>' + channelVideoTable(req, ch.videos);
+  html += bestWorst(req, ch);
+  html += ageMatchedSection(req, ch);
+  html += '<div class="section-head"><div><h2>All videos (' + ch.videos.length + ')</h2></div></div>' + channelVideoTable(req, ch.videos);
   return layout(req, sess, ch.name, 'Accounts', html);
 }
-
-function pageAccounts(req,sess,q) {
-  let html=channelCards(req)+'<div class="section-head"><div><h2>Connected accounts ('+db.accounts.length+')</h2></div><a href="'+u(req,'/settings')+'">Manage integrations '+icon('arrow')+'</a></div>';
-  if(!db.accounts.length)html+='<div class="empty">'+icon('accounts')+'<strong>No accounts connected</strong>Add a Zernio connection, connect via OAuth or let an agent report data.<br><a class="btn" href="'+u(req,'/settings')+'">Set up connection</a></div>';
-  else html+='<div class="account-grid">'+db.accounts.map(a=>{
-    const count=db.videos.filter(v=>v.accountId===a.id).length;
-    const connected=String(a.status).startsWith('connected');
-    const statusClass=connected?'ok':a.lastError?'bad':'';
-    const platform=String(a.platform||'').toLowerCase();
-    return '<article class="card account-card"><div class="account-title"><div class="account-avatar">'+(a.profilePicture?'<img alt="" src="'+esc(a.profilePicture)+'" onerror="this.remove()">':icon(platform==='youtube'||platform==='instagram'?platform:'accounts'))+'</div>'+
-    '<div class="account-title-text"><strong>'+esc(a.username?'@'+a.username:a.displayName||a.id)+'</strong><div class="small">'+platformBadge(a.platform)+(a.displayName?' · '+esc(a.displayName):'')+'</div></div>'+langTag(a.language)+'</div>'+
-    '<div class="rowflex"><span class="tag '+statusClass+'">'+esc(a.status||'Unknown')+'</span>'+(a.profileUrl?'<a class="small" href="'+esc(a.profileUrl)+'" target="_blank" rel="noopener noreferrer">View profile ↗</a>':'')+'</div>'+
-    (a.lastError?'<div class="notice bad">'+esc(a.lastError)+'</div>':'')+
-    '<div class="account-numbers"><div><span class="small">Followers</span><strong>'+fmtNum(a.followers)+'</strong></div><div><span class="small">Videos</span><strong>'+count+'</strong></div></div>'+
-    '<div class="account-bottom"><div class="small">Last sync<br>'+esc(fmtDate(a.lastSyncAt))+'</div><div class="account-actions"><form class="inline" method="post" action="'+u(req,'/accounts/'+a.id+'/sync')+'">'+csrfField(sess)+'<button class="ghost" type="submit">'+icon('refresh')+' Sync</button></form><a class="btn ghost" href="'+u(req,'/accounts/'+a.id+'/edit')+'">Edit</a></div></div></article>';
-  }).join('')+'</div>';
-  html+='<h2>Add account manually</h2><div class="card"><form method="post" action="'+u(req,'/accounts/add')+'">'+csrfField(sess)+
-    '<div class="grid2"><div><label for="manual-platform">Platform</label><input id="manual-platform" name="platform" required placeholder="instagram / youtube / tiktok…" maxlength="60" style="width:100%"></div>'+
-    '<div><label for="manual-username">Username (without @)</label><input id="manual-username" name="username" required maxlength="120" style="width:100%"></div>'+
-    '<div><label for="manual-name">Display name</label><input id="manual-name" name="displayName" maxlength="200" style="width:100%"></div>'+
-    '<div><label for="manual-url">Profile URL</label><input id="manual-url" name="profileUrl" type="url" maxlength="500" style="width:100%"></div></div>'+
-    '<label for="manual-lang">Language</label><select id="manual-lang" name="language"><option value="english">English</option><option value="hindi">Hindi</option><option value="other">Other</option></select>'+
-    '<p style="margin:16px 0 8px"><button type="submit">Add account</button></p><p class="small">Manual accounts retain agent-pushed data and history. Configure Zernio or OAuth in Settings for automatic analytics.</p></form></div>';
-  return layout(req,sess,'Accounts','Accounts',html);
+function accountSourceLabel(a) {
+  if (isIgDirect(a)) return 'Instagram API (' + HOST_LABEL[a.oauth.tokenHost] + ')';
+  if (a.oauth && a.oauth.channelId && a.oauth.refreshTokenEnc) return 'Google OAuth';
+  if (a.oauth && a.oauth.igUserId && (a.oauth.pageTokenEnc || a.oauth.accessTokenEnc)) return 'Meta OAuth';
+  if (a.zernioConnectionId) return 'Zernio';
+  if (a.source === 'agent-push') return 'Agent push';
+  return a.source || '—';
+}
+function pageAccounts(req, sess, q) {
+  let html = channelCards(req);
+  const hs = healthSummary();
+  if (db.accounts.length) {
+    html += '<section class="card health-card" id="health"><div class="chart-header"><div><h3>Sync health</h3><p class="small">' + esc(healthText(hs.counts)) + '. Stale = no successful sync for 48h.</p></div>' +
+      '<a class="btn ghost" href="' + u(req, '/settings#instagram-api') + '">Instagram API tokens ' + icon('arrow') + '</a></div><ul class="health-list">' +
+      hs.items.map((x) => '<li><span class="acct-cell">' + (brandOfAccount(x.acc) ? '<span class="dot brand b-' + brandOfAccount(x.acc) + '" aria-hidden="true"></span>' : '') + '<b>' + esc(accountLabel(x.acc)) + '</b></span>' +
+        '<span class="small">' + esc(accountSourceLabel(x.acc)) + '</span>' + healthPill(x.h) + '<span class="small">' + esc(fmtDate((x.acc.igApi && x.acc.igApi.lastSuccessAt) || x.acc.lastSyncAt)) + '</span></li>').join('') + '</ul></section>';
+  }
+  html += '<div class="section-head"><div><h2>Connected accounts (' + db.accounts.length + ')</h2></div><a href="' + u(req, '/settings') + '">Manage integrations ' + icon('arrow') + '</a></div>';
+  if (!db.accounts.length) html += '<div class="empty">' + icon('accounts') + '<strong>No accounts connected</strong>Paste an Instagram API token, add a Zernio connection, connect via OAuth or let an agent report data.<br><a class="btn" href="' + u(req, '/settings') + '">Set up connection</a></div>';
+  else html += '<div class="account-grid">' + db.accounts.map((a) => {
+    const count = db.videos.filter((v) => v.accountId === a.id).length;
+    const platform = String(a.platform || '').toLowerCase();
+    const h = accountHealth(a);
+    const b = brandOfAccount(a);
+    return '<article class="card account-card' + (b ? ' brand-' + b : '') + '"><div class="account-title"><div class="account-avatar">' + (a.profilePicture ? '<img alt="" src="' + esc(a.profilePicture) + '" referrerpolicy="no-referrer" onerror="this.remove()">' : '') + icon(platform === 'youtube' || platform === 'instagram' ? platform : 'accounts') + '</div>' +
+      '<div class="account-title-text"><strong>' + esc(a.username ? '@' + a.username : a.displayName || a.id) + '</strong><div class="small">' + platformBadge(a.platform) + (a.displayName ? ' · ' + esc(a.displayName) : '') + '</div></div>' + langTag(a.language) + '</div>' +
+      '<div class="rowflex">' + healthPill(h) + '<span class="tag">' + esc(a.status || 'Unknown') + '</span>' + (a.profileUrl ? '<a class="small" href="' + esc(a.profileUrl) + '" target="_blank" rel="noopener noreferrer">View profile ↗</a>' : '') + '</div>' +
+      (a.lastError ? '<div class="notice bad">' + icon('alert') + '<div>' + esc(a.lastError) + '</div></div>' : '') +
+      '<div class="account-numbers"><div><span class="small">Followers</span><strong class="num">' + fmtNum(a.followers) + '</strong></div><div><span class="small">Videos</span><strong class="num">' + count + '</strong></div><div><span class="small">Source</span><strong class="src">' + esc(accountSourceLabel(a)) + '</strong></div></div>' +
+      '<div class="account-bottom"><div class="small">Last sync<br>' + esc(fmtDate(a.lastSyncAt)) + '</div><div class="account-actions"><form class="inline" method="post" action="' + u(req, '/accounts/' + a.id + '/sync') + '">' + csrfField(sess) + '<button class="ghost" type="submit">' + icon('refresh') + ' Sync</button></form><a class="btn ghost" href="' + u(req, '/accounts/' + a.id + '/edit') + '">Edit</a></div></div></article>';
+  }).join('') + '</div>';
+  html += '<h2>Add account manually</h2><div class="card"><form method="post" action="' + u(req, '/accounts/add') + '">' + csrfField(sess) +
+    '<div class="grid2"><div><label for="manual-platform">Platform</label><input id="manual-platform" name="platform" required placeholder="instagram / youtube / tiktok…" maxlength="60"></div>' +
+    '<div><label for="manual-username">Username (without @)</label><input id="manual-username" name="username" required maxlength="120"></div>' +
+    '<div><label for="manual-name">Display name</label><input id="manual-name" name="displayName" maxlength="200"></div>' +
+    '<div><label for="manual-url">Profile URL</label><input id="manual-url" name="profileUrl" type="url" maxlength="500"></div></div>' +
+    '<label for="manual-lang">Language</label><select id="manual-lang" name="language"><option value="english">English</option><option value="hindi">Hindi</option><option value="other">Other</option></select>' +
+    '<p class="form-actions"><button type="submit">Add account</button></p><p class="small">Manual accounts retain agent-pushed data and history. Configure Zernio, OAuth or an Instagram API token in Settings for automatic analytics.</p></form></div>';
+  return layout(req, sess, 'Accounts', 'Accounts', html);
 }
 function pageAccountEdit(req, sess, acc) {
-  const html = '<h2 style="margin-top:0">Edit ' + esc(accountLabel(acc)) + '</h2><div class="card">' +
+  const html = '<p class="backlink"><a href="' + u(req, '/accounts') + '">' + icon('back') + ' Accounts</a></p><h2 class="first">Edit ' + esc(accountLabel(acc)) + '</h2><div class="card narrow">' +
     '<form method="post" action="' + u(req, '/accounts/' + acc.id + '/edit') + '">' + csrfField(sess) +
-    '<label>Platform</label><input name="platform" value="' + esc(acc.platform) + '" maxlength="60" required>' +
-    '<label>Username</label><input name="username" value="' + esc(acc.username) + '" maxlength="120">' +
-    '<label>Display name</label><input name="displayName" value="' + esc(acc.displayName) + '" maxlength="200">' +
-    '<label>Profile URL</label><input name="profileUrl" value="' + esc(acc.profileUrl || '') + '" maxlength="500">' +
-    '<label>Language</label><select name="language">' +
+    '<label for="edit-platform">Platform</label><input id="edit-platform" name="platform" value="' + esc(acc.platform) + '" maxlength="60" required>' +
+    '<label for="edit-username">Username</label><input id="edit-username" name="username" value="' + esc(acc.username) + '" maxlength="120">' +
+    '<label for="edit-name">Display name</label><input id="edit-name" name="displayName" value="' + esc(acc.displayName) + '" maxlength="200">' +
+    '<label for="edit-url">Profile URL</label><input id="edit-url" name="profileUrl" value="' + esc(acc.profileUrl || '') + '" maxlength="500">' +
+    '<label for="edit-lang">Language</label><select id="edit-lang" name="language">' +
     ['english', 'hindi', 'other'].map((l) => '<option value="' + l + '"' + (acc.language === l ? ' selected' : '') + '>' + l + '</option>').join('') +
-    '</select><p><button type="submit">Save</button></p></form>' +
-    '<hr style="border-color:var(--border)">' +
+    '</select><p class="form-actions"><button type="submit">Save</button></p></form>' +
+    '<hr>' +
     '<form method="post" action="' + u(req, '/accounts/' + acc.id + '/disconnect') + '">' + csrfField(sess) +
     '<button class="ghost" type="submit">Disconnect (keeps history)</button>' +
-    '<span class="small"> Reconnect by syncing its Zernio connection or redoing OAuth in Settings.</span></form>' +
-    '<form method="post" action="' + u(req, '/accounts/' + acc.id + '/delete') + '" style="margin-top:12px" ' +
+    '<span class="small"> Reconnect by syncing its Zernio connection or redoing OAuth in Settings. Instagram API tokens are removed from the Settings card.</span></form>' +
+    '<form method="post" action="' + u(req, '/accounts/' + acc.id + '/delete') + '" class="danger-zone" ' +
     'onsubmit="return confirm(\'Delete this account and its videos/history? This cannot be undone.\')">' + csrfField(sess) +
-    '<label><input type="checkbox" name="confirm" value="1" required> I understand this deletes the account, its videos and snapshots</label>' +
-    '<p><button class="danger" type="submit">Delete account</button></p></form></div>';
+    '<label class="check"><input type="checkbox" name="confirm" value="1" required> I understand this deletes the account, its videos and snapshots</label>' +
+    '<p class="form-actions"><button class="danger" type="submit">Delete account</button></p></form></div>';
   return layout(req, sess, 'Edit account', 'Accounts', html);
 }
 function pageVideos(req, sess, q) {
   const vids = filterVideos(q).sort((a, b) => new Date(b.publishedAt || 0) - new Date(a.publishedAt || 0));
-  const html = '<p class="small">' + vids.length + ' matching videos</p>' +
+  const html = '<p class="small result-count">' + vids.length + ' matching videos</p>' +
     filterForm(req, q, { action: '/videos', search: true }) + videoTable(req, vids.slice(0, 300)) +
     (vids.length > 300 ? '<p class="small">Showing first 300 — narrow the filters or export CSV from Reports.</p>' : '');
   return layout(req, sess, 'Videos', 'Videos', html);
@@ -2296,31 +2699,38 @@ function pageVideoDetail(req, sess, v) {
     ['Likes', fmtFull(m.likes)], ['Comments', fmtFull(m.comments)], ['Shares', fmtFull(m.shares)],
     ['Saves', fmtFull(m.saves)], ['Engagement rate', fmtPct(m.engagementRate)],
     ['Watch time', fmtDur(m.watchTimeSeconds)], ['Avg view duration', fmtDur(m.avgWatchTimeSeconds)],
-    ['Retention', fmtPct(m.retentionRate)], ['Revenue', m.revenue === null || m.revenue === undefined ? '— (unavailable)' : fmtFull(m.revenue)]
+    ['Retention', fmtPct(m.retentionRate)], ['Revenue', m.revenue === null || m.revenue === undefined ? '—' : fmtFull(m.revenue)]
   ];
-  const snaps = db.snapshots.filter((s) => s.videoId === v.id).sort((a, b) => new Date(a.at) - new Date(b.at));
+  const snaps = (snapshotIndex().get(v.id) || []).slice();
   const siblings = v.contentId ? db.videos.filter((x) => x.contentId === v.contentId) : [v];
-  let html = '<p><a href="' + u(req, '/videos') + '">← All videos</a></p>' +
-    '<div class="rowflex">' + (v.thumbnailUrl ? '<img class="thumb" style="width:160px;height:90px" src="' + esc(v.thumbnailUrl) + '" alt="" onerror="this.remove()">' : '') +
-    '<div><h2 style="margin:0">' + esc(v.title || '(untitled)') + '</h2>' +
-    '<p class="muted">' + esc(v.platform) + ' · ' + esc(acc ? accountLabel(acc) : 'unknown account') + ' · ' + langTag(v.language) +
+  const am = ageMatchedViews(v);
+  const b = acc ? brandOfAccount(acc) : null;
+  let html = '<p class="backlink"><a href="' + u(req, '/videos') + '">' + icon('back') + ' All videos</a></p>' +
+    '<section class="video-hero' + (b ? ' brand-' + b : '') + '">' + (v.thumbnailUrl ? '<img class="hero-thumb" src="' + esc(v.thumbnailUrl) + '" alt="" referrerpolicy="no-referrer" onerror="this.remove()">' : '') +
+    '<div class="video-hero-text"><h2>' + esc(v.title || '(untitled)') + '</h2>' +
+    '<p class="muted">' + platformBadge(v.platform) + ' · ' + esc(acc ? accountLabel(acc) : 'unknown account') + ' · ' + langTag(v.language) +
     '<br>Published: ' + esc(fmtDate(v.publishedAt)) + ' · Source: ' + esc(v.source || '—') +
     (v.contentId ? '<br>Content ID: <code>' + esc(v.contentId) + '</code>' : '') +
     (v.publishingStatus ? '<br>Publishing: ' + esc(v.publishingStatus) : '') +
     (v.generationStatus ? ' · Generation: ' + esc(v.generationStatus) : '') +
-    (v.error ? '<br><span style="color:var(--bad)">Error: ' + esc(v.error) + '</span>' : '') +
+    (v.igInsights ? '<br>Instagram insights: ' + esc(v.igInsights.set === 'none' ? 'unavailable' : v.igInsights.set + ' metric set') +
+      (v.igInsights.totalInteractions !== null && v.igInsights.totalInteractions !== undefined ? ' · total interactions ' + esc(fmtFull(v.igInsights.totalInteractions)) : '') +
+      (v.igInsights.note ? ' · ' + esc(v.igInsights.note) : '') : '') +
+    (v.error ? '<br><span class="text-bad">Error: ' + esc(v.error) + '</span>' : '') +
     (v.publishedUrl ? '<br><a href="' + esc(v.publishedUrl) + '" target="_blank" rel="noopener noreferrer">Open published video ↗</a>' : '') +
-    '</p></div></div>' +
-    '<div class="grid" style="margin-top:14px">' + rows.map((r) => kpi(r[0], r[1])).join('') + '</div>' +
+    '</p></div></section>' +
+    '<div class="grid metrics-grid">' + rows.map((r) => kpi(r[0], r[1])).join('') + '</div>' +
+    '<div class="grid age-grid">' + AGE_MARKS.map((mk) => kpiTile({ label: 'Views at ' + mk.key, value: am[mk.key] ? fmtNum(am[mk.key].value) : '—',
+      sub: am[mk.key] ? 'snapshot at ' + Math.round(am[mk.key].age / 3600e3) + 'h · ' + am[mk.key].source : 'no snapshot in the window' })).join('') + '</div>' +
     '<h2>Views growth (snapshots)</h2><div class="card">' +
-    lineChart(snaps.map((s) => ({ at: s.at, value: s.metrics && s.metrics.views })), { title: 'views over time' }) +
-    '<p class="small">' + snaps.length + ' snapshot(s). A new snapshot is stored on every sync/push.</p></div>';
+    lineChart(videoViewSeries(v, 200), { title: 'views over time' }) +
+    '<p class="small">' + snaps.length + ' snapshot(s), most direct source plotted. Snapshots are stored on sync/push; Instagram API snapshots of videos older than 8 days are kept to about one per day.</p></div>';
   if (siblings.length > 1) {
     html += '<h2>Same content across accounts (' + siblings.length + ' versions)</h2>' +
       '<p class="small">Grouped by shared content ID. Combined reach below is a sum of per-account reach — <b>not</b> unique cross-platform audience.</p>' +
       videoTable(req, siblings);
     const agg = aggregate(siblings);
-    html += '<div class="grid" style="margin-top:12px">' + kpi('Combined views', fmtNum(agg.views)) +
+    html += '<div class="grid metrics-grid">' + kpi('Combined views', fmtNum(agg.views)) +
       kpi('Combined reach (not unique)', fmtNum(agg.reach)) + kpi('Combined likes', fmtNum(agg.likes)) +
       kpi('Combined shares', fmtNum(agg.shares)) + '</div>';
   } else {
@@ -2328,42 +2738,105 @@ function pageVideoDetail(req, sess, v) {
   }
   return layout(req, sess, v.title || 'Video', 'Videos', html);
 }
+function compareTabs(req, q, view) {
+  const tabs = [['channels', 'Channels'], ['platform', 'By platform'], ['accounts', 'Accounts'], ['language', 'Languages']];
+  const qs = (v) => '?view=' + v + '&range=' + encodeURIComponent(q.range || '30') + '&language=' + encodeURIComponent(q.language || 'all');
+  return '<nav class="seg" aria-label="Compare views">' + tabs.map((t) => '<a class="seg-item' + (t[0] === view ? ' on" aria-current="page' : '') + '" href="' + u(req, '/compare') + qs(t[0]) + '">' + t[1] + '</a>').join('') + '</nav>';
+}
+function barCell(value, max, brand, formatted) {
+  const pct = value === null || value === undefined || !max ? 0 : Math.max(0, Math.min(100, value / max * 100));
+  return '<td class="bar-cell" data-kind="number"><span class="num">' + esc(formatted) + '</span>' +
+    (value === null || value === undefined ? '' : '<span class="minibar brand-' + esc(brand || 'none') + '" aria-hidden="true"><span style="width:' + pct.toFixed(1) + '%"></span></span>') + '</td>';
+}
 function pageCompare(req, sess, q) {
+  const view = ['channels', 'platform', 'accounts', 'language'].includes(q.view) ? q.view : 'channels';
   const vids = filterVideos(Object.assign({}, q, { account: 'all' }));
-  let html = filterForm(req, q, { action: '/compare', allAccounts: true });
-  html += '<div class="tblwrap"><table><thead><tr><th>Account</th><th>Lang</th><th>Followers</th><th>Videos</th><th>Views</th><th>Avg views</th><th>Reach</th><th>Likes</th><th>Eng.</th><th>Watch time</th></tr></thead><tbody>' +
-    db.accounts.map((a) => {
-      const av = vids.filter((v) => v.accountId === a.id);
-      const agg = aggregate(av);
-      return '<tr><td><b>' + esc(accountLabel(a)) + '</b></td><td>' + langTag(a.language) + '</td>' +
-        '<td>' + fmtNum(a.followers) + '</td><td>' + agg.videos + '</td><td>' + fmtNum(agg.views) + '</td>' +
-        '<td>' + (agg.views !== null && agg.videos ? fmtNum(agg.views / agg.videos) : '—') + '</td>' +
-        '<td>' + fmtNum(agg.reach) + '</td><td>' + fmtNum(agg.likes) + '</td><td>' + fmtPct(agg.engagementRate) + '</td>' +
-        '<td>' + fmtDur(agg.watchTimeSeconds) + '</td></tr>';
-    }).join('') + '</tbody></table></div>';
-  const en = aggregate(vids.filter((v) => v.language === 'english'));
-  const hi = aggregate(vids.filter((v) => v.language === 'hindi'));
-  const row = (label, a, b, fmt) => '<tr><td>' + esc(label) + '</td><td>' + esc(fmt(a)) + '</td><td>' + esc(fmt(b)) + '</td>' +
-    '<td>' + esc(fmt(a !== null && en.videos ? a / en.videos : null)) + '</td><td>' + esc(fmt(b !== null && hi.videos ? b / hi.videos : null)) + '</td></tr>';
-  html += '<h2>English vs Hindi (totals and per-video averages)</h2>' +
-    '<div class="tblwrap"><table><thead><tr><th>Metric</th><th>English total</th><th>Hindi total</th><th>English / video</th><th>Hindi / video</th></tr></thead><tbody>' +
-    row('Views', en.views, hi.views, fmtNum) + row('Reach', en.reach, hi.reach, fmtNum) +
-    row('Likes', en.likes, hi.likes, fmtNum) + row('Comments', en.comments, hi.comments, fmtNum) +
-    row('Shares', en.shares, hi.shares, fmtNum) + row('Saves', en.saves, hi.saves, fmtNum) +
-    '<tr><td>Videos</td><td>' + en.videos + '</td><td>' + hi.videos + '</td><td>—</td><td>—</td></tr>' +
-    '<tr><td>Engagement rate</td><td>' + fmtPct(en.engagementRate) + '</td><td>' + fmtPct(hi.engagementRate) + '</td><td>—</td><td>—</td></tr>' +
-    '</tbody></table></div><p class="small">Reach sums are not unique audience across accounts/platforms.</p>';
+  let html = compareTabs(req, q, view) + filterForm(req, q, { action: '/compare', allAccounts: true, hidden: { view: view } });
+  if (view === 'channels') {
+    const rows = channelGroups().map((ch) => {
+      const ids = new Set(ch.accounts.map((a) => a.id));
+      const cv = vids.filter((v) => ids.has(v.accountId));
+      const a = aggregate(cv);
+      const ins = ch.accounts.filter((x) => x.metaInsights28d && x.metaInsights28d.metrics);
+      const sum = (f) => { const vals = ins.map(f).filter((x) => x !== null && x !== undefined); return vals.length ? vals.reduce((p, c) => p + Number(c), 0) : null; };
+      return { ch: ch, a: a, avg: a.views !== null && a.videos ? a.views / a.videos : null,
+        r28: sum((x) => x.metaInsights28d.metrics.reach), v28: sum((x) => x.metaInsights28d.metrics.views) };
+    });
+    if (!rows.length) html += '<div class="empty">' + icon('compare') + '<strong>No channels yet</strong>Connect accounts to compare them.</div>';
+    else {
+      const mx = (f) => Math.max(0, ...rows.map(f).filter((x) => x !== null && x !== undefined));
+      const M = { f: mx((r) => r.ch.followers), v: mx((r) => r.a.views), avg: mx((r) => r.avg), re: mx((r) => r.a.reach), l: mx((r) => r.a.likes), r28: mx((r) => r.r28), v28: mx((r) => r.v28) };
+      html += '<div class="tblwrap compare-table"><table><thead><tr><th scope="col">Channel</th><th scope="col">Followers</th><th scope="col">Videos</th><th scope="col">Views</th><th scope="col">Avg views / video</th><th scope="col">Reach</th><th scope="col">Likes</th><th scope="col">Eng.</th><th scope="col">IG views · 28d</th><th scope="col">IG reach · 28d</th></tr></thead><tbody>' +
+        rows.map((r) => '<tr><td><a class="acct-cell" href="' + u(req, '/channels/' + r.ch.slug) + '"><span class="dot brand b-' + esc(r.ch.brand || 'none') + '" aria-hidden="true"></span><b>' + esc(r.ch.name) + '</b></a><div class="small">' + r.ch.accounts.length + ' account(s)</div></td>' +
+          barCell(r.ch.followers, M.f, r.ch.brand, fmtNum(r.ch.followers)) + '<td class="num">' + r.a.videos + '</td>' +
+          barCell(r.a.views, M.v, r.ch.brand, fmtNum(r.a.views)) + barCell(r.avg, M.avg, r.ch.brand, fmtNum(r.avg)) +
+          barCell(r.a.reach, M.re, r.ch.brand, fmtNum(r.a.reach)) + barCell(r.a.likes, M.l, r.ch.brand, fmtNum(r.a.likes)) +
+          '<td class="num">' + fmtPct(r.a.engagementRate) + '</td>' + barCell(r.v28, M.v28, r.ch.brand, fmtNum(r.v28)) + barCell(r.r28, M.r28, r.ch.brand, fmtNum(r.r28)) + '</tr>').join('') +
+        '</tbody></table></div><p class="small">Views, reach and likes are lifetime totals of videos published in the selected range. “28d” columns are Meta account insights for the last 28 days (Instagram API accounts only) — a different period, shown separately. Followers are current totals.</p>';
+    }
+  } else if (view === 'platform') {
+    const groups = channelGroups();
+    const platforms = Array.from(new Set(db.accounts.map((a) => a.platform || 'unknown'))).sort();
+    if (!platforms.length) html += '<div class="empty">' + icon('compare') + '<strong>No platforms yet</strong>Connect accounts to compare platforms.</div>';
+    html += '<div class="platform-grid">' + platforms.map((p) => {
+      const accs = db.accounts.filter((a) => (a.platform || 'unknown') === p);
+      const pv = vids.filter((v) => accs.some((a) => a.id === v.accountId));
+      const tot = aggregate(pv);
+      const fol = accs.map((a) => a.followers).filter((x) => x !== null && x !== undefined);
+      const lines = groups.map((ch) => {
+        const ca = ch.accounts.filter((a) => (a.platform || 'unknown') === p);
+        if (!ca.length) return null;
+        const cv = pv.filter((v) => ca.some((a) => a.id === v.accountId));
+        const ag = aggregate(cv);
+        const f = ca.map((a) => a.followers).filter((x) => x !== null && x !== undefined);
+        return { ch: ch, ag: ag, f: f.length ? f.reduce((x, y) => x + Number(y), 0) : null };
+      }).filter(Boolean);
+      const mv = Math.max(0, ...lines.map((l) => l.ag.views || 0));
+      return '<section class="card platform-card"><div class="chart-header"><div><h3>' + platformBadge(p) + '</h3><p class="small">' + accs.length + ' account(s) · ' + tot.videos + ' video(s) in range</p></div>' +
+        '<div class="platform-total"><span class="num">' + fmtNum(tot.views) + '</span><span class="small">views</span></div></div>' +
+        '<div class="tblwrap flat"><table><thead><tr><th scope="col">Channel</th><th scope="col">Followers</th><th scope="col">Videos</th><th scope="col">Views</th><th scope="col">Avg / video</th><th scope="col">Eng.</th></tr></thead><tbody>' +
+        lines.map((l) => '<tr><td><span class="acct-cell"><span class="dot brand b-' + esc(l.ch.brand || 'none') + '" aria-hidden="true"></span>' + esc(l.ch.name) + '</span></td><td class="num">' + fmtNum(l.f) + '</td><td class="num">' + l.ag.videos + '</td>' +
+          barCell(l.ag.views, mv, l.ch.brand, fmtNum(l.ag.views)) + '<td class="num">' + (l.ag.views !== null && l.ag.videos ? fmtNum(l.ag.views / l.ag.videos) : '—') + '</td><td class="num">' + fmtPct(l.ag.engagementRate) + '</td></tr>').join('') +
+        '<tr class="total-row"><td><b>Total</b></td><td class="num"><b>' + fmtNum(fol.length ? fol.reduce((x, y) => x + Number(y), 0) : null) + '</b></td><td class="num"><b>' + tot.videos + '</b></td><td class="num"><b>' + fmtNum(tot.views) + '</b></td><td class="num">' +
+        (tot.views !== null && tot.videos ? fmtNum(tot.views / tot.videos) : '—') + '</td><td class="num">' + fmtPct(tot.engagementRate) + '</td></tr></tbody></table></div></section>';
+    }).join('') + '</div><p class="small">Followers are summed per platform; one person following two accounts counts twice.</p>';
+  } else if (view === 'accounts') {
+    html += '<div class="tblwrap"><table><thead><tr><th>Account</th><th>Lang</th><th>Health</th><th>Followers</th><th>Videos</th><th>Views</th><th>Avg views</th><th>Reach</th><th>Likes</th><th>Eng.</th><th>Watch time</th></tr></thead><tbody>' +
+      db.accounts.map((a) => {
+        const av = vids.filter((v) => v.accountId === a.id);
+        const agg = aggregate(av);
+        return '<tr><td><b>' + esc(accountLabel(a)) + '</b></td><td>' + langTag(a.language) + '</td><td>' + healthPill(accountHealth(a)) + '</td>' +
+          '<td class="num">' + fmtNum(a.followers) + '</td><td class="num">' + agg.videos + '</td><td class="num">' + fmtNum(agg.views) + '</td>' +
+          '<td class="num">' + (agg.views !== null && agg.videos ? fmtNum(agg.views / agg.videos) : '—') + '</td>' +
+          '<td class="num">' + fmtNum(agg.reach) + '</td><td class="num">' + fmtNum(agg.likes) + '</td><td class="num">' + fmtPct(agg.engagementRate) + '</td>' +
+          '<td class="num">' + fmtDur(agg.watchTimeSeconds) + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+  } else {
+    const en = aggregate(vids.filter((v) => v.language === 'english'));
+    const hi = aggregate(vids.filter((v) => v.language === 'hindi'));
+    const row = (label, a, b, fmt) => '<tr><td>' + esc(label) + '</td><td class="num">' + esc(fmt(a)) + '</td><td class="num">' + esc(fmt(b)) + '</td>' +
+      '<td class="num">' + esc(fmt(a !== null && en.videos ? a / en.videos : null)) + '</td><td class="num">' + esc(fmt(b !== null && hi.videos ? b / hi.videos : null)) + '</td></tr>';
+    html += '<h2>English vs Hindi (totals and per-video averages)</h2>' +
+      '<div class="tblwrap"><table><thead><tr><th>Metric</th><th>English total</th><th>Hindi total</th><th>English / video</th><th>Hindi / video</th></tr></thead><tbody>' +
+      row('Views', en.views, hi.views, fmtNum) + row('Reach', en.reach, hi.reach, fmtNum) +
+      row('Likes', en.likes, hi.likes, fmtNum) + row('Comments', en.comments, hi.comments, fmtNum) +
+      row('Shares', en.shares, hi.shares, fmtNum) + row('Saves', en.saves, hi.saves, fmtNum) +
+      '<tr><td>Videos</td><td class="num">' + en.videos + '</td><td class="num">' + hi.videos + '</td><td>—</td><td>—</td></tr>' +
+      '<tr><td>Engagement rate</td><td class="num">' + fmtPct(en.engagementRate) + '</td><td class="num">' + fmtPct(hi.engagementRate) + '</td><td>—</td><td>—</td></tr>' +
+      '</tbody></table></div><p class="small">Reach sums are not unique audience across accounts/platforms.</p>';
+  }
   return layout(req, sess, 'Compare', 'Compare', html);
 }
 function pageActivity(req, sess) {
+  const statusTag = (s) => { const v = String(s || '—'); const cls = /fail|error|bad/i.test(v) ? 'bad' : /warn/i.test(v) ? 'warn' : /ok|published|reported/i.test(v) ? 'ok' : ''; return '<span class="tag ' + cls + '">' + esc(v) + '</span>'; };
   const html =
     (db.events.length
       ? '<div class="tblwrap"><table><thead><tr><th>When</th><th>Type</th><th>Event</th><th>Status</th></tr></thead><tbody>' +
-        db.events.slice(0, 200).map((e) => '<tr><td>' + esc(fmtDate(e.at)) + '</td><td>' + esc(e.type) + '</td>' +
+        db.events.slice(0, 200).map((e) => '<tr><td class="small nowrap">' + esc(fmtDate(e.at)) + '</td><td><span class="tag">' + esc(e.type) + '</span></td>' +
           '<td>' + esc(e.message) + (e.agentName ? '<div class="small">via ' + esc(e.agentName) + '</div>' : '') +
-          (e.error ? '<div class="small" style="color:var(--bad)">' + esc(e.error) + '</div>' : '') + '</td>' +
-          '<td>' + esc(e.status || '—') + '</td></tr>').join('') + '</tbody></table></div>'
-      : '<div class="empty">No activity yet. Agent publishing events and sync results will appear here, newest first.</div>');
+          (e.error ? '<div class="small text-bad">' + esc(e.error) + '</div>' : '') + '</td>' +
+          '<td>' + statusTag(e.status) + '</td></tr>').join('') + '</tbody></table></div>'
+      : '<div class="empty">' + icon('activity') + '<strong>No activity yet</strong>Agent publishing events and sync results will appear here, newest first.</div>');
   return layout(req, sess, 'Activity', 'Activity', html);
 }
 function pageReports(req, sess, q) {
@@ -2372,26 +2845,98 @@ function pageReports(req, sess, q) {
   const byPlatform = {};
   for (const v of vids) (byPlatform[v.platform] = byPlatform[v.platform] || []).push(v);
   let html = filterForm(req, q, { action: '/reports' }) +
-    '<div class="grid">' + kpi('Videos', fmtNum(agg.videos)) + kpi('Views', fmtNum(agg.views)) +
+    '<div class="grid metrics-grid">' + kpi('Videos', fmtNum(agg.videos)) + kpi('Views', fmtNum(agg.views)) +
     kpi('Reach (not unique)', fmtNum(agg.reach)) + kpi('Engagement rate', fmtPct(agg.engagementRate)) +
     kpi('Watch time', fmtDur(agg.watchTimeSeconds)) +
     kpi('Revenue', agg.revenue === null ? '—' : fmtFull(agg.revenue)) + '</div>' +
     '<h2>By platform</h2><div class="tblwrap"><table><thead><tr><th>Platform</th><th>Videos</th><th>Views</th><th>Likes</th><th>Comments</th><th>Shares</th></tr></thead><tbody>' +
     Object.keys(byPlatform).sort().map((p) => {
       const a = aggregate(byPlatform[p]);
-      return '<tr><td>' + esc(p) + '</td><td>' + a.videos + '</td><td>' + fmtNum(a.views) + '</td><td>' +
-        fmtNum(a.likes) + '</td><td>' + fmtNum(a.comments) + '</td><td>' + fmtNum(a.shares) + '</td></tr>';
+      return '<tr><td>' + platformBadge(p) + '</td><td class="num">' + a.videos + '</td><td class="num">' + fmtNum(a.views) + '</td><td class="num">' +
+        fmtNum(a.likes) + '</td><td class="num">' + fmtNum(a.comments) + '</td><td class="num">' + fmtNum(a.shares) + '</td></tr>';
     }).join('') + '</tbody></table></div>' +
     '<h2>Export</h2><div class="card"><p class="muted">Exports respect the filters above. Empty cells = metric unavailable (not zero).</p>' +
-    '<p><a class="btn" href="' + u(req, '/reports/export.csv') + '?range=' + esc(q.range || 'all') + '&language=' + esc(q.language || 'all') + '&account=' + esc(q.account || 'all') + '">Download videos CSV</a> ' +
-    '<a class="btn ghost" href="' + u(req, '/reports/export.json') + '?range=' + esc(q.range || 'all') + '&language=' + esc(q.language || 'all') + '&account=' + esc(q.account || 'all') + '">Download JSON</a></p></div>';
+    '<p class="rowflex"><a class="btn" href="' + u(req, '/reports/export.csv') + '?range=' + encodeURIComponent(q.range || 'all') + '&language=' + encodeURIComponent(q.language || 'all') + '&account=' + encodeURIComponent(q.account || 'all') + '">' + icon('download') + ' Download videos CSV</a> ' +
+    '<a class="btn ghost" href="' + u(req, '/reports/export.json') + '?range=' + encodeURIComponent(q.range || 'all') + '&language=' + encodeURIComponent(q.language || 'all') + '&account=' + encodeURIComponent(q.account || 'all') + '">Download JSON</a></p></div>';
   return layout(req, sess, 'Reports', 'Reports', html);
 }
 
+// ---------------------------------------------------------------- Settings: Instagram direct API cards
+const VIA_LABEL = { 'instagram-login': 'Instagram Login token', 'unified-login': 'Unified Login (system-user token)',
+  'facebook-login': 'Facebook Login user token', 'page-token': 'Page token', 'known-id': 'Facebook-host token' };
+function expiryText(o) {
+  if (o.tokenExpirySource === 'never') return { text: 'Does not expire (per Meta debug_token)', level: 'ok' };
+  if (o.tokenExpiresAt) {
+    const d = daysUntil(o.tokenExpiresAt);
+    if (d !== null && d < 0) return { text: 'Expired on ' + fmtDate(o.tokenExpiresAt), level: 'bad' };
+    return { text: fmtDate(o.tokenExpiresAt) + ' (' + d + ' day' + (d === 1 ? '' : 's') + ' left' + (o.tokenExpirySource === 'refresh' ? ', from last refresh' : '') + ')',
+      level: d !== null && d <= 3 ? 'bad' : d !== null && d <= 14 ? 'warn' : 'ok', days: d };
+  }
+  return { text: 'Expiry unknown — refresh attempted weekly', level: 'idle' };
+}
+function igTokenCard(req, sess, def) {
+  const acc = findIgDirectAccount(def.key);
+  const direct = isIgDirect(acc);
+  const o = (acc && acc.oauth) || {};
+  const ia = (acc && acc.igApi) || {};
+  const h = acc && direct ? accountHealth(acc) : null;
+  const id = 'ig-' + def.key;
+  let status;
+  if (!direct) status = '<span class="pill idle"><span class="dot idle" aria-hidden="true"></span>Not connected</span>';
+  else if (ia.reconnectNeeded) status = '<span class="pill bad"><span class="dot bad" aria-hidden="true"></span>Reconnect needed</span>';
+  else status = '<span class="pill ok"><span class="dot ok" aria-hidden="true"></span>Connected · @' + esc(ia.verifiedUsername || acc.username) + ' verified</span>';
+  const rows = [];
+  if (direct) {
+    const ex = expiryText(o);
+    const age = Math.max(0, Math.floor((Date.now() - (Date.parse(o.tokenSavedAt || '') || Date.now())) / 864e5));
+    rows.push(['Host', esc(HOST_LABEL[o.tokenHost] || o.tokenHost) + (o.tokenVia ? ' · ' + esc(VIA_LABEL[o.tokenVia] || o.tokenVia) : '')]);
+    rows.push(['Verified', '@' + esc(ia.verifiedUsername || acc.username) + ' · ' + esc(fmtDate(ia.verifiedAt))]);
+    rows.push(['Token', 'saved ' + esc(fmtDate(o.tokenSavedAt)) + ' (' + age + ' day' + (age === 1 ? '' : 's') + ' ago' + (o.tokenSource === 'env' ? ', from environment' : '') + ')' +
+      (o.tokenRefreshedAt ? ' · refreshed ' + esc(fmtDate(o.tokenRefreshedAt)) : '') + (o.tokenLast4 ? ' · ends …' + esc(o.tokenLast4) : '')]);
+    rows.push(['Expiry', '<span class="text-' + ex.level + '">' + esc(ex.text) + '</span>']);
+    if (o.tokenScopes && o.tokenScopes.length) rows.push(['Permissions', o.tokenScopes.map((s) => '<code>' + esc(s) + '</code>').join(' ')]);
+    rows.push(['Last sync', ia.lastSuccessAt ? esc(fmtDate(ia.lastSuccessAt)) + (ia.lastResult ? '<div class="small">' + esc(ia.lastResult) + '</div>' : '') : 'Not synced yet — press Sync now or Refresh all']);
+    if (acc.followers !== null && acc.followers !== undefined) rows.push(['Followers', '<span class="num">' + esc(fmtFull(acc.followers)) + '</span>']);
+  } else if (acc && o.tokenDisconnectedAt) {
+    rows.push(['History', 'Token removed ' + esc(fmtDate(o.tokenDisconnectedAt)) + '. Videos, snapshots and followers are kept.']);
+  }
+  const alerts = [];
+  if (direct) {
+    const ex = expiryText(o);
+    if (ex.level === 'bad' || ex.level === 'warn') {
+      alerts.push('<div class="notice ' + (ex.level === 'bad' ? 'bad' : 'warn') + '">' + icon('alert') + '<div><b>Token ' + (ex.days !== undefined && ex.days >= 0 ? 'expires in ' + ex.days + ' day' + (ex.days === 1 ? '' : 's') : 'has expired') + '.</b> ' +
+        'Regenerate in Meta app › Instagram › API setup › Generate token, then paste it here.' + (o.tokenHost === 'instagram' ? ' (Automatic weekly refresh is attempted first.)' : '') + '</div></div>');
+    }
+    if (h && h.stale) alerts.push('<div class="notice warn">' + icon('clock') + '<div><b>' + esc(h.label) + '.</b> No successful sync for over 48 hours; older numbers are still shown.</div></div>');
+    if (ia.lastError) alerts.push('<div class="notice ' + (ia.lastErrorKind === 'auth' ? 'bad' : 'warn') + '">' + icon('alert') + '<div>' + esc(ia.lastError) + (ia.lastErrorAt ? '<div class="small">' + esc(fmtDate(ia.lastErrorAt)) + '</div>' : '') + '</div></div>');
+    if (o.tokenRefreshError) alerts.push('<div class="notice warn">' + icon('info') + '<div>' + esc(o.tokenRefreshError) + '</div></div>');
+    for (const w of (ia.warnings || []).slice(0, 3)) alerts.push('<div class="notice info">' + icon('info') + '<div>' + esc(w) + '</div></div>');
+  }
+  const pic = acc && safeUrl(acc.profilePicture);
+  return '<article class="ig-card brand-' + def.brand + '" id="' + id + '" aria-labelledby="' + id + '-title">' +
+    '<div class="ig-head"><span class="ig-avatar" aria-hidden="true">' + (pic ? '<img src="' + esc(pic) + '" alt="" referrerpolicy="no-referrer" onerror="this.remove()">' : '') + icon('instagram') + '</span>' +
+    '<div class="ig-title"><h3 id="' + id + '-title">@' + esc(def.key) + '</h3><span class="small">' + esc(def.label) + ' · ' + (def.language === 'hindi' ? 'Hindi' : 'English') + '</span></div>' + status + '</div>' +
+    (rows.length ? '<dl class="ig-meta">' + rows.map((r) => '<div><dt>' + esc(r[0]) + '</dt><dd>' + r[1] + '</dd></div>').join('') + '</dl>' : '<p class="small">No token saved. Paste the token generated for @' + esc(def.key) + ' — it is tested against Meta and saved only if Meta reports this exact username.</p>') +
+    alerts.join('') +
+    '<form class="ig-form" method="post" action="' + u(req, '/settings/instagram-token/save') + '" autocomplete="off">' + csrfField(sess) +
+    '<input type="hidden" name="account" value="' + esc(def.key) + '">' +
+    '<label for="' + id + '-token">' + (direct ? 'Replace token' : 'Access token') + '</label>' +
+    '<input id="' + id + '-token" name="token" type="password" required minlength="40" maxlength="4096" autocomplete="off" autocapitalize="off" spellcheck="false" data-secret data-lpignore="true" data-1p-ignore placeholder="paste token — stored encrypted, never shown again">' +
+    '<div class="ig-actions"><button type="submit">' + icon('shield') + ' Save &amp; test</button></div></form>' +
+    (direct ? '<div class="ig-actions secondary"><form class="inline" method="post" action="' + u(req, '/settings/instagram-token/sync') + '">' + csrfField(sess) + '<input type="hidden" name="account" value="' + esc(def.key) + '"><button class="ghost" type="submit">' + icon('refresh') + ' Sync now</button></form>' +
+      '<form class="inline" method="post" action="' + u(req, '/settings/instagram-token/disconnect') + '" onsubmit="return confirm(\'Remove the stored token for @' + esc(def.key) + '? Videos, snapshots and followers are kept.\')">' + csrfField(sess) +
+      '<input type="hidden" name="account" value="' + esc(def.key) + '"><button class="danger" type="submit">Disconnect</button></form></div>' : '') +
+    '</article>';
+}
 function pageSettings(req, sess) {
   const cfg = db.oauthConfig;
   const origin = publicOrigin(req);
-  let html = '<nav class="settings-nav" aria-label="Settings sections"><a href="#zernio">Zernio</a><a href="#agents">Muse agents</a><a href="#oauth">OAuth</a><a href="#backup">Sync &amp; backup</a><a href="#password">Password</a></nav>';
+  let html = '<nav class="settings-nav" aria-label="Settings sections"><a href="#instagram-api">Instagram API</a><a href="#zernio">Zernio</a><a href="#agents">Muse agents</a><a href="#oauth">OAuth</a><a href="#backup">Sync &amp; backup</a><a href="#password">Password</a></nav>';
+  // Instagram direct API
+  html += '<h2 id="instagram-api">Instagram direct API (paste token)</h2><p class="muted">Meta app › Instagram › API setup › <b>Generate token</b> for each account, then paste it into that account’s card and press <b>Save &amp; test</b>. ' +
+    'The server tries graph.instagram.com and graph.facebook.com and saves the token only if Meta reports the card’s exact @username. Tokens are encrypted at rest (AES-256-GCM), never shown again, never sent to the browser. ' +
+    'Disconnect removes the token only; history stays. Max 10 tests per hour per session.</p>' +
+    '<div class="ig-grid">' + IG_DIRECT_ACCOUNTS.map((d) => igTokenCard(req, sess, d)).join('') + '</div>';
   // Zernio
   html += '<h2 id="zernio">Zernio connections</h2><p class="muted">Create a <b>read-only</b> API key at ' +
     '<a href="https://zernio.com/dashboard/api-keys" target="_blank" rel="noopener noreferrer">zernio.com/dashboard/api-keys</a>. ' +
@@ -2400,20 +2945,20 @@ function pageSettings(req, sess) {
   if (db.zernioConnections.length) {
     html += '<div class="tblwrap"><table><thead><tr><th>Label</th><th>Default language</th><th>Key</th><th>Last sync</th><th>Result / error</th><th>Actions</th></tr></thead><tbody>' +
       db.zernioConnections.map((c) => '<tr><td><b>' + esc(c.label) + '</b></td><td>' + langTag(c.defaultLanguage) + '</td>' +
-        '<td>…' + esc(c.apiKeyLast4 || '') + '</td><td>' + esc(fmtDate(c.lastSyncAt)) + '</td>' +
-        '<td>' + esc(c.lastResult || '—') + (c.lastError ? '<div class="small" style="color:var(--warn)">' + esc(c.lastError) + '</div>' : '') + '</td>' +
-        '<td><form class="inline" method="post" action="' + u(req, '/settings/zernio/' + c.id + '/test') + '">' + csrfField(sess) + '<button class="ghost">Test</button></form> ' +
+        '<td>…' + esc(c.apiKeyLast4 || '') + '</td><td class="small">' + esc(fmtDate(c.lastSyncAt)) + '</td>' +
+        '<td>' + esc(c.lastResult || '—') + (c.lastError ? '<div class="small text-warn">' + esc(c.lastError) + '</div>' : '') + '</td>' +
+        '<td class="actions"><form class="inline" method="post" action="' + u(req, '/settings/zernio/' + c.id + '/test') + '">' + csrfField(sess) + '<button class="ghost">Test</button></form> ' +
         '<form class="inline" method="post" action="' + u(req, '/settings/zernio/' + c.id + '/sync') + '">' + csrfField(sess) + '<button>Sync now</button></form> ' +
         '<form class="inline" method="post" action="' + u(req, '/settings/zernio/' + c.id + '/delete') + '" onsubmit="return confirm(\'Delete this connection? Synced history is kept; its accounts are marked disconnected.\')">' +
         csrfField(sess) + '<button class="danger">Delete</button></form></td></tr>').join('') +
       '</tbody></table></div>';
   }
-  html += '<div class="card" style="margin-top:12px"><h3>Add Zernio connection</h3>' +
+  html += '<div class="card"><h3>Add Zernio connection</h3>' +
     '<form method="post" action="' + u(req, '/settings/zernio/add') + '">' + csrfField(sess) +
-    '<label>Label</label><input name="label" required maxlength="80" placeholder="English (Dusk Facts)">' +
-    '<label>Default language for its accounts</label><select name="defaultLanguage"><option value="english">English</option><option value="hindi">Hindi</option><option value="other">Other</option></select>' +
-    '<label>Zernio API key (read-only)</label><input name="apiKey" type="password" required autocomplete="off" placeholder="paste key — stored encrypted">' +
-    '<p><button type="submit">Add connection</button></p></form></div>';
+    '<label for="z-label">Label</label><input id="z-label" name="label" required maxlength="80" placeholder="English (Dusk Facts)">' +
+    '<label for="z-lang">Default language for its accounts</label><select id="z-lang" name="defaultLanguage"><option value="english">English</option><option value="hindi">Hindi</option><option value="other">Other</option></select>' +
+    '<label for="z-key">Zernio API key (read-only)</label><input id="z-key" name="apiKey" type="password" required autocomplete="off" data-secret placeholder="paste key — stored encrypted">' +
+    '<p class="form-actions"><button type="submit">Add connection</button></p></form></div>';
   // Agents
   html += '<h2 id="agents">Muse agent integrations</h2><p class="muted">Each Muse gets its own revocable key. Agents report publishing events and can push full analytics ' +
     '(this is how the Hindi Muse, with its own accounts, feeds this dashboard — no passwords or platform tokens are ever sent). ' +
@@ -2421,77 +2966,80 @@ function pageSettings(req, sess) {
   if (db.agents.length) {
     html += '<div class="tblwrap"><table><thead><tr><th>Agent</th><th>Key</th><th>Last used</th><th>Status</th><th>Actions</th></tr></thead><tbody>' +
       db.agents.map((a) => '<tr><td><b>' + esc(a.name) + '</b></td><td><code>' + esc(a.keyPrefix) + '…</code></td>' +
-        '<td>' + esc(fmtDate(a.lastUsedAt)) + '</td><td>' + (a.revoked ? '<span class="tag bad">revoked</span>' : '<span class="tag ok">active</span>') + '</td>' +
-        '<td>' + (a.revoked ? '' : '<form class="inline" method="post" action="' + u(req, '/settings/agents/' + a.id + '/revoke') + '" onsubmit="return confirm(\'Revoke this agent key immediately?\')">' + csrfField(sess) + '<button class="danger">Revoke</button></form> ') +
+        '<td class="small">' + esc(fmtDate(a.lastUsedAt)) + '</td><td>' + (a.revoked ? '<span class="tag bad">revoked</span>' : '<span class="tag ok">active</span>') + '</td>' +
+        '<td class="actions">' + (a.revoked ? '' : '<form class="inline" method="post" action="' + u(req, '/settings/agents/' + a.id + '/revoke') + '" onsubmit="return confirm(\'Revoke this agent key immediately?\')">' + csrfField(sess) + '<button class="danger">Revoke</button></form> ') +
         '<form class="inline" method="post" action="' + u(req, '/settings/agents/' + a.id + '/regenerate') + '" onsubmit="return confirm(\'Generate a new key? The old key stops working immediately.\')">' +
         csrfField(sess) + '<button class="ghost">Regenerate</button></form></td></tr>').join('') +
       '</tbody></table></div>';
   }
-  html += '<div class="card" style="margin-top:12px"><h3>Add agent</h3><form method="post" action="' + u(req, '/settings/agents/add') + '">' + csrfField(sess) +
-    '<label>Agent name</label><input name="name" required maxlength="80" placeholder="English Muse">' +
-    '<p><button type="submit">Create agent key</button></p><p class="small">The key is shown once. Store it in that Muse’s secure storage, not in chat.</p></form></div>';
+  html += '<div class="card"><h3>Add agent</h3><form method="post" action="' + u(req, '/settings/agents/add') + '">' + csrfField(sess) +
+    '<label for="ag-name">Agent name</label><input id="ag-name" name="name" required maxlength="80" placeholder="English Muse">' +
+    '<p class="form-actions"><button type="submit">Create agent key</button></p><p class="small">The key is shown once. Store it in that Muse’s secure storage, not in chat.</p></form></div>';
   // OAuth
   html += '<h2 id="oauth">Direct platform OAuth (optional)</h2><p class="muted">Only needed if you want analytics straight from Google/Meta instead of (or besides) Zernio. ' +
-    'You register your own developer apps; this dashboard never asks for account passwords.</p>' +
+    'You register your own developer apps; this dashboard never asks for account passwords. The Meta app secret also enables automatic refresh of graph.facebook.com Instagram tokens.</p>' +
     '<div class="grid2"><div class="card"><h3>YouTube (Google)</h3>' +
     '<p class="small">Google Cloud Console → enable <b>YouTube Data API v3</b> + <b>YouTube Analytics API</b> → OAuth consent screen → Web application client. ' +
     'Authorized redirect URI:<br><code id="google-callback">' + esc(origin + u(req, '/oauth/google/callback')) + '</code> <button type="button" class="copy-inline" data-copy-target="google-callback">' + icon('copy') + ' Copy</button></p>' +
     '<p class="small">Client secret configured: <b>' + (cfg.googleClientSecretEnc ? 'yes' : 'no') + '</b></p>' +
     (cfg.googleClientId && cfg.googleClientSecretEnc
-      ? '<p><a class="btn" href="' + u(req, '/oauth/google/start?language=english') + '">Connect YouTube (English)</a> ' +
+      ? '<p class="rowflex"><a class="btn" href="' + u(req, '/oauth/google/start?language=english') + '">Connect YouTube (English)</a> ' +
         '<a class="btn ghost" href="' + u(req, '/oauth/google/start?language=hindi') + '">Connect YouTube (Hindi)</a></p>'
       : '<p class="small">Save the Google client ID/secret below first, then connect buttons appear.</p>') +
-    '</div><div class="card"><h3>Instagram (Meta)</h3>' +
+    '</div><div class="card"><h3>Instagram (Meta OAuth)</h3>' +
     '<p class="small">Meta for Developers → create app → add Instagram / Facebook Login. Valid OAuth redirect URI:<br><code id="meta-callback">' +
-    esc(origin + u(req, '/oauth/meta/callback')) + '</code> <button type="button" class="copy-inline" data-copy-target="meta-callback">' + icon('copy') + ' Copy</button><br>Instagram account must be Business/Creator linked to a Facebook Page.</p>' +
+    esc(origin + u(req, '/oauth/meta/callback')) + '</code> <button type="button" class="copy-inline" data-copy-target="meta-callback">' + icon('copy') + ' Copy</button><br>Instagram account must be Business/Creator linked to a Facebook Page. For tokens generated in the App Dashboard, use the Instagram API cards above instead.</p>' +
     '<p class="small">App secret configured: <b>' + (cfg.metaAppSecretEnc ? 'yes' : 'no') + '</b></p>' +
     (cfg.metaAppId && cfg.metaAppSecretEnc
-      ? '<p><a class="btn" href="' + u(req, '/oauth/meta/start?language=english') + '">Connect Instagram (English)</a> ' +
+      ? '<p class="rowflex"><a class="btn" href="' + u(req, '/oauth/meta/start?language=english') + '">Connect Instagram (English)</a> ' +
         '<a class="btn ghost" href="' + u(req, '/oauth/meta/start?language=hindi') + '">Connect Instagram (Hindi)</a></p>'
       : '<p class="small">Save the Meta app ID/secret below first, then connect buttons appear.</p>') +
     '</div></div>' +
-    '<div class="card" style="margin-top:12px"><h3>OAuth app credentials</h3>' +
+    '<div class="card"><h3>OAuth app credentials</h3>' +
     '<form method="post" action="' + u(req, '/settings/oauth/save') + '">' + csrfField(sess) +
-    '<label>Google OAuth client ID</label><input name="googleClientId" value="' + esc(cfg.googleClientId || '') + '" autocomplete="off">' +
-    '<label>Google OAuth client secret ' + (cfg.googleClientSecretEnc ? '(leave blank to keep existing)' : '') + '</label><input name="googleClientSecret" type="password" autocomplete="off">' +
-    '<label>Meta app ID</label><input name="metaAppId" value="' + esc(cfg.metaAppId || '') + '" autocomplete="off">' +
-    '<label>Meta app secret ' + (cfg.metaAppSecretEnc ? '(leave blank to keep existing)' : '') + '</label><input name="metaAppSecret" type="password" autocomplete="off">' +
-    '<p><button type="submit">Save credentials</button></p></form></div>';
+    '<label for="o-gid">Google OAuth client ID</label><input id="o-gid" name="googleClientId" value="' + esc(cfg.googleClientId || '') + '" autocomplete="off">' +
+    '<label for="o-gsec">Google OAuth client secret ' + (cfg.googleClientSecretEnc ? '(leave blank to keep existing)' : '') + '</label><input id="o-gsec" name="googleClientSecret" type="password" autocomplete="off" data-secret>' +
+    '<label for="o-mid">Meta app ID</label><input id="o-mid" name="metaAppId" value="' + esc(cfg.metaAppId || '') + '" autocomplete="off">' +
+    '<label for="o-msec">Meta app secret ' + (cfg.metaAppSecretEnc ? '(leave blank to keep existing)' : '') + '</label><input id="o-msec" name="metaAppSecret" type="password" autocomplete="off" data-secret>' +
+    '<p class="form-actions"><button type="submit">Save credentials</button></p></form></div>';
   // Sync + backup + password
   html += '<h2 id="backup">Sync &amp; backup</h2><div class="card">' +
     '<p class="muted">Last global sync: ' + esc(fmtDate(db.settings.lastGlobalSyncAt)) + '</p>' +
-    '<form method="post" action="' + u(req, '/settings/sync-interval') + '">' + csrfField(sess) +
-    '<label>Auto-sync interval (hours, 0 = off)</label><input name="hours" type="number" min="0" max="168" step="1" value="' + esc(db.settings.syncIntervalHours) + '">' +
-    ' <button class="ghost" type="submit">Save interval</button></form>' +
-    '<div class="rowflex" style="margin:14px 0"><form class="inline" method="post" action="' + u(req, '/sync/all') + '">' + csrfField(sess) +
-    '<button type="submit">⟳ Refresh all now</button></form> ' +
-    '<a class="btn ghost" href="' + u(req, '/settings/backup') + '">Download database backup (JSON)</a></div>' +
-    '<p class="small">Daily backups are kept automatically in <code>analytics-data/backups/</code> (14 days). The backup contains encrypted keys and password hashes — store it privately. ' +
+    (db.settings.lastGlobalSyncSummary ? '<details class="metric-detail"><summary><span>Last sync summary</span>' + icon('chevron') + '</summary><ul class="summary-list">' +
+      String(db.settings.lastGlobalSyncSummary).split('; ').map((s) => '<li class="' + (/FAILED/.test(s) ? 'text-bad' : /skipped|reconnect|rate limit/i.test(s) ? 'text-warn' : '') + '">' + esc(s) + '</li>').join('') + '</ul></details>' : '') +
+    '<form method="post" action="' + u(req, '/settings/sync-interval') + '" class="rowflex">' + csrfField(sess) +
+    '<div><label for="sync-hours">Auto-sync interval (hours, 0 = off)</label><input id="sync-hours" name="hours" type="number" min="0" max="168" step="1" value="' + esc(db.settings.syncIntervalHours) + '"></div>' +
+    '<button class="ghost align-end" type="submit">Save interval</button></form>' +
+    '<div class="rowflex spaced"><form class="inline" method="post" action="' + u(req, '/sync/all') + '">' + csrfField(sess) +
+    '<button type="submit">' + icon('refresh') + ' Refresh all now</button></form> ' +
+    '<a class="btn ghost" href="' + u(req, '/settings/backup') + '">' + icon('download') + ' Download database backup (JSON)</a></div>' +
+    '<p class="small">Daily backups are kept automatically in <code>analytics-data/backups/</code> (14 days). The backup contains encrypted keys/tokens and password hashes — store it privately. ' +
     'Keep <code>analytics-data/secret.txt</code> with it: without that secret, encrypted keys/tokens cannot be decrypted.</p></div>' +
     '<h2 id="password">Admin password</h2><div class="card"><p><a class="btn ghost" href="' + u(req, '/change-password') + '">Change password</a></p>' +
     '<p class="small">Public registration is disabled. There is one admin account: <code>' + esc(db.admin.username) + '</code>.</p></div>';
   return layout(req, sess, 'Settings', 'Settings', html);
 }
 function pageLogin(req, error, csrfToken) {
-  return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
-    '<meta name="robots" content="noindex,nofollow"><title>Sign in — Dusk Facts Analytics</title>' + THEME_INIT + '<style>' + CSS + '</style></head><body>' +
-    '<div class="auth-page"><div class="auth-visual">' + brand(req) + '<div><div class="visual-glyph">'+icon('logo')+'</div><h1>Every reel.<br>One clear view.</h1><p>Track publishing activity and the performance of your connected social accounts in one private dashboard.</p></div><div class="auth-footer">'+icon('shield')+' Private analytics workspace</div></div>' +
-    '<div class="auth-main">'+themeButton()+'<div class="login"><div class="auth-mobile-brand">'+brand(req)+'</div><h1>Sign in</h1><p class="muted">Use your administrator account to continue.</p>'+
-    (error?'<div class="notice bad" role="alert">'+esc(error)+'</div>':'')+
-    '<div class="card"><form method="post" action="'+u(req,'/login')+'"><input type="hidden" name="_csrf" value="'+esc(csrfToken)+'">'+
-    '<label for="login-user">Username</label><input id="login-user" name="username" autocomplete="username" required style="width:100%">'+
-    '<label for="login-password">Password</label><input id="login-password" name="password" type="password" autocomplete="current-password" required style="width:100%">'+
-    '<p><button type="submit" style="width:100%">Sign in '+icon('arrow')+'</button></p></form></div><p class="small">Access is restricted to the dashboard administrator.</p></div></div></div><script>'+CLIENT+'</script></body></html>';
+  return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">' +
+    '<meta name="color-scheme" content="dark light"><meta name="robots" content="noindex,nofollow"><title>Sign in — Dusk Facts Analytics</title>' + THEME_INIT + '<style>' + CSS + '</style></head><body class="auth-body">' +
+    '<div class="auth-page"><div class="auth-visual">' + brand(req) + '<div><div class="visual-glyph">' + icon('logo') + '</div><h1>Every reel.<br>One clear view.</h1><p>Followers, views and reach for Dusk, Twilight, Midnight and Dusk Facts IN in one private dashboard.</p>' +
+    '<div class="brand-swatches" aria-hidden="true"><span class="sw brand-dusk"></span><span class="sw brand-twilight"></span><span class="sw brand-midnight"></span><span class="sw brand-hindi"></span></div></div><div class="auth-footer">' + icon('shield') + ' Private analytics workspace</div></div>' +
+    '<main class="auth-main" id="main-content">' + themeButton() + '<div class="login"><div class="auth-mobile-brand">' + brand(req) + '</div><h1>Sign in</h1><p class="muted">Use your administrator account to continue.</p>' +
+    (error ? '<div class="notice bad" role="alert">' + icon('alert') + '<div>' + esc(error) + '</div></div>' : '') +
+    '<div class="card glass"><form method="post" action="' + u(req, '/login') + '"><input type="hidden" name="_csrf" value="' + esc(csrfToken) + '">' +
+    '<label for="login-user">Username</label><input id="login-user" name="username" autocomplete="username" required>' +
+    '<label for="login-password">Password</label><input id="login-password" name="password" type="password" autocomplete="current-password" required>' +
+    '<p class="form-actions"><button type="submit" class="wide">Sign in ' + icon('arrow') + '</button></p></form></div><p class="small">Access is restricted to the dashboard administrator.</p></div></main></div><script>' + CLIENT + '</script></body></html>';
 }
 function pageChangePassword(req, sess, error, forced) {
   const body =
-    (forced ? '<div class="notice warn">This is your first login with a temporary password. Choose your own password to continue.</div>' : '') +
-    (error ? '<div class="notice bad">' + esc(error) + '</div>' : '') +
-    '<div class="card" style="max-width:440px"><form method="post" action="' + u(req, '/change-password') + '">' + csrfField(sess) +
-    '<label>Current password</label><input name="current" type="password" autocomplete="current-password" required style="width:100%">' +
-    '<label>New password (min 10 characters)</label><input name="next" type="password" autocomplete="new-password" required minlength="10" style="width:100%">' +
-    '<label>Repeat new password</label><input name="repeat" type="password" autocomplete="new-password" required style="width:100%">' +
-    '<p><button type="submit">Save password</button></p></form></div>';
+    (forced ? '<div class="notice warn">' + icon('alert') + '<div>This is your first login with a temporary password. Choose your own password to continue.</div></div>' : '') +
+    (error ? '<div class="notice bad">' + icon('alert') + '<div>' + esc(error) + '</div></div>' : '') +
+    '<div class="card narrow"><form method="post" action="' + u(req, '/change-password') + '">' + csrfField(sess) +
+    '<label for="pw-cur">Current password</label><input id="pw-cur" name="current" type="password" autocomplete="current-password" required>' +
+    '<label for="pw-new">New password (min 10 characters)</label><input id="pw-new" name="next" type="password" autocomplete="new-password" required minlength="10">' +
+    '<label for="pw-rep">Repeat new password</label><input id="pw-rep" name="repeat" type="password" autocomplete="new-password" required>' +
+    '<p class="form-actions"><button type="submit">Save password</button></p></form></div>';
   return layout(req, sess, forced ? 'Set your password' : 'Change password', 'Settings', body);
 }
 function csvEscape(v) {
@@ -2676,19 +3224,19 @@ async function handler(req, res) {
         addEvent('oauth', 'YouTube connected via Google OAuth: ' + accountLabel(acc), { status: 'ok', accountId: acc.id });
       } else {
         const cfg = db.oauthConfig;
-        const shortTok = await fetchJson('https://graph.facebook.com/v21.0/oauth/access_token?client_id=' +
+        const shortTok = await fetchJson('https://graph.facebook.com/' + GRAPH_VERSION + '/oauth/access_token?client_id=' +
           encodeURIComponent(cfg.metaAppId) + '&client_secret=' + encodeURIComponent(decryptSecret(cfg.metaAppSecretEnc) || '') +
           '&redirect_uri=' + encodeURIComponent(publicOrigin(req) + u(req, '/oauth/meta/callback')) +
           '&code=' + encodeURIComponent(q.code), {}, 'Meta token');
         let accessToken = shortTok.access_token, expiresIn = shortTok.expires_in;
         try {
-          const longTok = await fetchJson('https://graph.facebook.com/v21.0/oauth/access_token?grant_type=fb_exchange_token&client_id=' +
+          const longTok = await fetchJson('https://graph.facebook.com/' + GRAPH_VERSION + '/oauth/access_token?grant_type=fb_exchange_token&client_id=' +
             encodeURIComponent(cfg.metaAppId) + '&client_secret=' + encodeURIComponent(decryptSecret(cfg.metaAppSecretEnc) || '') +
             '&fb_exchange_token=' + encodeURIComponent(accessToken), {}, 'Meta long-lived token');
           if (longTok.access_token) { accessToken = longTok.access_token; expiresIn = longTok.expires_in || expiresIn; }
         } catch (e) { /* keep short-lived token; expiry is recorded */ }
-        const pages = await fetchJson('https://graph.facebook.com/v21.0/me/accounts?fields=id,name,access_token,instagram_business_account{id,username,name,profile_picture_url,followers_count}&access_token=' +
-          encodeURIComponent(accessToken), {}, 'Meta pages');
+        const pages = await graphRequest('facebook', '/me/accounts',
+          { fields: 'id,name,access_token,instagram_business_account{id,username,name,profile_picture_url,followers_count}' }, accessToken, { label: 'Meta pages' });
         const page = ((pages && pages.data) || []).find((p) => p.instagram_business_account);
         if (!page) throw new Error('No Facebook Page with a linked Instagram Business/Creator account was found.');
         const ig = page.instagram_business_account;
@@ -2711,7 +3259,7 @@ async function handler(req, res) {
       flashes.set(sess.idHash, 'Account connected. Press <b>Refresh all</b> to pull its analytics.');
       return redirect(res, u(req, '/accounts'));
     } catch (e) {
-      flashes.set(sess.idHash, 'OAuth connection failed: ' + esc(e.message));
+      flashes.set(sess.idHash, 'OAuth connection failed: ' + esc(scrubSecrets(e.message)));
       return redirect(res, u(req, '/settings'));
     }
   }
@@ -2816,9 +3364,50 @@ async function handler(req, res) {
         return res.end();
       }
       if (pathname === '/sync/all') {
-        const r = await syncAll();
+        if (syncInProgress) return flashGo('A sync is already running — progress is shown in the header.', '/');
+        // Long syncs continue in the background instead of hitting proxy timeouts.
+        const job = syncAll();
+        job.catch((e) => console.error('[analytics] sync failed:', scrubSecrets(e && e.message)));
+        const r = await awaitOrBackground(job, SYNC_WAIT_MS);
+        if (r === BACKGROUND) return flashGo('Refresh all is running in the background. The header shows progress and this page reloads when it finishes; the summary also goes to Activity.', '/');
         return flashGo(r.skipped ? esc(r.message)
           : 'Sync finished: ' + esc(r.summary.join('; ') || 'nothing connected yet'), '/');
+      }
+      if (pathname === '/settings/instagram-token/save' || pathname === '/settings/instagram-token/sync' ||
+          pathname === '/settings/instagram-token/disconnect') {
+        const def = igDef(body.account);
+        const back = '/settings#' + (def ? 'ig-' + def.key : 'instagram-api');
+        if (!def) return flashGo('Unknown Instagram account.', '/settings#instagram-api');
+        if (pathname.endsWith('/save')) {
+          const pasted = body.token;
+          body.token = null; // drop the reference early; never logged or echoed
+          if (!igSaveAllowed(sess)) return flashGo('Too many token tests from this session (max ' + IG_SAVE_LIMIT + ' per hour). Nothing was saved — try again later.', back);
+          if (syncInProgress) return flashGo('A sync is running — try again when it finishes. Nothing was saved.', back);
+          const r = await saveIgDirectToken(def.key, pasted, 'settings');
+          if (!r.ok) return flashGo(esc(r.message), back);
+          return flashGo('Saved: token verified for <b>@' + esc(r.username) + '</b> on ' + esc(HOST_LABEL[r.host]) +
+            ' and stored encrypted. Press <b>Sync now</b> on its card or <b>Refresh all</b> to pull analytics.', back);
+        }
+        const acc = findIgDirectAccount(def.key);
+        if (pathname.endsWith('/disconnect')) {
+          if (!acc || !acc.oauth || !acc.oauth.accessTokenEnc) return flashGo('No token stored for @' + esc(def.key) + '.', back);
+          disconnectIgDirect(acc);
+          return flashGo('Token removed for @' + esc(def.key) + '. Videos, snapshots and followers are kept.', back);
+        }
+        if (!isIgDirect(acc)) return flashGo('No token saved for @' + esc(def.key) + ' yet — paste one first.', back);
+        const wait = IG_MANUAL_COOLDOWN_MS - (Date.now() - (manualSyncAt.get(acc.id) || 0));
+        if (wait > 0) return flashGo('Please wait ' + Math.ceil(wait / 1000) + ' s before syncing @' + esc(def.key) + ' again (60 s cooldown).', back);
+        if (syncInProgress) return flashGo('A sync is already running — progress is shown in the header.', back);
+        manualSyncAt.set(acc.id, Date.now());
+        beginSync('Instagram @' + def.key);
+        const job = syncInstagramDirect(acc, { manual: true, ignoreBackoff: false }).finally(endSync);
+        job.catch(() => {}); // outcome is recorded on the account card
+        let r;
+        try { r = await awaitOrBackground(job, SYNC_WAIT_MS); }
+        catch (e) { return flashGo((e.igSkip ? 'Sync skipped for @' : 'Sync failed for @') + esc(def.key) + ': ' + esc(scrubSecrets(e.message)), back); }
+        if (r === BACKGROUND) return flashGo('Sync for @' + esc(def.key) + ' is running in the background; this page reloads when it finishes.', back);
+        return flashGo('Instagram API synced @' + esc(def.key) + ': ' + esc(igResultLine(r.media)) +
+          (r.warnings && r.warnings.length ? '<br><span class="small">' + esc(r.warnings.join(' ')) + '</span>' : ''), back);
       }
       if (pathname === '/accounts/add') {
         const acc = upsertAccount({
@@ -2863,8 +3452,15 @@ async function handler(req, res) {
         }
         if (m[2] === 'sync') {
           if (syncInProgress) return flashGo('A sync is already running.', '/accounts');
-          syncInProgress = true;
+          const wait = IG_MANUAL_COOLDOWN_MS - (Date.now() - (manualSyncAt.get(acc.id) || 0));
+          if (wait > 0) return flashGo('Please wait ' + Math.ceil(wait / 1000) + ' s before syncing ' + esc(accountLabel(acc)) + ' again (60 s cooldown).', '/accounts');
+          manualSyncAt.set(acc.id, Date.now());
+          beginSync('Sync ' + accountLabel(acc));
           try {
+            if (isIgDirect(acc)) { // the pasted Instagram API token is the primary source for this account
+              const r = await syncInstagramDirect(acc, { manual: true });
+              return flashGo('Instagram API synced ' + esc(accountLabel(acc)) + ': ' + esc(igResultLine(r.media)) + '.', '/accounts');
+            }
             if (acc.zernioConnectionId) {
               const conn = db.zernioConnections.find((c) => c.id === acc.zernioConnectionId);
               if (!conn) throw new Error('Its Zernio connection was deleted — re-add it in Settings.');
@@ -2872,12 +3468,12 @@ async function handler(req, res) {
               return flashGo('Synced via Zernio: ' + r.accounts + ' accounts, ' + r.videos + ' videos.', '/accounts');
             }
             if (acc.oauth && acc.oauth.channelId) { const r = await syncYouTubeAccount(acc); return flashGo('YouTube synced: ' + r.videos + ' videos.', '/accounts'); }
-            if (acc.oauth && acc.oauth.igUserId) { const r = await syncInstagramAccount(acc); return flashGo('Instagram synced: ' + r.videos + ' videos.', '/accounts'); }
-            return flashGo('Nothing to sync for this account yet — connect it via Zernio/OAuth in Settings, or let an agent push analytics.', '/accounts');
+            if (acc.oauth && acc.oauth.igUserId && (acc.oauth.pageTokenEnc || acc.oauth.accessTokenEnc)) { const r = await syncInstagramLegacy(acc); return flashGo('Instagram synced: ' + r.videos + ' videos.', '/accounts'); }
+            return flashGo('Nothing to sync for this account yet — connect it via Zernio/OAuth or an Instagram API token in Settings, or let an agent push analytics.', '/accounts');
           } catch (e) {
-            acc.lastError = clampStr(e.message, 500); saveDb();
-            return flashGo('Sync failed: ' + esc(e.message), '/accounts');
-          } finally { syncInProgress = false; }
+            if (!e.handled) { acc.lastError = clampStr(scrubSecrets(e.message), 500); saveDb(); }
+            return flashGo('Sync failed: ' + esc(scrubSecrets(e.message)), '/accounts');
+          } finally { endSync(); }
         }
       }
       if (pathname === '/settings/zernio/add') {
@@ -2906,7 +3502,7 @@ async function handler(req, res) {
           catch (e) { return flashGo('Zernio test failed: ' + esc(e.message), '/settings'); }
         }
         if (syncInProgress) return flashGo('A sync is already running.', '/settings');
-        syncInProgress = true;
+        beginSync('Zernio · ' + conn.label);
         try {
           const r = await syncZernioConnection(conn);
           return flashGo('Zernio sync done: ' + r.accounts + ' accounts, ' + r.videos + ' videos' +
@@ -2914,7 +3510,7 @@ async function handler(req, res) {
         } catch (e) {
           conn.lastError = clampStr(e.message, 500); saveDb();
           return flashGo('Zernio sync failed: ' + esc(e.message), '/settings');
-        } finally { syncInProgress = false; }
+        } finally { endSync(); }
       }
       if (pathname === '/settings/agents/add') {
         const made = newAgentKey();
@@ -2950,13 +3546,17 @@ async function handler(req, res) {
       }
       return sendHtml(res, 404, layout(req, sess, 'Not found', '', '<div class="empty">Page not found.</div>'));
     } catch (e) {
-      console.error('[analytics] POST error:', e && e.message);
+      console.error('[analytics] POST error:', scrubSecrets(e && e.message));
       return sendHtml(res, e.status || 500, layout(req, sess, 'Error', '',
-        '<div class="notice bad">' + esc(e.message || 'Something went wrong.') + '</div>'));
+        '<div class="notice bad">' + esc(scrubSecrets(e.message || 'Something went wrong.')) + '</div>'));
     }
   }
 
   // GET pages
+  if (pathname === '/sync/status') { // admin-only (behind the session check); no secrets
+    return sendJson(res, 200, { ok: true, running: !!syncState.running, label: syncState.label, step: syncState.step,
+      startedAt: syncState.startedAt, finishedAt: syncState.finishedAt, lastGlobalSyncAt: db.settings.lastGlobalSyncAt || null });
+  }
   if (pathname === '/') return sendHtml(res, 200, pageOverview(req, sess, q));
   let m;
   if (pathname === '/accounts') return sendHtml(res, 200, pageAccounts(req, sess, q));
