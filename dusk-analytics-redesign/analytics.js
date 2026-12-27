@@ -1708,8 +1708,9 @@ async function saveIgDirectToken(key, rawToken, source) {
 }
 function disconnectIgDirect(acc) {
   // Deletes the pasted token only. Videos, snapshots and followers stay.
+  // envTokenHmac is kept on purpose: the same IG_TOKEN_* value is not re-imported on the next boot.
   acc.oauth = Object.assign({}, acc.oauth || {}, { accessTokenEnc: null, tokenLast4: null, tokenExpiresAt: null,
-    tokenExpirySource: null, tokenScopes: null, tokenRefreshError: null, envTokenHmac: null, tokenDisconnectedAt: nowISO() });
+    tokenExpirySource: null, tokenScopes: null, tokenRefreshError: null, tokenDisconnectedAt: nowISO() });
   const ia = igState(acc);
   Object.assign(ia, { reconnectNeeded: false, reconnectSince: null, lastError: null, lastErrorKind: null, rateLimitedUntil: null });
   if (/instagram api/i.test(String(acc.status))) acc.status = 'disconnected';
@@ -1969,7 +1970,20 @@ async function syncInstagramDirect(acc, opts) {
   if (refreshed && refreshed.token) token = refreshed.token;
   if (igState(acc).reconnectNeeded && !o.manual) throw igSkipError('reconnect needed — paste a new token in Settings.');
   const host = acc.oauth.tokenHost, igId = String(acc.oauth.igUserId || '');
-  const call = (p, params, label) => graphRequest(host, p, params, token, { timeoutMs: IG_SYNC_TIMEOUT_MS, label: label });
+  let useMe = false; // graph.instagram.com: fall back to /me/... if the IG ID node is refused
+  const call = async (p, params, label) => {
+    const prefix = '/' + encodeURIComponent(igId) + '/';
+    const path2 = useMe && p.startsWith(prefix) ? '/me/' + p.slice(prefix.length) : p;
+    try { return await graphRequest(host, path2, params, token, { timeoutMs: IG_SYNC_TIMEOUT_MS, label: label }); }
+    catch (e) {
+      if (host === 'instagram' && !useMe && igId && p.startsWith(prefix) && e.kind === 'invalid' &&
+          (e.subcode === 33 || /does not exist|unsupported get request|nonexisting/i.test(e.rawMessage || ''))) {
+        useMe = true;
+        return graphRequest(host, '/me/' + p.slice(prefix.length), params, token, { timeoutMs: IG_SYNC_TIMEOUT_MS, label: label });
+      }
+      throw e;
+    }
+  };
   const warnings = [];
   // 1. profile -> followers snapshot
   syncStep('Instagram ' + accountLabel(acc) + ' · profile');
@@ -2306,12 +2320,13 @@ function platformBadge(platform) {
   return '<span class="platform ' + (known ? name : '') + '">' + icon(known ? name : 'videos') + '<span>' + esc(platform || 'unknown') + '</span></span>';
 }
 function thumbHtml(v, cls) {
-  const ph = '<span class="thumb-placeholder' + (cls ? ' ' + cls : '') + '"' + (v.thumbnailUrl ? ' hidden' : '') + '>' + icon('videos') + '</span>';
+  const ph = '<span class="thumb-placeholder' + (cls ? ' ' + cls : '') + '"' + (v.thumbnailUrl ? ' hidden' : '') + ' aria-hidden="true"></span>';
   return (v.thumbnailUrl ? '<img class="thumb' + (cls ? ' ' + cls : '') + '" src="' + esc(v.thumbnailUrl) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.hidden=true;this.nextElementSibling.removeAttribute(\'hidden\')">' : '') + ph;
 }
-function metricCell(val, formatted) {
-  return '<td class="metric-cell num" data-kind="number" data-sort-value="' + esc(val === null || val === undefined ? '' : val) + '" title="' +
-    esc(val === null || val === undefined ? 'Unavailable (not zero)' : (String(formatted).includes('%') || /[hms]$/.test(formatted) ? formatted : fmtFull(val))) + '">' + esc(formatted) + '</td>';
+function metricCell(val, formatted) { // title only where the number is abbreviated (1.2K → 1,234)
+  const na = val === null || val === undefined;
+  const title = !na && /[KMB]$/.test(String(formatted)) ? ' title="' + esc(fmtFull(val)) + '"' : '';
+  return '<td class="metric-cell num' + (na ? ' na' : '') + '" data-kind="number" data-sort-value="' + esc(na ? '' : val) + '"' + title + '>' + esc(formatted) + '</td>';
 }
 function videoRow(req, v) {
   const acc = findAccountById(v.accountId);
@@ -3382,8 +3397,8 @@ async function handler(req, res) {
         if (pathname.endsWith('/save')) {
           const pasted = body.token;
           body.token = null; // drop the reference early; never logged or echoed
-          if (!igSaveAllowed(sess)) return flashGo('Too many token tests from this session (max ' + IG_SAVE_LIMIT + ' per hour). Nothing was saved — try again later.', back);
           if (syncInProgress) return flashGo('A sync is running — try again when it finishes. Nothing was saved.', back);
+          if (!igSaveAllowed(sess)) return flashGo('Too many token tests from this session (max ' + IG_SAVE_LIMIT + ' per hour). Nothing was saved — try again later.', back);
           const r = await saveIgDirectToken(def.key, pasted, 'settings');
           if (!r.ok) return flashGo(esc(r.message), back);
           return flashGo('Saved: token verified for <b>@' + esc(r.username) + '</b> on ' + esc(HOST_LABEL[r.host]) +
@@ -3456,12 +3471,18 @@ async function handler(req, res) {
           const wait = IG_MANUAL_COOLDOWN_MS - (Date.now() - (manualSyncAt.get(acc.id) || 0));
           if (wait > 0) return flashGo('Please wait ' + Math.ceil(wait / 1000) + ' s before syncing ' + esc(accountLabel(acc)) + ' again (60 s cooldown).', '/accounts');
           manualSyncAt.set(acc.id, Date.now());
+          if (isIgDirect(acc)) { // the pasted Instagram API token is the primary source for this account
+            beginSync('Instagram ' + accountLabel(acc));
+            const job = syncInstagramDirect(acc, { manual: true }).finally(endSync);
+            job.catch(() => {}); // outcome is recorded on the account
+            let r;
+            try { r = await awaitOrBackground(job, SYNC_WAIT_MS); }
+            catch (e) { return flashGo((e.igSkip ? 'Sync skipped: ' : 'Sync failed: ') + esc(scrubSecrets(e.message)), '/accounts'); }
+            if (r === BACKGROUND) return flashGo('Sync for ' + esc(accountLabel(acc)) + ' is running in the background; this page reloads when it finishes.', '/accounts');
+            return flashGo('Instagram API synced ' + esc(accountLabel(acc)) + ': ' + esc(igResultLine(r.media)) + '.', '/accounts');
+          }
           beginSync('Sync ' + accountLabel(acc));
           try {
-            if (isIgDirect(acc)) { // the pasted Instagram API token is the primary source for this account
-              const r = await syncInstagramDirect(acc, { manual: true });
-              return flashGo('Instagram API synced ' + esc(accountLabel(acc)) + ': ' + esc(igResultLine(r.media)) + '.', '/accounts');
-            }
             if (acc.zernioConnectionId) {
               const conn = db.zernioConnections.find((c) => c.id === acc.zernioConnectionId);
               if (!conn) throw new Error('Its Zernio connection was deleted — re-add it in Settings.');
