@@ -763,6 +763,12 @@ const graphCalls = (list) => list.filter((c) => /^graph\.(instagram|facebook)\.c
   const S = await startServer(E.mod);
   await S.login();
   let csrf = await S.csrfOf('/settings');
+  await t('login page: one <h1>, labelled inputs, signed CSRF field', async () => {
+    const r = await realFetch(S.base + '/login');
+    const html = stripScriptsStyles(await r.text());
+    eq(r.status, 200); eq((html.match(/<h1[\s>]/g) || []).length, 1);
+    ok(/<label for="login-user">/.test(html) && /<label for="login-password">/.test(html) && /name="_csrf" value="[^"]+\.[^"]+"/.test(html));
+  });
   await t('Settings shows four Instagram cards with password inputs posting to /settings/instagram-token/save', async () => {
     const g = await S.req('GET', '/settings');
     eq(g.status, 200);

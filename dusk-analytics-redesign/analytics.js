@@ -3038,7 +3038,7 @@ function pageSettings(req, sess) {
 function pageLogin(req, error, csrfToken) {
   return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">' +
     '<meta name="color-scheme" content="dark light"><meta name="robots" content="noindex,nofollow"><title>Sign in — Dusk Facts Analytics</title>' + THEME_INIT + '<style>' + CSS + '</style></head><body class="auth-body">' +
-    '<div class="auth-page"><div class="auth-visual">' + brand(req) + '<div><div class="visual-glyph">' + icon('logo') + '</div><h1>Every reel.<br>One clear view.</h1><p>Followers, views and reach for Dusk, Twilight, Midnight and Dusk Facts IN in one private dashboard.</p>' +
+    '<div class="auth-page"><div class="auth-visual">' + brand(req) + '<div><div class="visual-glyph">' + icon('logo') + '</div><p class="visual-title">Every reel.<br>One clear view.</p><p>Followers, views and reach for Dusk, Twilight, Midnight and Dusk Facts IN in one private dashboard.</p>' +
     '<div class="brand-swatches" aria-hidden="true"><span class="sw brand-dusk"></span><span class="sw brand-twilight"></span><span class="sw brand-midnight"></span><span class="sw brand-hindi"></span></div></div><div class="auth-footer">' + icon('shield') + ' Private analytics workspace</div></div>' +
     '<main class="auth-main" id="main-content">' + themeButton() + '<div class="login"><div class="auth-mobile-brand">' + brand(req) + '</div><h1>Sign in</h1><p class="muted">Use your administrator account to continue.</p>' +
     (error ? '<div class="notice bad" role="alert">' + icon('alert') + '<div>' + esc(error) + '</div></div>' : '') +
