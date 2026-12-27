@@ -558,9 +558,9 @@ function layout(req, sess, title, active, bodyHtml, opts) {
     (running ? '<div class="sync-banner" role="status"><span class="sync-bar" aria-hidden="true"></span><span>' + icon('refresh', 'spin') +
       ' <b>' + esc(syncState.label || 'Sync') + '</b> running — <span data-sync-step>' + esc(syncState.step || 'starting') + '</span>. This page refreshes when it finishes.</span></div>' : '') +
     '<main class="page-' + esc(String(active || 'page').toLowerCase()) + '" id="main-content" tabindex="-1">' +
-    '<div class="page-heading"><div class="page-heading-text"><h1>' + heading + '</h1>' +
+    (o.hideHeading ? '' : '<div class="page-heading"><div class="page-heading-text"><h1>' + heading + '</h1>' +
     (title === active && PAGE_DESCRIPTIONS[active] ? '<p>' + esc(PAGE_DESCRIPTIONS[active]) + '</p>' : (o.subtitle ? '<p>' + o.subtitle + '</p>' : '')) + '</div>' +
-    (o.actions ? '<div class="page-actions">' + o.actions + '</div>' : '') + '</div>' +
+    (o.actions ? '<div class="page-actions">' + o.actions + '</div>' : '') + '</div>') +
     (flash ? '<div class="notice flash" role="status">' + icon('check') + '<div>' + flash + '</div></div>' : '') + bodyHtml +
     '<footer class="foot-note">' + icon('shield') + '<span>Private dashboard. “—” = unavailable, not zero. Combined reach is not unique audience reach. Dates in IST.</span></footer>' +
     '</main></div></div>' +
@@ -651,8 +651,8 @@ function sparkline(series, opts) {
   return '<span class="spark' + (o.cls ? ' ' + o.cls : '') + '" role="img" aria-label="' + esc(aria) + '" title="' + esc(aria) + '">' +
     '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true" focusable="false"><defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1">' +
     '<stop offset="0" stop-color="currentColor" stop-opacity=".30"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>' +
-    (area ? '<path class="spark-area" d="' + area + '" fill="url(#' + gid + ')"/>' : '') + '<path class="spark-line" d="' + d + '"/>' +
-    (lastPt ? '<circle class="spark-dot" cx="' + lastPt[0].toFixed(1) + '" cy="' + lastPt[1].toFixed(1) + '" r="2.6"/>' : '') + '</svg></span>';
+    (area ? '<path class="spark-area" d="' + area + '" fill="url(#' + gid + ')"/>' : '') + '<path class="spark-line" d="' + d + '"/></svg>' +
+    (lastPt ? '<span class="spark-end" style="left:' + (lastPt[0] / W * 100).toFixed(2) + '%;top:' + (lastPt[1] / H * 100).toFixed(2) + '%"></span>' : '') + '</span>';
 }
 function sparkBars(series, opts) {
   const o = opts || {};
@@ -2423,8 +2423,9 @@ function pageOverview(req, sess, q) {
     barChart(series.rows.map((r) => ({ label: r.label, value: r.published })), { title: 'Published videos by date', secondary: true }) +
     '<div class="chart-legend"><span class="legend-dot mint"></span>Videos published</div></div></div>' +
     '<div class="card lang-summary"><div class="chart-header"><div><h3>English vs Hindi</h3><p class="small">Lifetime views of filtered videos</p></div></div>' +
-    languageRow('English', en, 'en') + languageRow('Hindi', hi, 'hi') + platformMini(req, vids, q) +
-    '<a class="btn ghost" href="' + u(req, '/compare') + '?view=language&range=' + encodeURIComponent(q.range || '30') + '">Compare languages ' + icon('arrow') + '</a></div></div>';
+    languageRow('English', en, 'en') + languageRow('Hindi', hi, 'hi') +
+    '<a class="btn ghost" href="' + u(req, '/compare') + '?view=language&range=' + encodeURIComponent(q.range || '30') + '">Compare languages ' + icon('arrow') + '</a></div>' +
+    platformMini(req, vids, q) + '</div>';
   const cmpRow = (label, a, b, fmt) => '<tr><td>' + esc(label) + '</td><td class="num">' + esc(fmt(a)) + '</td><td class="num">' + esc(fmt(b)) + '</td></tr>';
   html += '<details class="metric-detail"><summary><span>Detailed language comparison</span>' + icon('chevron') + '</summary><div class="tblwrap"><table><thead><tr><th>Metric</th><th>English</th><th>Hindi</th></tr></thead><tbody>' +
     cmpRow('Videos', en.videos, hi.videos, fmtNum) + cmpRow('Views', en.views, hi.views, fmtNum) + cmpRow('Reach', en.reach, hi.reach, fmtNum) +
@@ -2444,7 +2445,7 @@ function platformMini(req, vids, q) {
   const keys = Object.keys(by).sort();
   if (!keys.length) return '';
   const max = Math.max(1, ...keys.map((k) => aggregate(by[k]).views || 0));
-  return '<div class="platform-mini"><h3>By platform</h3>' + keys.map((k) => {
+  return '<div class="card platform-mini"><h3>By platform</h3><p class="small">Lifetime views of filtered videos</p>' + keys.map((k) => {
     const a = aggregate(by[k]);
     return '<div class="lang-overview-row"><div>' + platformBadge(k) + '<div class="small">' + a.videos + ' video' + (a.videos === 1 ? '' : 's') + '</div></div>' +
       '<div class="lang-num"><strong class="num">' + fmtNum(a.views) + '</strong><div class="small">views</div></div><div class="track p-' + esc(k) + '">' +
@@ -2486,8 +2487,8 @@ function channelGroups() {
   });
 }
 function channelHandles(ch) {
-  return ch.accounts.map((a) => platformBadge(a.platform) + ' <strong>' +
-    esc(a.username ? '@' + a.username : a.displayName || a.id) + '</strong>').join(' <span class="sep">·</span> ');
+  return ch.accounts.map((a) => '<span class="handle">' + platformBadge(a.platform) + ' <strong>' +
+    esc(a.username ? '@' + a.username : a.displayName || a.id) + '</strong></span>').join('');
 }
 function channelStat(label, value) {
   return '<div class="ch-stat"><span class="small">' + esc(label) + '</span><strong class="num">' + esc(value) + '</strong></div>';
@@ -2588,7 +2589,7 @@ function pageChannel(req, sess, slug) {
   const hs = healthSummary(ch.accounts);
   const igs = ch.accounts.filter(isIgDirect);
   let html = '<p class="backlink"><a href="' + u(req, '/accounts') + '">' + icon('back') + ' All channels &amp; accounts</a></p>' +
-    '<section class="channel-hero brand-' + esc(ch.brand || 'none') + '"><div class="hero-main">' + channelAvatar(ch) + '<div><h2>' + esc(ch.name) + '</h2>' +
+    '<section class="channel-hero brand-' + esc(ch.brand || 'none') + '"><div class="hero-main">' + channelAvatar(ch) + '<div><h1>' + esc(ch.name) + '</h1>' +
     '<p class="small ch-handles">' + channelHandles(ch) + '</p></div>' + langTag(ch.accounts[0] && ch.accounts[0].language) + '</div>' +
     '<div class="hero-health">' + hs.items.map((x) => '<span class="hero-acct">' + platformBadge(x.acc.platform) + ' ' + healthPill(x.h) + '</span>').join('') + '</div></section>' +
     '<div class="kpi-grid">' +
@@ -2622,7 +2623,7 @@ function pageChannel(req, sess, slug) {
   html += bestWorst(req, ch);
   html += ageMatchedSection(req, ch);
   html += '<div class="section-head"><div><h2>All videos (' + ch.videos.length + ')</h2></div></div>' + channelVideoTable(req, ch.videos);
-  return layout(req, sess, ch.name, 'Accounts', html);
+  return layout(req, sess, ch.name, 'Accounts', html, { hideHeading: true });
 }
 function accountSourceLabel(a) {
   if (isIgDirect(a)) return 'Instagram API (' + HOST_LABEL[a.oauth.tokenHost] + ')';
