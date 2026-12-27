@@ -1,0 +1,978 @@
+[
+ {
+  "frame": 36,
+  "to_frame": 152,
+  "t": 1.2,
+  "name": "concourse air",
+  "gain_db": -30,
+  "kind": "ambience"
+ },
+ {
+  "frame": 150,
+  "to_frame": 690,
+  "t": 5.0,
+  "name": "plaza / street day",
+  "gain_db": -29,
+  "kind": "ambience"
+ },
+ {
+  "frame": 690,
+  "to_frame": 1066,
+  "t": 23.0,
+  "name": "city day (tense)",
+  "gain_db": -30,
+  "kind": "ambience"
+ },
+ {
+  "frame": 1065,
+  "to_frame": 1276,
+  "t": 35.5,
+  "name": "underpass hum and drips",
+  "gain_db": -29,
+  "kind": "ambience"
+ },
+ {
+  "frame": 1275,
+  "to_frame": 2330,
+  "t": 42.5,
+  "name": "night station wind",
+  "gain_db": -28,
+  "kind": "ambience"
+ },
+ {
+  "frame": 1,
+  "t": 0.033,
+  "name": "card flip whoosh",
+  "gain_db": -14,
+  "pan": -0.3,
+  "align": "start"
+ },
+ {
+  "frame": 14,
+  "t": 0.467,
+  "name": "card shine sparkle",
+  "gain_db": -20,
+  "pan": 0.25,
+  "align": "start"
+ },
+ {
+  "frame": 16,
+  "t": 0.533,
+  "name": "card chime",
+  "gain_db": -21,
+  "pan": 0.1,
+  "align": "start"
+ },
+ {
+  "frame": 48,
+  "t": 1.6,
+  "name": "card raised swish",
+  "gain_db": -24,
+  "pan": -0.4,
+  "align": "start"
+ },
+ {
+  "frame": 84,
+  "t": 2.8,
+  "name": "cancel pulse (low)",
+  "gain_db": -26,
+  "pan": 0,
+  "align": "start"
+ },
+ {
+  "frame": 93,
+  "t": 3.1,
+  "name": "poster power-off bzzt",
+  "gain_db": -27,
+  "pan": -0.6,
+  "align": "start"
+ },
+ {
+  "frame": 160,
+  "t": 5.333,
+  "name": "hero dive whoosh",
+  "gain_db": -16,
+  "pan": 0.2,
+  "align": "peak"
+ },
+ {
+  "frame": 160,
+  "t": 5.333,
+  "name": "superhero landing thud",
+  "gain_db": -10,
+  "pan": 0.1,
+  "align": "start"
+ },
+ {
+  "frame": 161,
+  "t": 5.367,
+  "name": "paving crack",
+  "gain_db": -18,
+  "pan": 0.1,
+  "align": "start"
+ },
+ {
+  "frame": 162,
+  "t": 5.4,
+  "name": "power crackle",
+  "gain_db": -27,
+  "pan": 0.15,
+  "align": "start"
+ },
+ {
+  "frame": 166,
+  "t": 5.533,
+  "name": "crowd gasp (library)",
+  "gain_db": -24,
+  "pan": -0.5,
+  "align": "start"
+ },
+ {
+  "frame": 190,
+  "t": 6.333,
+  "name": "CARD BEEP (the tap)",
+  "gain_db": -20,
+  "pan": 0.05,
+  "align": "start"
+ },
+ {
+  "frame": 196,
+  "t": 6.533,
+  "name": "power down (library)",
+  "gain_db": -29,
+  "pan": 0.1,
+  "align": "start"
+ },
+ {
+  "frame": 242,
+  "t": 8.067,
+  "name": "power motes leaving",
+  "gain_db": -31,
+  "pan": 0.0,
+  "align": "start"
+ },
+ {
+  "frame": 387,
+  "t": 12.9,
+  "name": "confetti popper (after \"trick:\")",
+  "gain_db": -15,
+  "pan": 0.0,
+  "align": "start"
+ },
+ {
+  "frame": 388,
+  "t": 12.933,
+  "name": "confetti rustle",
+  "gain_db": -25,
+  "pan": 0.0,
+  "align": "start"
+ },
+ {
+  "frame": 389,
+  "t": 12.967,
+  "name": "kids cheer/laugh (library)",
+  "gain_db": -24,
+  "pan": 0.3,
+  "align": "start"
+ },
+ {
+  "frame": 422,
+  "t": 14.067,
+  "name": "chair creak (no lift)",
+  "gain_db": -31,
+  "pan": 0.1,
+  "align": "start"
+ },
+ {
+  "frame": 462,
+  "t": 15.4,
+  "name": "chair creak (big pull)",
+  "gain_db": -28,
+  "pan": 0.1,
+  "align": "start"
+ },
+ {
+  "frame": 481,
+  "t": 16.033,
+  "name": "strongman falls on his bottom",
+  "gain_db": -12,
+  "pan": -0.1,
+  "align": "start"
+ },
+ {
+  "frame": 484,
+  "t": 16.133,
+  "name": "dizzy (library)",
+  "gain_db": -21,
+  "pan": -0.1,
+  "align": "start"
+ },
+ {
+  "frame": 486,
+  "t": 16.2,
+  "name": "kids laugh (library)",
+  "gain_db": -19,
+  "pan": 0.4,
+  "align": "start"
+ },
+ {
+  "frame": 532,
+  "t": 17.733,
+  "name": "jump attempt swish",
+  "gain_db": -21,
+  "pan": 0.0,
+  "align": "start"
+ },
+ {
+  "frame": 550,
+  "t": 18.333,
+  "name": "lands flat",
+  "gain_db": -16,
+  "pan": 0.0,
+  "align": "start"
+ },
+ {
+  "frame": 548,
+  "t": 18.267,
+  "name": "bus arriving engine",
+  "gain_db": -31,
+  "pan": -0.6,
+  "align": "start"
+ },
+ {
+  "frame": 589,
+  "t": 19.633,
+  "name": "bus brakes hiss (after \"bus.\")",
+  "gain_db": -21,
+  "pan": 0.2,
+  "align": "start"
+ },
+ {
+  "frame": 592,
+  "t": 19.733,
+  "name": "door opens pssh",
+  "gain_db": -22,
+  "pan": 0.3,
+  "align": "start"
+ },
+ {
+  "frame": 603,
+  "t": 20.1,
+  "name": "transit card beep (flyer)",
+  "gain_db": -18,
+  "pan": 0.3,
+  "align": "start"
+ },
+ {
+  "frame": 629,
+  "t": 20.967,
+  "name": "door shuts on his cape",
+  "gain_db": -20,
+  "pan": 0.3,
+  "align": "start"
+ },
+ {
+  "frame": 641,
+  "t": 21.367,
+  "name": "bus pulls away",
+  "gain_db": -19,
+  "pan": 0.5,
+  "align": "start"
+ },
+ {
+  "frame": 689,
+  "t": 22.967,
+  "name": "transit stripe wipe",
+  "gain_db": -17,
+  "pan": 0,
+  "align": "peak"
+ },
+ {
+  "frame": 693,
+  "t": 23.1,
+  "name": "news sting",
+  "gain_db": -22,
+  "pan": 0.0,
+  "align": "start"
+ },
+ {
+  "frame": 694,
+  "t": 23.133,
+  "name": "screen on click 1",
+  "gain_db": -26,
+  "pan": -0.2,
+  "align": "start"
+ },
+ {
+  "frame": 704,
+  "t": 23.467,
+  "name": "screen on click 2",
+  "gain_db": -27,
+  "pan": -0.7,
+  "align": "start"
+ },
+ {
+  "frame": 712,
+  "t": 23.733,
+  "name": "screen on click 3",
+  "gain_db": -27,
+  "pan": 0.7,
+  "align": "start"
+ },
+ {
+  "frame": 716,
+  "t": 23.867,
+  "name": "city drone hum",
+  "gain_db": -31,
+  "pan": 0.4,
+  "align": "start"
+ },
+ {
+  "frame": 828,
+  "t": 27.6,
+  "name": "shadow peels off the ground",
+  "gain_db": -17,
+  "pan": 0.1,
+  "align": "start"
+ },
+ {
+  "frame": 884,
+  "t": 29.467,
+  "name": "shadow eyes open (glint)",
+  "gain_db": -24,
+  "pan": 0.1,
+  "align": "start"
+ },
+ {
+  "frame": 921,
+  "t": 30.7,
+  "name": "car lifted: metal groan",
+  "gain_db": -38,
+  "pan": 0.0,
+  "align": "start"
+ },
+ {
+  "frame": 934,
+  "t": 31.133,
+  "name": "car up whoomp (low)",
+  "gain_db": -30,
+  "pan": 0.0,
+  "align": "start"
+ },
+ {
+  "frame": 962,
+  "t": 32.067,
+  "name": "shadow flyer streak (after \"power,\")",
+  "gain_db": -27,
+  "pan": -0.6,
+  "align": "start"
+ },
+ {
+  "frame": 991,
+  "t": 33.033,
+  "name": "leash handle scrape",
+  "gain_db": -27,
+  "pan": 0.3,
+  "align": "start"
+ },
+ {
+  "frame": 997,
+  "t": 33.233,
+  "name": "leash handle scrape",
+  "gain_db": -26,
+  "pan": 0.3,
+  "align": "start"
+ },
+ {
+  "frame": 1003,
+  "t": 33.433,
+  "name": "leash handle scrape",
+  "gain_db": -25,
+  "pan": 0.3,
+  "align": "start"
+ },
+ {
+  "frame": 1009,
+  "t": 33.633,
+  "name": "leash handle scrape",
+  "gain_db": -27,
+  "pan": 0.3,
+  "align": "start"
+ },
+ {
+  "frame": 1015,
+  "t": 33.833,
+  "name": "leash handle scrape",
+  "gain_db": -26,
+  "pan": 0.3,
+  "align": "start"
+ },
+ {
+  "frame": 1021,
+  "t": 34.033,
+  "name": "leash handle scrape",
+  "gain_db": -25,
+  "pan": 0.3,
+  "align": "start"
+ },
+ {
+  "frame": 1027,
+  "t": 34.233,
+  "name": "leash handle scrape",
+  "gain_db": -27,
+  "pan": 0.3,
+  "align": "start"
+ },
+ {
+  "frame": 1033,
+  "t": 34.433,
+  "name": "leash handle scrape",
+  "gain_db": -26,
+  "pan": 0.3,
+  "align": "start"
+ },
+ {
+  "frame": 1039,
+  "t": 34.633,
+  "name": "leash handle scrape",
+  "gain_db": -25,
+  "pan": 0.3,
+  "align": "start"
+ },
+ {
+  "frame": 1045,
+  "t": 34.833,
+  "name": "leash handle scrape",
+  "gain_db": -27,
+  "pan": 0.3,
+  "align": "start"
+ },
+ {
+  "frame": 1051,
+  "t": 35.033,
+  "name": "leash handle scrape",
+  "gain_db": -26,
+  "pan": 0.3,
+  "align": "start"
+ },
+ {
+  "frame": 1057,
+  "t": 35.233,
+  "name": "leash handle scrape",
+  "gain_db": -25,
+  "pan": 0.3,
+  "align": "start"
+ },
+ {
+  "frame": 1066,
+  "t": 35.533,
+  "name": "shadow footsteps (soft)",
+  "gain_db": -30,
+  "pan": -0.4,
+  "align": "start"
+ },
+ {
+  "frame": 1075,
+  "t": 35.833,
+  "name": "shadow footsteps (soft)",
+  "gain_db": -30,
+  "pan": -0.24000000000000002,
+  "align": "start"
+ },
+ {
+  "frame": 1084,
+  "t": 36.133,
+  "name": "shadow footsteps (soft)",
+  "gain_db": -30,
+  "pan": -0.08000000000000002,
+  "align": "start"
+ },
+ {
+  "frame": 1093,
+  "t": 36.433,
+  "name": "shadow footsteps (soft)",
+  "gain_db": -30,
+  "pan": 0.07999999999999996,
+  "align": "start"
+ },
+ {
+  "frame": 1102,
+  "t": 36.733,
+  "name": "shadow footsteps (soft)",
+  "gain_db": -30,
+  "pan": 0.24,
+  "align": "start"
+ },
+ {
+  "frame": 1111,
+  "t": 37.033,
+  "name": "shadow footsteps (soft)",
+  "gain_db": -30,
+  "pan": 0.4,
+  "align": "start"
+ },
+ {
+  "frame": 1127,
+  "t": 37.567,
+  "name": "power card flick",
+  "gain_db": -21,
+  "pan": -0.3,
+  "align": "start"
+ },
+ {
+  "frame": 1136,
+  "t": 37.867,
+  "name": "power card flick",
+  "gain_db": -21,
+  "pan": -0.09999999999999998,
+  "align": "start"
+ },
+ {
+  "frame": 1145,
+  "t": 38.167,
+  "name": "power card flick",
+  "gain_db": -21,
+  "pan": 0.10000000000000003,
+  "align": "start"
+ },
+ {
+  "frame": 1154,
+  "t": 38.467,
+  "name": "power card flick",
+  "gain_db": -21,
+  "pan": 0.3000000000000001,
+  "align": "start"
+ },
+ {
+  "frame": 1167,
+  "t": 38.9,
+  "name": "card slides into the circle",
+  "gain_db": -20,
+  "pan": -0.5,
+  "align": "start"
+ },
+ {
+  "frame": 1173,
+  "t": 39.1,
+  "name": "card slides into the circle",
+  "gain_db": -20,
+  "pan": -0.16999999999999998,
+  "align": "start"
+ },
+ {
+  "frame": 1179,
+  "t": 39.3,
+  "name": "card slides into the circle",
+  "gain_db": -20,
+  "pan": 0.16000000000000003,
+  "align": "start"
+ },
+ {
+  "frame": 1185,
+  "t": 39.5,
+  "name": "card slides into the circle",
+  "gain_db": -20,
+  "pan": 0.49,
+  "align": "start"
+ },
+ {
+  "frame": 1194,
+  "t": 39.8,
+  "name": "bolt card flips",
+  "gain_db": -23,
+  "pan": -0.1,
+  "align": "start"
+ },
+ {
+  "frame": 1209,
+  "t": 40.3,
+  "name": "cards fanned",
+  "gain_db": -20,
+  "pan": 0.1,
+  "align": "start"
+ },
+ {
+  "frame": 1274,
+  "t": 42.467,
+  "name": "transit stripe wipe 2",
+  "gain_db": -17,
+  "pan": 0,
+  "align": "peak"
+ },
+ {
+  "frame": 1282,
+  "t": 42.733,
+  "name": "shadows climbing the stairs",
+  "gain_db": -27.0,
+  "pan": 0.3,
+  "align": "start"
+ },
+ {
+  "frame": 1293,
+  "t": 43.1,
+  "name": "shadows climbing the stairs",
+  "gain_db": -26.7,
+  "pan": -0.3,
+  "align": "start"
+ },
+ {
+  "frame": 1304,
+  "t": 43.467,
+  "name": "shadows climbing the stairs",
+  "gain_db": -26.4,
+  "pan": 0.3,
+  "align": "start"
+ },
+ {
+  "frame": 1315,
+  "t": 43.833,
+  "name": "shadows climbing the stairs",
+  "gain_db": -26.1,
+  "pan": -0.3,
+  "align": "start"
+ },
+ {
+  "frame": 1326,
+  "t": 44.2,
+  "name": "shadows climbing the stairs",
+  "gain_db": -25.8,
+  "pan": 0.3,
+  "align": "start"
+ },
+ {
+  "frame": 1337,
+  "t": 44.567,
+  "name": "shadows climbing the stairs",
+  "gain_db": -25.5,
+  "pan": -0.3,
+  "align": "start"
+ },
+ {
+  "frame": 1348,
+  "t": 44.933,
+  "name": "shadows climbing the stairs",
+  "gain_db": -25.2,
+  "pan": 0.3,
+  "align": "start"
+ },
+ {
+  "frame": 1359,
+  "t": 45.3,
+  "name": "shadows climbing the stairs",
+  "gain_db": -24.9,
+  "pan": -0.3,
+  "align": "start"
+ },
+ {
+  "frame": 1316,
+  "t": 43.867,
+  "name": "lights flicker",
+  "gain_db": -27,
+  "pan": 0.5,
+  "align": "start"
+ },
+ {
+  "frame": 1372,
+  "t": 45.733,
+  "name": "card heat crackle",
+  "gain_db": -27,
+  "pan": 0.0,
+  "align": "start"
+ },
+ {
+  "frame": 1372,
+  "t": 45.733,
+  "name": "heat sizzle",
+  "gain_db": -32,
+  "pan": 0.0,
+  "align": "start"
+ },
+ {
+  "frame": 1412,
+  "t": 47.067,
+  "name": "hole burns through",
+  "gain_db": -26,
+  "pan": 0.0,
+  "align": "start"
+ },
+ {
+  "frame": 1450,
+  "t": 48.333,
+  "name": "heartbeat (after \"pocket.\")",
+  "gain_db": -16,
+  "pan": 0,
+  "align": "start"
+ },
+ {
+  "frame": 1474,
+  "t": 49.133,
+  "name": "heartbeat (after \"pocket.\")",
+  "gain_db": -16,
+  "pan": 0,
+  "align": "start"
+ },
+ {
+  "frame": 1495,
+  "t": 49.833,
+  "name": "choice A pop",
+  "gain_db": -22,
+  "pan": -0.2,
+  "align": "start"
+ },
+ {
+  "frame": 1556,
+  "t": 51.867,
+  "name": "card glint (keep the card)",
+  "gain_db": -31,
+  "pan": -0.1,
+  "align": "start"
+ },
+ {
+  "frame": 1650,
+  "t": 55.0,
+  "name": "searchlights sweep (after \"heroes.\")",
+  "gain_db": -30,
+  "pan": 0.5,
+  "align": "start"
+ },
+ {
+  "frame": 1690,
+  "t": 56.333,
+  "name": "choice B pop (dark)",
+  "gain_db": -22,
+  "pan": 0.2,
+  "align": "start"
+ },
+ {
+  "frame": 1702,
+  "t": 56.733,
+  "name": "steps into the shadow",
+  "gain_db": -29,
+  "pan": 0.1,
+  "align": "start"
+ },
+ {
+  "frame": 1714,
+  "t": 57.133,
+  "name": "steps into the shadow",
+  "gain_db": -29,
+  "pan": 0.1,
+  "align": "start"
+ },
+ {
+  "frame": 1726,
+  "t": 57.533,
+  "name": "steps into the shadow",
+  "gain_db": -29,
+  "pan": 0.1,
+  "align": "start"
+ },
+ {
+  "frame": 1738,
+  "t": 57.933,
+  "name": "CARD BEEP (he cancels himself)",
+  "gain_db": -28,
+  "pan": 0.0,
+  "align": "start"
+ },
+ {
+  "frame": 1740,
+  "t": 58.0,
+  "name": "self-cancel boom (sub only, under the words)",
+  "gain_db": -18,
+  "pan": 0.0,
+  "align": "start"
+ },
+ {
+  "frame": 1742,
+  "t": 58.067,
+  "name": "self-cancel shimmer",
+  "gain_db": -34,
+  "pan": 0.0,
+  "align": "start"
+ },
+ {
+  "frame": 1774,
+  "t": 59.133,
+  "name": "powers pulled into the card (low band, ends before \"him\")",
+  "gain_db": -28,
+  "pan": 0.0,
+  "align": "start"
+ },
+ {
+  "frame": 1842,
+  "t": 61.4,
+  "name": "he glows",
+  "gain_db": -21,
+  "pan": 0.0,
+  "align": "start"
+ },
+ {
+  "frame": 1885,
+  "t": 62.833,
+  "name": "train approaching rumble",
+  "gain_db": -15,
+  "pan": 0.0,
+  "align": "start"
+ },
+ {
+  "frame": 1941,
+  "t": 64.7,
+  "name": "rail clacks",
+  "gain_db": -24.0,
+  "pan": 0.0,
+  "align": "start"
+ },
+ {
+  "frame": 1949,
+  "t": 64.967,
+  "name": "rail clacks",
+  "gain_db": -23.4,
+  "pan": 0.0,
+  "align": "start"
+ },
+ {
+  "frame": 1956,
+  "t": 65.2,
+  "name": "rail clacks",
+  "gain_db": -22.8,
+  "pan": 0.0,
+  "align": "start"
+ },
+ {
+  "frame": 1962,
+  "t": 65.4,
+  "name": "rail clacks",
+  "gain_db": -22.2,
+  "pan": 0.0,
+  "align": "start"
+ },
+ {
+  "frame": 1967,
+  "t": 65.567,
+  "name": "rail clacks",
+  "gain_db": -21.6,
+  "pan": 0.0,
+  "align": "start"
+ },
+ {
+  "frame": 1972,
+  "t": 65.733,
+  "name": "rail clacks",
+  "gain_db": -21.0,
+  "pan": 0.0,
+  "align": "start"
+ },
+ {
+  "frame": 1977,
+  "t": 65.9,
+  "name": "rail clacks",
+  "gain_db": -20.4,
+  "pan": 0.0,
+  "align": "start"
+ },
+ {
+  "frame": 1981,
+  "t": 66.033,
+  "name": "rail clacks",
+  "gain_db": -19.8,
+  "pan": 0.0,
+  "align": "start"
+ },
+ {
+  "frame": 1945,
+  "t": 64.833,
+  "name": "train horn (after \"arriving\")",
+  "gain_db": -14,
+  "pan": 0.0,
+  "align": "start"
+ },
+ {
+  "frame": 2034,
+  "t": 67.8,
+  "name": "the shadows grin",
+  "gain_db": -21,
+  "pan": 0.0,
+  "align": "start"
+ },
+ {
+  "frame": 2078,
+  "t": 69.267,
+  "name": "heartbeat",
+  "gain_db": -16,
+  "pan": 0,
+  "align": "start"
+ },
+ {
+  "frame": 2124,
+  "t": 70.8,
+  "name": "heartbeat after \"choose\"",
+  "gain_db": -14,
+  "pan": 0,
+  "align": "start"
+ },
+ {
+  "frame": 2142,
+  "t": 71.4,
+  "name": "brakes squeal",
+  "gain_db": -24,
+  "pan": -0.5,
+  "align": "start"
+ },
+ {
+  "frame": 2142,
+  "t": 71.4,
+  "name": "train decelerating rumble",
+  "gain_db": -16,
+  "pan": -0.3,
+  "align": "start"
+ },
+ {
+  "frame": 2212,
+  "t": 73.733,
+  "name": "doors slide open",
+  "gain_db": -19,
+  "pan": -0.3,
+  "align": "start"
+ },
+ {
+  "frame": 2216,
+  "t": 73.867,
+  "name": "door chime (ding-dong)",
+  "gain_db": -18,
+  "pan": -0.2,
+  "align": "start"
+ },
+ {
+  "frame": 2318,
+  "t": 77.267,
+  "name": "end-card hit",
+  "gain_db": -9,
+  "pan": 0.0,
+  "align": "start"
+ },
+ {
+  "frame": 2335,
+  "t": 77.833,
+  "name": "A panel in",
+  "gain_db": -21,
+  "pan": -0.6,
+  "align": "start"
+ },
+ {
+  "frame": 2343,
+  "t": 78.1,
+  "name": "B panel in",
+  "gain_db": -21,
+  "pan": 0.6,
+  "align": "start"
+ },
+ {
+  "frame": 2357,
+  "t": 78.567,
+  "name": "comment prompt pop",
+  "gain_db": -20,
+  "pan": 0.0,
+  "align": "start"
+ }
+]

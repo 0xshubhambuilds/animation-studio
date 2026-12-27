@@ -1,0 +1,697 @@
+[
+{
+"word": "Sol's",
+"start": 0.963,
+"end": 1.269
+},
+{
+"word": "little",
+"start": 1.283,
+"end": 1.51
+},
+{
+"word": "brother",
+"start": 1.524,
+"end": 1.865
+},
+{
+"word": "got",
+"start": 1.88,
+"end": 2.05
+},
+{
+"word": "a",
+"start": 2.064,
+"end": 2.121
+},
+{
+"word": "card",
+"start": 2.135,
+"end": 2.547
+},
+{
+"word": "that",
+"start": 2.561,
+"end": 2.689
+},
+{
+"word": "cancels",
+"start": 2.703,
+"end": 3.186
+},
+{
+"word": "powers.",
+"start": 3.201,
+"end": 3.933
+},
+{
+"word": "Tap",
+"start": 6.155,
+"end": 6.341
+},
+{
+"word": "it",
+"start": 6.355,
+"end": 6.426
+},
+{
+"word": "on",
+"start": 6.44,
+"end": 6.554
+},
+{
+"word": "a",
+"start": 6.568,
+"end": 6.611
+},
+{
+"word": "hero,",
+"start": 6.625,
+"end": 7.136
+},
+{
+"word": "and",
+"start": 7.498,
+"end": 7.548
+},
+{
+"word": "the",
+"start": 7.562,
+"end": 7.619
+},
+{
+"word": "hero",
+"start": 7.633,
+"end": 8.13
+},
+{
+"word": "is",
+"start": 8.159,
+"end": 8.272
+},
+{
+"word": "just",
+"start": 8.287,
+"end": 8.528
+},
+{
+"word": "a",
+"start": 8.542,
+"end": 8.585
+},
+{
+"word": "person",
+"start": 8.599,
+"end": 9.011
+},
+{
+"word": "again.",
+"start": 9.025,
+"end": 9.497
+},
+{
+"word": "At",
+"start": 11.048,
+"end": 11.113
+},
+{
+"word": "first",
+"start": 11.127,
+"end": 11.638
+},
+{
+"word": "it",
+"start": 11.681,
+"end": 11.752
+},
+{
+"word": "was",
+"start": 11.766,
+"end": 11.894
+},
+{
+"word": "a",
+"start": 11.908,
+"end": 11.979
+},
+{
+"word": "party",
+"start": 11.993,
+"end": 12.405
+},
+{
+"word": "trick:",
+"start": 12.419,
+"end": 12.883
+},
+{
+"word": "a",
+"start": 13.523,
+"end": 13.543
+},
+{
+"word": "strongman",
+"start": 13.557,
+"end": 14.253
+},
+{
+"word": "who",
+"start": 14.282,
+"end": 14.367
+},
+{
+"word": "could",
+"start": 14.381,
+"end": 14.523
+},
+{
+"word": "not",
+"start": 14.537,
+"end": 14.807
+},
+{
+"word": "lift",
+"start": 14.822,
+"end": 15.049
+},
+{
+"word": "a",
+"start": 15.063,
+"end": 15.106
+},
+{
+"word": "chair,",
+"start": 15.12,
+"end": 15.708
+},
+{
+"word": "a",
+"start": 17.812,
+"end": 17.828
+},
+{
+"word": "flyer",
+"start": 17.843,
+"end": 18.34
+},
+{
+"word": "who",
+"start": 18.354,
+"end": 18.453
+},
+{
+"word": "had",
+"start": 18.468,
+"end": 18.638
+},
+{
+"word": "to",
+"start": 18.652,
+"end": 18.695
+},
+{
+"word": "take",
+"start": 18.709,
+"end": 18.951
+},
+{
+"word": "the",
+"start": 18.965,
+"end": 19.05
+},
+{
+"word": "bus.",
+"start": 19.064,
+"end": 19.616
+},
+{
+"word": "Then",
+"start": 23.048,
+"end": 23.142
+},
+{
+"word": "the",
+"start": 23.156,
+"end": 23.227
+},
+{
+"word": "city",
+"start": 23.241,
+"end": 23.525
+},
+{
+"word": "noticed.",
+"start": 23.54,
+"end": 24.177
+},
+{
+"word": "Every",
+"start": 26.453,
+"end": 26.641
+},
+{
+"word": "hero",
+"start": 26.655,
+"end": 26.967
+},
+{
+"word": "Sol's",
+"start": 26.982,
+"end": 27.379
+},
+{
+"word": "brother",
+"start": 27.393,
+"end": 27.791
+},
+{
+"word": "cancelled",
+"start": 27.805,
+"end": 28.303
+},
+{
+"word": "left",
+"start": 28.317,
+"end": 28.572
+},
+{
+"word": "a",
+"start": 28.587,
+"end": 28.615
+},
+{
+"word": "shadow",
+"start": 28.629,
+"end": 29.112
+},
+{
+"word": "behind\u2014",
+"start": 29.126,
+"end": 29.822
+},
+{
+"word": "a",
+"start": 30.715,
+"end": 30.714
+},
+{
+"word": "shadow",
+"start": 30.728,
+"end": 31.225
+},
+{
+"word": "with",
+"start": 31.24,
+"end": 31.368
+},
+{
+"word": "the",
+"start": 31.382,
+"end": 31.481
+},
+{
+"word": "power,",
+"start": 31.495,
+"end": 32.035
+},
+{
+"word": "and",
+"start": 32.396,
+"end": 32.475
+},
+{
+"word": "no",
+"start": 32.49,
+"end": 32.674
+},
+{
+"word": "one",
+"start": 32.689,
+"end": 32.873
+},
+{
+"word": "holding",
+"start": 32.887,
+"end": 33.214
+},
+{
+"word": "the",
+"start": 33.228,
+"end": 33.328
+},
+{
+"word": "leash.",
+"start": 33.342,
+"end": 33.89
+},
+{
+"word": "The",
+"start": 36.344,
+"end": 36.384
+},
+{
+"word": "shadows",
+"start": 36.399,
+"end": 36.896
+},
+{
+"word": "started",
+"start": 36.91,
+"end": 37.279
+},
+{
+"word": "collecting",
+"start": 37.293,
+"end": 37.791
+},
+{
+"word": "in",
+"start": 37.805,
+"end": 37.89
+},
+{
+"word": "the",
+"start": 37.904,
+"end": 38.004
+},
+{
+"word": "underpass,",
+"start": 38.018,
+"end": 38.785
+},
+{
+"word": "trading",
+"start": 39.063,
+"end": 39.41
+},
+{
+"word": "powers",
+"start": 39.424,
+"end": 39.85
+},
+{
+"word": "like",
+"start": 39.864,
+"end": 40.006
+},
+{
+"word": "cards.",
+"start": 40.021,
+"end": 40.672
+},
+{
+"word": "Tonight",
+"start": 43.041,
+"end": 43.326
+},
+{
+"word": "they",
+"start": 43.34,
+"end": 43.454
+},
+{
+"word": "are",
+"start": 43.468,
+"end": 43.582
+},
+{
+"word": "coming",
+"start": 43.596,
+"end": 43.909
+},
+{
+"word": "up",
+"start": 43.923,
+"end": 44.036
+},
+{
+"word": "the",
+"start": 44.051,
+"end": 44.122
+},
+{
+"word": "station",
+"start": 44.136,
+"end": 44.633
+},
+{
+"word": "stairs,",
+"start": 44.647,
+"end": 45.197
+},
+{
+"word": "and",
+"start": 45.88,
+"end": 45.914
+},
+{
+"word": "the",
+"start": 45.928,
+"end": 46.013
+},
+{
+"word": "card",
+"start": 46.027,
+"end": 46.425
+},
+{
+"word": "is",
+"start": 46.439,
+"end": 46.567
+},
+{
+"word": "burning",
+"start": 46.581,
+"end": 46.951
+},
+{
+"word": "a",
+"start": 46.965,
+"end": 47.008
+},
+{
+"word": "hole",
+"start": 47.022,
+"end": 47.377
+},
+{
+"word": "in",
+"start": 47.391,
+"end": 47.476
+},
+{
+"word": "his",
+"start": 47.491,
+"end": 47.633
+},
+{
+"word": "pocket.",
+"start": 47.647,
+"end": 48.193
+},
+{
+"word": "He",
+"start": 50.153,
+"end": 50.184
+},
+{
+"word": "can",
+"start": 50.199,
+"end": 50.312
+},
+{
+"word": "stay",
+"start": 50.326,
+"end": 50.61
+},
+{
+"word": "on",
+"start": 50.625,
+"end": 50.71
+},
+{
+"word": "the",
+"start": 50.724,
+"end": 50.809
+},
+{
+"word": "platform,",
+"start": 50.824,
+"end": 51.42
+},
+{
+"word": "keep",
+"start": 51.827,
+"end": 51.988
+},
+{
+"word": "the",
+"start": 52.002,
+"end": 52.088
+},
+{
+"word": "card,",
+"start": 52.102,
+"end": 52.514
+},
+{
+"word": "and",
+"start": 52.903,
+"end": 52.968
+},
+{
+"word": "let",
+"start": 52.983,
+"end": 53.139
+},
+{
+"word": "the",
+"start": 53.153,
+"end": 53.252
+},
+{
+"word": "city",
+"start": 53.267,
+"end": 53.593
+},
+{
+"word": "handle",
+"start": 53.608,
+"end": 53.977
+},
+{
+"word": "its",
+"start": 53.991,
+"end": 54.147
+},
+{
+"word": "own",
+"start": 54.162,
+"end": 54.318
+},
+{
+"word": "heroes.",
+"start": 54.332,
+"end": 54.981
+},
+{
+"word": "Or",
+"start": 56.653,
+"end": 56.699
+},
+{
+"word": "step",
+"start": 56.713,
+"end": 57.026
+},
+{
+"word": "into",
+"start": 57.04,
+"end": 57.182
+},
+{
+"word": "the",
+"start": 57.196,
+"end": 57.282
+},
+{
+"word": "shadow,",
+"start": 57.296,
+"end": 57.85
+},
+{
+"word": "cancel",
+"start": 58.202,
+"end": 58.546
+},
+{
+"word": "himself,",
+"start": 58.56,
+"end": 59.071
+},
+{
+"word": "and",
+"start": 59.469,
+"end": 59.498
+},
+{
+"word": "take",
+"start": 59.512,
+"end": 59.739
+},
+{
+"word": "every",
+"start": 59.867,
+"end": 60.108
+},
+{
+"word": "stolen",
+"start": 60.123,
+"end": 60.534
+},
+{
+"word": "power",
+"start": 60.549,
+"end": 60.89
+},
+{
+"word": "with",
+"start": 60.904,
+"end": 61.046
+},
+{
+"word": "him.",
+"start": 61.06,
+"end": 61.311
+},
+{
+"word": "The",
+"start": 63.361,
+"end": 63.399
+},
+{
+"word": "train",
+"start": 63.413,
+"end": 63.854
+},
+{
+"word": "is",
+"start": 63.868,
+"end": 63.996
+},
+{
+"word": "arriving.",
+"start": 64.01,
+"end": 64.648
+},
+{
+"word": "The",
+"start": 66.467,
+"end": 66.484
+},
+{
+"word": "shadows",
+"start": 66.499,
+"end": 66.996
+},
+{
+"word": "are",
+"start": 67.01,
+"end": 67.095
+},
+{
+"word": "smiling.",
+"start": 67.109,
+"end": 67.768
+},
+{
+"word": "Brother,",
+"start": 69.758,
+"end": 70.055
+},
+{
+"word": "choose.",
+"start": 70.112,
+"end": 70.754
+}
+]

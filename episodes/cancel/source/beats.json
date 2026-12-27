@@ -1,0 +1,140 @@
+[
+ {
+  "id": "S01",
+  "a": 0,
+  "b": 40,
+  "beat": "Hook: the CANCEL card"
+ },
+ {
+  "id": "S02",
+  "a": 40,
+  "b": 150,
+  "beat": "Sol's little brother got a card that cancels powers"
+ },
+ {
+  "id": "S03",
+  "a": 150,
+  "b": 232,
+  "beat": "Tap it on a hero"
+ },
+ {
+  "id": "S04",
+  "a": 232,
+  "b": 300,
+  "beat": "and the hero is just a person again"
+ },
+ {
+  "id": "S05",
+  "a": 300,
+  "b": 400,
+  "beat": "At first it was a party trick"
+ },
+ {
+  "id": "S06",
+  "a": 400,
+  "b": 525,
+  "beat": "a strongman who could not lift a chair"
+ },
+ {
+  "id": "S07",
+  "a": 525,
+  "b": 690,
+  "beat": "a flyer who had to take the bus"
+ },
+ {
+  "id": "S08",
+  "a": 690,
+  "b": 790,
+  "beat": "Then the city noticed"
+ },
+ {
+  "id": "S09",
+  "a": 790,
+  "b": 915,
+  "beat": "Every hero ... left a shadow behind"
+ },
+ {
+  "id": "S10a",
+  "a": 915,
+  "b": 975,
+  "beat": "a shadow with the power"
+ },
+ {
+  "id": "S10b",
+  "a": 975,
+  "b": 1065,
+  "beat": "and no one holding the leash"
+ },
+ {
+  "id": "S11a",
+  "a": 1065,
+  "b": 1165,
+  "beat": "The shadows started collecting in the underpass"
+ },
+ {
+  "id": "S11b",
+  "a": 1165,
+  "b": 1275,
+  "beat": "trading powers like cards"
+ },
+ {
+  "id": "S12",
+  "a": 1275,
+  "b": 1370,
+  "beat": "Tonight they are coming up the station stairs"
+ },
+ {
+  "id": "S13a",
+  "a": 1370,
+  "b": 1430,
+  "beat": "the card is burning a hole"
+ },
+ {
+  "id": "S13b",
+  "a": 1430,
+  "b": 1495,
+  "beat": "in his pocket"
+ },
+ {
+  "id": "S14",
+  "a": 1495,
+  "b": 1690,
+  "beat": "A: stay on the platform, keep the card"
+ },
+ {
+  "id": "S15",
+  "a": 1690,
+  "b": 1885,
+  "beat": "B: step into the shadow, cancel himself"
+ },
+ {
+  "id": "S16",
+  "a": 1885,
+  "b": 1985,
+  "beat": "The train is arriving"
+ },
+ {
+  "id": "S17",
+  "a": 1985,
+  "b": 2075,
+  "beat": "The shadows are smiling"
+ },
+ {
+  "id": "S18",
+  "a": 2075,
+  "b": 2140,
+  "beat": "Brother, choose"
+ },
+ {
+  "id": "S19",
+  "a": 2140,
+  "b": 2325,
+  "beat": "Cliffhanger: the doors open"
+ },
+ {
+  "id": "S20",
+  "a": 2325,
+  "b": 2700,
+  "beat": "End card: A or B, comment"
+ }
+]

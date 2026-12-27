@@ -5,3 +5,7 @@ __pycache__/
 .env
 .env.*
 what-if-studio/
+
+# Cancel episode: reproducible intermediates (place_voice.py, make_audio.py rebuild them)
+studio/public/cancel/voice.wav
+episodes/cancel/source/build/

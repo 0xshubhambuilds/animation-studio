@@ -51,7 +51,7 @@ export const LOOKS: Record<CastName, Look> = {
 // ---------- the hero ----------
 /** Mitten hands: open (a palm and a thumb) or pointing (a fist with the index finger out). */
 export type HandKind = 'open' | 'point';
-export type Expr = 'neutral' | 'happy' | 'smug' | 'shock' | 'worried' | 'oops' | 'cool' | 'dizzy' | 'tired';
+export type Expr = 'neutral' | 'happy' | 'smug' | 'shock' | 'worried' | 'oops' | 'cool' | 'dizzy' | 'tired' | 'strain' | 'determined' | 'sad';
 export type Limb = { a: number; b: number }; // a: upper segment angle, b: bend of the lower segment (degrees)
 export type Pose = {
   x: number;
@@ -76,6 +76,7 @@ export type Pose = {
   sway: number; // secondary motion: how far loose things (the hood's drawstrings) swing, degrees-ish
   glint?: number; // 0..1 the eyes light up in the power's colour (set it after poseAt: it isn't interpolated)
   glintColor?: string;
+  bulk?: number; // 0 normal build, 1 a heavy, broad build (wider chest and shoulders, thicker limbs); optional
 };
 
 export const basePose: Pose = {
@@ -141,6 +142,7 @@ export const poseAt = (f: number, keys: Key[], from: Pose = basePose): Pose => {
         yaw: lerp(A.p.yaw, B.p.yaw, t),
         squash: lerp(A.p.squash, B.p.squash, t),
         sway: lerp(A.p.sway, B.p.sway, t),
+        ...(A.p.bulk !== undefined || B.p.bulk !== undefined ? { bulk: lerp(A.p.bulk ?? 0, B.p.bulk ?? 0, t) } : {}),
       };
     }
   }
@@ -179,12 +181,14 @@ export const joints = (pose: Pose) => {
   };
   const torsoRot = (p: P) => rot(p, pose.tilt);
   const sp = limbSpread(pose.yaw);
-  const shL = { x: -SHOULDER.x * sp + pose.yaw * 6, y: SHOULDER.y };
-  const shR = { x: SHOULDER.x * sp + pose.yaw * 6, y: SHOULDER.y };
+  const bw = 1 + 0.45 * (pose.bulk ?? 0);
+  const shL = { x: -SHOULDER.x * sp * bw + pose.yaw * 6, y: SHOULDER.y };
+  const shR = { x: SHOULDER.x * sp * bw + pose.yaw * 6, y: SHOULDER.y };
   const armL = side(-1, pose.armL, shL, UPPER_ARM, FORE_ARM, false);
   const armR = side(1, pose.armR, shR, UPPER_ARM, FORE_ARM, false);
-  const legL = side(-1, pose.legL, { x: -HIP.x * sp, y: 0 }, THIGH, SHIN, true);
-  const legR = side(1, pose.legR, { x: HIP.x * sp, y: 0 }, THIGH, SHIN, true);
+  const hw = 1 + 0.3 * (pose.bulk ?? 0);
+  const legL = side(-1, pose.legL, { x: -HIP.x * sp * hw, y: 0 }, THIGH, SHIN, true);
+  const legR = side(1, pose.legR, { x: HIP.x * sp * hw, y: 0 }, THIGH, SHIN, true);
   const r = (o: { root: P; mid: P; end: P }) => ({ root: torsoRot(o.root), mid: torsoRot(o.mid), end: torsoRot(o.end) });
   return { armL: r(armL), armR: r(armR), legL, legR, head: torsoRot(HEAD) };
 };
@@ -226,12 +230,12 @@ const Face: React.FC<{ expr: Expr; blink: number; look: number; glasses: number;
   const farSide = yaw > 0 ? -1 : 1; // facing screen-right hides the screen-left eye
   const eyeY = HEAD.y - 4;
   // heavy lids: half shut when smug or cool, more than half when tired (with dark rings under the eyes)
-  const lid = expr === 'smug' || expr === 'cool' ? 0.45 : expr === 'tired' ? 0.58 : 0;
+  const lid = expr === 'smug' || expr === 'cool' ? 0.45 : expr === 'tired' ? 0.58 : expr === 'determined' ? 0.3 : 0;
   const open = Math.max(0.08, 1 - Math.max(blink, lid));
   const eye = (cx: number) => {
     if (farHidden && Math.sign(cx) === farSide) return null;
     if (expr === 'happy') return <path d={`M ${cx - 10} ${eyeY + 3} Q ${cx} ${eyeY - 9} ${cx + 10} ${eyeY + 3}`} stroke={ink} strokeWidth={6} fill="none" strokeLinecap="round" />;
-    if (expr === 'oops') return <path d={`M ${cx - 9} ${eyeY - 6} L ${cx + 4} ${eyeY} L ${cx - 9} ${eyeY + 6}`} transform={cx > 0 ? `translate(${2 * cx},0) scale(-1,1)` : undefined} stroke={ink} strokeWidth={6} fill="none" strokeLinecap="round" strokeLinejoin="round" />;
+    if (expr === 'oops' || expr === 'strain') return <path d={`M ${cx - 9} ${eyeY - 6} L ${cx + 4} ${eyeY} L ${cx - 9} ${eyeY + 6}`} transform={cx > 0 ? `translate(${2 * cx},0) scale(-1,1)` : undefined} stroke={ink} strokeWidth={6} fill="none" strokeLinecap="round" strokeLinejoin="round" />;
     if (expr === 'dizzy') return <g stroke={ink} strokeWidth={5} strokeLinecap="round"><path d={`M ${cx - 7} ${eyeY - 7} L ${cx + 7} ${eyeY + 7} M ${cx + 7} ${eyeY - 7} L ${cx - 7} ${eyeY + 7}`} /></g>;
     // shut (a blink's middle frame, or asleep): the closed lid's curve, with the tired rings kept
     if (blink >= 0.95)
@@ -263,6 +267,9 @@ const Face: React.FC<{ expr: Expr; blink: number; look: number; glasses: number;
     cool: '',
     dizzy: '',
     tired: `M -33 ${eyeY - 17} Q -22 ${eyeY - 21} -11 ${eyeY - 19} M 11 ${eyeY - 19} Q 22 ${eyeY - 21} 33 ${eyeY - 17}`,
+    strain: `M -34 ${eyeY - 26} L -12 ${eyeY - 15} M 12 ${eyeY - 15} L 34 ${eyeY - 26}`,
+    determined: `M -33 ${eyeY - 23} L -11 ${eyeY - 15} M 11 ${eyeY - 15} L 33 ${eyeY - 23}`,
+    sad: `M -32 ${eyeY - 15} L -11 ${eyeY - 25} M 11 ${eyeY - 25} L 32 ${eyeY - 15}`,
   };
   const mY = HEAD.y + 28;
   const mouth: Record<Expr, React.ReactNode> = {
@@ -275,6 +282,9 @@ const Face: React.FC<{ expr: Expr; blink: number; look: number; glasses: number;
     cool: <path d={`M -12 ${mY + 2} Q 4 ${mY + 8} 16 ${mY - 6}`} stroke={ink} strokeWidth={5} fill="none" strokeLinecap="round" />,
     dizzy: <path d={`M -14 ${mY + 4} Q -7 ${mY - 4} 0 ${mY + 4} Q 7 ${mY + 12} 14 ${mY + 4}`} stroke={ink} strokeWidth={5} fill="none" strokeLinecap="round" />,
     tired: <path d={`M -11 ${mY + 4} Q 0 ${mY} 11 ${mY + 4}`} stroke={ink} strokeWidth={5} fill="none" strokeLinecap="round" />,
+    strain: <g><rect x={-20} y={mY - 7} width={40} height={17} rx={5} fill={ink} /><path d={`M -16 ${mY + 1.5} L 16 ${mY + 1.5} M -8 ${mY - 5} L -8 ${mY + 8} M 0 ${mY - 5} L 0 ${mY + 8} M 8 ${mY - 5} L 8 ${mY + 8}`} stroke="#fff" strokeWidth={2.5} /></g>,
+    determined: <path d={`M -13 ${mY + 3} L 13 ${mY + 1}`} stroke={ink} strokeWidth={5.5} fill="none" strokeLinecap="round" />,
+    sad: <path d={`M -14 ${mY + 9} Q 0 ${mY - 3} 14 ${mY + 9}`} stroke={ink} strokeWidth={5} fill="none" strokeLinecap="round" />,
   };
   return (
     <g transform={`translate(${yaw * 30} 0) scale(${1 - 0.28 * ay} 1)`}>
@@ -282,7 +292,7 @@ const Face: React.FC<{ expr: Expr; blink: number; look: number; glasses: number;
       {eye(21)}
       {brows[expr] ? <path d={brows[expr]} stroke={ink} strokeWidth={5} fill="none" strokeLinecap="round" /> : null}
       {mouth[expr]}
-      {expr === 'shock' || expr === 'oops' ? <path d={`M 52 ${HEAD.y - 30} q 6 10 0 16 q -6 -6 0 -16 Z`} fill="#8FD3FF" /> : null}
+      {expr === 'shock' || expr === 'oops' || expr === 'strain' ? <path d={`M 52 ${HEAD.y - 30} q 6 10 0 16 q -6 -6 0 -16 Z`} fill="#8FD3FF" /> : null}
       {/* a power lighting the eyes: a soft halo, a bright iris, a white catchlight (none while the lids are shut) */}
       {glint > 0.01 && blink < 0.95
         ? [-21, 21].map((cx) =>
@@ -313,7 +323,9 @@ export const Hero: React.FC<{ pose: Pose; shadow?: number; rimId?: string; look?
   const j = joints(pose);
   const L = look;
   // limbs are light with a dark outline, so they read on the dark sets (navy limbs vanished on navy walls)
-  const limb = (o: { root: P; mid: P; end: P }, w: number) => {
+  const bulk = pose.bulk ?? 0;
+  const limb = (o: { root: P; mid: P; end: P }, w0: number) => {
+    const w = w0 * (1 + 1.1 * bulk);
     const d = `M ${o.root.x} ${o.root.y} L ${o.mid.x} ${o.mid.y} L ${o.end.x} ${o.end.y}`;
     return (
       <g>
@@ -346,7 +358,7 @@ export const Hero: React.FC<{ pose: Pose; shadow?: number; rimId?: string; look?
       </g>
     );
   };
-  const kw = turnWidth(pose.yaw);
+  const kw = turnWidth(pose.yaw) * (1 + 0.5 * bulk);
   const torso = (
     <g transform={`rotate(${pose.tilt}) translate(${pose.yaw * 6} 0) scale(${kw} 1)`}>
       <path d="M -46 -112 Q 0 -124 46 -112 L 40 2 Q 0 12 -40 2 Z" fill={L.jacket} stroke={L.line} strokeWidth={4} strokeLinejoin="round" />
