@@ -1,0 +1,216 @@
+== node --check (Node v18.20.8 and v24.24.0) ==
+OK  v18.20.8  node --check analytics.js
+OK  v18.20.8  node --check analytics-ui.js
+OK  v18.20.8  node --check selftest/analytics-selftest.js
+OK  v24.24.0  node --check analytics.js
+OK  v24.24.0  node --check analytics-ui.js
+OK  v24.24.0  node --check selftest/analytics-selftest.js
+
+================================================================ TZ=America/Los_Angeles, BASELINE_ANALYTICS=<previous analytics.js>
+analytics self-test — 2026-12-27T20:30:59.098Z — node v18.20.8
+target: dusk-analytics-redesign
+
+## static
+PASS  only built-in modules are required (no new dependencies)
+PASS  no CDN, external font, external script or stylesheet references
+PASS  client script parses as a browser script (old build had CSS inside it)
+PASS  Graph calls use a single configurable version (no hard-coded v21.0 URLs)
+PASS  WCAG contrast >= 4.5:1 for text tokens in dark and light themes
+
+## probe & save
+PASS  token shape check rejects junk before any Meta call
+PASS  graph.instagram.com token: verified @theduskfacts, saved encrypted, probe stopped at first host
+PASS  graph.facebook.com Unified-Login token: IG host 190 → FB /me → /me/assigned_instagram_accounts → saved
+PASS  graph.facebook.com Facebook-Login user token: found via /me/accounts Page → saved with expiry from debug_token
+PASS  one FB token that sees several accounts saves only the matching @username (duskfactsin)
+PASS  username match is case-insensitive
+PASS  mismatch (IG host): token of @someoneelse rejected for @thetwilightfacts, nothing saved
+PASS  mismatch (FB host): token sees @theduskfacts/@duskfactsin, rejected for @themidnightmechanics
+PASS  190 on both hosts → "invalid or expired", nothing saved
+PASS  permission error (code 10) names the missing permission
+PASS  rate limit (code 4) during test → clear message, nothing saved
+PASS  network failure on both hosts → network message, nothing saved
+PASS  FB token valid but no Instagram account visible → explains, nothing saved
+PASS  probe sends tokens only in the Authorization header (except debug_token input_token)
+
+## sync: mapping & nulls
+PASS  agent-pushed accountMetrics are left untouched by the Instagram API sync
+PASS  28-day account insights mapped (views/reach/likes/comments/shares/saves), impressions null, kept separate
+PASS  account insights request: period=day, metric_type=total_value, since/until = last 28 days; bad metric → per-metric fallback
+PASS  reel: views/reach/likes/comments/shares/saves mapped, watch times ms → s, total_interactions kept
+PASS  feed post: ig_reels_* metrics never requested; uses full set without them
+PASS  one bad metric → reduced set; then basic set (existing 3-step fallback)
+PASS  "Not enough viewers" is per-media: one call, no fallback storm, likes/comments kept
+PASS  metric missing from Meta response stays null (never 0)
+PASS  stories are skipped gracefully (no video row, no insights call)
+PASS  per-media insights concurrency is capped at 4
+PASS  followers snapshot recorded from profile (source instagram-api)
+PASS  graph.instagram.com /me wrapped in {data:[…]} (docs example) is handled
+PASS  graph.instagram.com refuses the IG-ID node → sync falls back to /me/insights and /me/media
+PASS  media paging: first page always, more pages only inside 90 days, hard cap 200, cursor not URL
+PASS  IST day buckets use Asia/Kolkata (UTC+05:30), independent of server TZ
+
+## sync: 190 / 429 / 10 / network
+PASS  190 during sync → "reconnect needed", history kept, Refresh All skips it
+PASS  429 mid media insights → loop stops, synced rows kept, back-off recorded (Retry-After honoured)
+PASS  insights permission missing (code 10 on every media) → stops after 3, basic rows kept, permission named
+PASS  network error → existing data kept, error recorded, health turns stale after 48h
+
+## Refresh All isolation
+PASS  syncAll completes; one summary line per account; failures isolated
+PASS  per-account state after isolation run (lastSyncAt / lastError / reconnect / back-off)
+PASS  legacy Meta OAuth account still uses graph.facebook.com with header auth
+PASS  next Refresh All skips the reconnect-needed and backing-off accounts (no calls with their tokens)
+PASS  syncInProgress guard: concurrent Refresh All is refused
+
+## token refresh & expiry
+PASS  graph.instagram.com token 8 days old → ig_refresh_token (Bearer, unversioned), replaced atomically
+PASS  refresh not attempted before 7 days; daily attempts once expiry is within 14 days
+PASS  refresh refused with 190 but token still works → warning only, not "reconnect needed"
+PASS  refresh 190 and token check 190 → "reconnect needed"
+PASS  graph.facebook.com token without Meta app secret → warning, token unchanged; "never expires" tokens are not refreshed
+
+## routes, CSRF & rendering
+PASS  login page: one <h1>, labelled inputs, signed CSRF field
+PASS  Settings shows four Instagram cards with password inputs posting to /settings/instagram-token/save
+PASS  POST save without CSRF → 403, nothing stored
+PASS  POST save with CSRF → verified + stored; card shows "@theduskfacts verified" without the token
+PASS  mismatch via the route shows the error and saves nothing
+PASS  Sync now works, then 60 s cooldown applies
+PASS  every page renders (200), one <h1>, no nested forms, no "undefined"/"NaN", no token fragments
+PASS  null metrics render as "—" with an "Unavailable (not zero)" hint
+PASS  save/test endpoint is rate-limited to 10 per hour per session
+PASS  Disconnect removes the token only; videos, snapshots, followers kept
+PASS  Refresh All route runs in the background past the wait limit; /sync/status reports progress
+PASS  expiry ≤14 d and ≤3 d warnings, stale badge after 48 h, "does not expire" label
+PASS  existing routes still work: agent API push/status, CSV/JSON export, backup (encrypted), OAuth start w/o config
+
+## dedupe & snapshots
+PASS  Zernio post (/p/CODE) and Graph media (/reel/CODE) merge into one row; Zernio externalId kept
+PASS  Instagram-API snapshots: young videos every sync, videos older than 8 days at most ~1/20h
+PASS  snapshot cap keeps 20,000 rows, drops redundant intraday rows first, keeps first/last/young
+
+## env alternative (optional)
+PASS  IG_TOKEN_<HANDLE> imported once via the same probe+match+encrypt path and removed from process.env
+
+## migration (additive only)
+PASS  legacy db.json loads; every existing value preserved; only additive keys appear; repair runs once
+PASS  reload does not apply the watch-time repair again (marker)
+PASS  new features on a migrated DB: token save + sync are additive (agent data, accountMetrics, Upload-Post row kept)
+PASS  corrupt db.json is preserved, never overwritten (dbError page, saveDb blocked)
+PASS  rollback: the previous analytics.js loads the migrated DB and renders pages
+
+## secrets
+PASS  no token fragment in any db.json, backup or corrupt-copy file written by the tests
+PASS  no token fragment in any console output (log/warn/error) during all scenarios
+PASS  no token fragment in stored events, errors or flash-visible fields
+PASS  scrubSecrets removes access_token / client_secret / Bearer values from error text
+
+Mock Graph/Zernio/Google requests: 626 · real network requests: 0 · duration 12.8s
+RESULT: 74 passed, 0 failed
+exit code: 0
+
+================================================================ TZ=America/Los_Angeles, BASELINE_ANALYTICS=<previous analytics.js>
+analytics self-test — 2026-12-27T20:31:02.698Z — node v24.24.0
+target: dusk-analytics-redesign
+
+## static
+PASS  only built-in modules are required (no new dependencies)
+PASS  no CDN, external font, external script or stylesheet references
+PASS  client script parses as a browser script (old build had CSS inside it)
+PASS  Graph calls use a single configurable version (no hard-coded v21.0 URLs)
+PASS  WCAG contrast >= 4.5:1 for text tokens in dark and light themes
+
+## probe & save
+PASS  token shape check rejects junk before any Meta call
+PASS  graph.instagram.com token: verified @theduskfacts, saved encrypted, probe stopped at first host
+PASS  graph.facebook.com Unified-Login token: IG host 190 → FB /me → /me/assigned_instagram_accounts → saved
+PASS  graph.facebook.com Facebook-Login user token: found via /me/accounts Page → saved with expiry from debug_token
+PASS  one FB token that sees several accounts saves only the matching @username (duskfactsin)
+PASS  username match is case-insensitive
+PASS  mismatch (IG host): token of @someoneelse rejected for @thetwilightfacts, nothing saved
+PASS  mismatch (FB host): token sees @theduskfacts/@duskfactsin, rejected for @themidnightmechanics
+PASS  190 on both hosts → "invalid or expired", nothing saved
+PASS  permission error (code 10) names the missing permission
+PASS  rate limit (code 4) during test → clear message, nothing saved
+PASS  network failure on both hosts → network message, nothing saved
+PASS  FB token valid but no Instagram account visible → explains, nothing saved
+PASS  probe sends tokens only in the Authorization header (except debug_token input_token)
+
+## sync: mapping & nulls
+PASS  agent-pushed accountMetrics are left untouched by the Instagram API sync
+PASS  28-day account insights mapped (views/reach/likes/comments/shares/saves), impressions null, kept separate
+PASS  account insights request: period=day, metric_type=total_value, since/until = last 28 days; bad metric → per-metric fallback
+PASS  reel: views/reach/likes/comments/shares/saves mapped, watch times ms → s, total_interactions kept
+PASS  feed post: ig_reels_* metrics never requested; uses full set without them
+PASS  one bad metric → reduced set; then basic set (existing 3-step fallback)
+PASS  "Not enough viewers" is per-media: one call, no fallback storm, likes/comments kept
+PASS  metric missing from Meta response stays null (never 0)
+PASS  stories are skipped gracefully (no video row, no insights call)
+PASS  per-media insights concurrency is capped at 4
+PASS  followers snapshot recorded from profile (source instagram-api)
+PASS  graph.instagram.com /me wrapped in {data:[…]} (docs example) is handled
+PASS  graph.instagram.com refuses the IG-ID node → sync falls back to /me/insights and /me/media
+PASS  media paging: first page always, more pages only inside 90 days, hard cap 200, cursor not URL
+PASS  IST day buckets use Asia/Kolkata (UTC+05:30), independent of server TZ
+
+## sync: 190 / 429 / 10 / network
+PASS  190 during sync → "reconnect needed", history kept, Refresh All skips it
+PASS  429 mid media insights → loop stops, synced rows kept, back-off recorded (Retry-After honoured)
+PASS  insights permission missing (code 10 on every media) → stops after 3, basic rows kept, permission named
+PASS  network error → existing data kept, error recorded, health turns stale after 48h
+
+## Refresh All isolation
+PASS  syncAll completes; one summary line per account; failures isolated
+PASS  per-account state after isolation run (lastSyncAt / lastError / reconnect / back-off)
+PASS  legacy Meta OAuth account still uses graph.facebook.com with header auth
+PASS  next Refresh All skips the reconnect-needed and backing-off accounts (no calls with their tokens)
+PASS  syncInProgress guard: concurrent Refresh All is refused
+
+## token refresh & expiry
+PASS  graph.instagram.com token 8 days old → ig_refresh_token (Bearer, unversioned), replaced atomically
+PASS  refresh not attempted before 7 days; daily attempts once expiry is within 14 days
+PASS  refresh refused with 190 but token still works → warning only, not "reconnect needed"
+PASS  refresh 190 and token check 190 → "reconnect needed"
+PASS  graph.facebook.com token without Meta app secret → warning, token unchanged; "never expires" tokens are not refreshed
+
+## routes, CSRF & rendering
+PASS  login page: one <h1>, labelled inputs, signed CSRF field
+PASS  Settings shows four Instagram cards with password inputs posting to /settings/instagram-token/save
+PASS  POST save without CSRF → 403, nothing stored
+PASS  POST save with CSRF → verified + stored; card shows "@theduskfacts verified" without the token
+PASS  mismatch via the route shows the error and saves nothing
+PASS  Sync now works, then 60 s cooldown applies
+PASS  every page renders (200), one <h1>, no nested forms, no "undefined"/"NaN", no token fragments
+PASS  null metrics render as "—" with an "Unavailable (not zero)" hint
+PASS  save/test endpoint is rate-limited to 10 per hour per session
+PASS  Disconnect removes the token only; videos, snapshots, followers kept
+PASS  Refresh All route runs in the background past the wait limit; /sync/status reports progress
+PASS  expiry ≤14 d and ≤3 d warnings, stale badge after 48 h, "does not expire" label
+PASS  existing routes still work: agent API push/status, CSV/JSON export, backup (encrypted), OAuth start w/o config
+
+## dedupe & snapshots
+PASS  Zernio post (/p/CODE) and Graph media (/reel/CODE) merge into one row; Zernio externalId kept
+PASS  Instagram-API snapshots: young videos every sync, videos older than 8 days at most ~1/20h
+PASS  snapshot cap keeps 20,000 rows, drops redundant intraday rows first, keeps first/last/young
+
+## env alternative (optional)
+PASS  IG_TOKEN_<HANDLE> imported once via the same probe+match+encrypt path and removed from process.env
+
+## migration (additive only)
+PASS  legacy db.json loads; every existing value preserved; only additive keys appear; repair runs once
+PASS  reload does not apply the watch-time repair again (marker)
+PASS  new features on a migrated DB: token save + sync are additive (agent data, accountMetrics, Upload-Post row kept)
+PASS  corrupt db.json is preserved, never overwritten (dbError page, saveDb blocked)
+PASS  rollback: the previous analytics.js loads the migrated DB and renders pages
+
+## secrets
+PASS  no token fragment in any db.json, backup or corrupt-copy file written by the tests
+PASS  no token fragment in any console output (log/warn/error) during all scenarios
+PASS  no token fragment in stored events, errors or flash-visible fields
+PASS  scrubSecrets removes access_token / client_secret / Bearer values from error text
+
+Mock Graph/Zernio/Google requests: 626 · real network requests: 0 · duration 3.6s
+RESULT: 74 passed, 0 failed
+exit code: 0
+
