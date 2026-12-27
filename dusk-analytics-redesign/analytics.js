@@ -30,10 +30,16 @@ function numOrNull(v) {
 }
 function fmtNum(v) {
   if (v === null || v === undefined || !Number.isFinite(Number(v))) return '—';
-  const n = Number(v);
-  if (Math.abs(n) >= 1e6) return (n / 1e6).toFixed(2).replace(/\.?0+$/, '') + 'M';
-  if (Math.abs(n) >= 1e3) return (n / 1e3).toFixed(1).replace(/\.0$/, '') + 'K';
+  const n = Number(v), a = Math.abs(n);
+  if (a >= 999995000) return (n / 1e9).toFixed(2).replace(/\.?0+$/, '') + 'B';
+  if (a >= 999950) return (n / 1e6).toFixed(2).replace(/\.?0+$/, '') + 'M'; // never "1000K"
+  if (a >= 1e3) return (n / 1e3).toFixed(1).replace(/\.0$/, '') + 'K';
   return String(Math.round(n * 100) / 100);
+}
+function fmtSigned(v, formatter) { // "+1.2K" / "−340" ; null stays "—"
+  if (v === null || v === undefined || !Number.isFinite(Number(v))) return '—';
+  const n = Number(v);
+  return (n > 0 ? '+' : n < 0 ? '−' : '±') + (formatter || fmtNum)(Math.abs(n));
 }
 function fmtFull(v) {
   if (v === null || v === undefined || !Number.isFinite(Number(v))) return '—';
@@ -66,6 +72,54 @@ function clampStr(v, max) { return v == null ? '' : String(v).slice(0, max || 50
 function timingSafeEq(a, b) {
   const ba = Buffer.from(String(a)), bb = Buffer.from(String(b));
   return ba.length === bb.length && crypto.timingSafeEqual(ba, bb);
+}
+const lower = (s) => String(s == null ? '' : s).trim().replace(/^@/, '').toLowerCase();
+function isoOrNull(x) {
+  if (!x) return null;
+  const d = new Date(x);
+  return isNaN(d) ? null : d.toISOString();
+}
+// IST (Asia/Kolkata) is a fixed +05:30 offset with no DST, so day buckets can
+// be computed arithmetically and stay identical on any server timezone.
+const IST_OFFSET_MS = 330 * 60000;
+function istDayKey(ms) { return new Date(Number(ms) + IST_OFFSET_MS).toISOString().slice(0, 10); }
+function istDayStartMs(key) { return Date.parse(key + 'T00:00:00Z') - IST_OFFSET_MS; }
+function lastIstDays(n) { // oldest -> newest, ending today (IST)
+  const today = istDayStartMs(istDayKey(Date.now()));
+  const out = [];
+  for (let i = n - 1; i >= 0; i--) out.push(istDayKey(today - i * 864e5 + 3600e3));
+  return out;
+}
+function fmtDay(key) {
+  const d = new Date(istDayStartMs(key) + 6 * 3600e3);
+  return d.toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short' });
+}
+function fmtRelative(iso) {
+  const t = typeof iso === 'number' ? iso : Date.parse(iso || '');
+  if (!Number.isFinite(t)) return 'never';
+  const s = Math.round((Date.now() - t) / 1000);
+  if (s < 0) return 'just now';
+  if (s < 60) return 'just now';
+  if (s < 3600) return Math.floor(s / 60) + 'm ago';
+  if (s < 86400) return Math.floor(s / 3600) + 'h ago';
+  if (s < 86400 * 60) return Math.floor(s / 86400) + 'd ago';
+  return fmtDate(new Date(t).toISOString());
+}
+function daysUntil(iso) {
+  const t = Date.parse(iso || '');
+  return Number.isFinite(t) ? Math.floor((t - Date.now()) / 864e5) : null;
+}
+// Removes credentials from any string before it is stored, logged or rendered.
+// Graph calls send tokens in the Authorization header, but error text from
+// third parties and URLs of query-param endpoints must never leak them.
+const SECRET_PARAM_RE = /((?:access_token|input_token|fb_exchange_token|client_secret|appsecret_proof|refresh_token)=)[^&\s"'<>]+/gi;
+function scrubSecrets(s, extra) {
+  let out = String(s == null ? '' : s)
+    .replace(SECRET_PARAM_RE, '$1[redacted]')
+    .replace(/((?:Bearer|OAuth)\s+)[A-Za-z0-9._\-|]{8,}/g, '$1[redacted]')
+    .replace(/\b(?:IG[A-Za-z0-9_-]{30,}|EAA[A-Za-z0-9_-]{30,})\b/g, '[redacted]');
+  for (const x of extra || []) if (x && String(x).length >= 8) out = out.split(String(x)).join('[redacted]');
+  return out;
 }
 
 // ---------------------------------------------------------------- passwords
@@ -190,14 +244,21 @@ function loadDb() {
     db.oauthConfig = db.oauthConfig || { googleClientId: '', googleClientSecretEnc: null, metaAppId: '', metaAppSecretEnc: null };
     db.settings = db.settings || { syncIntervalHours: 6, lastGlobalSyncAt: null };
     // One-time repair: pre-fix Zernio syncs stored IG watch time in ms as seconds.
+    // It used to re-run on every boot; a marker now makes it truly one-time so
+    // a legitimately large total (viral reel via the Instagram API, already in
+    // seconds) is never divided by 1000 later. Additive field only.
     let repaired = false;
-    const fixWatch = (m) => {
-      if (!m) return;
-      if (typeof m.watchTimeSeconds === 'number' && m.watchTimeSeconds > 31536000) { m.watchTimeSeconds /= 1000; repaired = true; }
-      if (typeof m.avgWatchTimeSeconds === 'number' && m.avgWatchTimeSeconds > 86400) { m.avgWatchTimeSeconds /= 1000; repaired = true; }
-    };
-    db.videos.forEach((v) => fixWatch(v.metrics));
-    db.snapshots.forEach((s) => fixWatch(s.metrics));
+    if (!db.settings.watchTimeRepairV1At) {
+      const fixWatch = (m) => {
+        if (!m) return;
+        if (typeof m.watchTimeSeconds === 'number' && m.watchTimeSeconds > 31536000) { m.watchTimeSeconds /= 1000; repaired = true; }
+        if (typeof m.avgWatchTimeSeconds === 'number' && m.avgWatchTimeSeconds > 86400) { m.avgWatchTimeSeconds /= 1000; repaired = true; }
+      };
+      db.videos.forEach((v) => fixWatch(v.metrics));
+      db.snapshots.forEach((s) => fixWatch(s.metrics));
+      db.settings.watchTimeRepairV1At = nowISO();
+      repaired = true;
+    }
     if (repaired) saveDb();
   } catch (e) {
     // Corruption: preserve the file, never wipe. Dashboard shows an error page;
@@ -512,12 +573,7 @@ function upsertAccount(fields) {
   if (fields.username) acc.username = String(fields.username).replace(/^@/, '');
   if (fields.oauth) acc.oauth = Object.assign({}, acc.oauth || {}, fields.oauth);
   if (fields.followers !== undefined && fields.followers !== null) {
-    acc.followers = numOrNull(fields.followers);
-    acc.followersUpdatedAt = nowISO();
-    if (acc.followers !== null) {
-      db.followerSnapshots.push({ id: uid('fs'), accountId: acc.id, at: nowISO(), followers: acc.followers, source: fields.source || acc.source || 'sync' });
-      if (db.followerSnapshots.length > 5000) db.followerSnapshots.splice(0, db.followerSnapshots.length - 5000);
-    }
+    recordFollowers(acc, fields.followers, fields.source || acc.source || 'sync');
   }
   if (fields.accountMetrics && typeof fields.accountMetrics === 'object') {
     acc.accountMetrics = normalizeMetrics(fields.accountMetrics);
@@ -526,13 +582,96 @@ function upsertAccount(fields) {
   acc.updatedAt = nowISO();
   return acc;
 }
-function upsertVideo(fields, snapshotSource) {
-  let v = null;
-  if (fields.accountId && fields.externalId) {
+function recordFollowers(acc, value, source) {
+  const n = numOrNull(value);
+  acc.followers = n;
+  acc.followersUpdatedAt = nowISO();
+  if (n !== null) {
+    db.followerSnapshots.push({ id: uid('fs'), accountId: acc.id, at: nowISO(), followers: n, source: source || 'sync' });
+    if (db.followerSnapshots.length > 5000) db.followerSnapshots.splice(0, db.followerSnapshots.length - 5000);
+  }
+}
+// Instagram permalink shortcode (/p/, /reel/, /reels/, /tv/), used to match the
+// same post across sources (Zernio post IDs differ from Graph media IDs).
+function igShortcode(url) {
+  if (!url) return null;
+  const mm = /instagram\.com\/(?:[A-Za-z0-9_.]+\/)?(?:p|reel|reels|tv)\/([A-Za-z0-9_-]{5,})/i.exec(String(url));
+  return mm ? mm[1] : null;
+}
+const SNAPSHOT_CAP = 20000, SNAPSHOT_SLACK = 500;
+let snapshotIndexCache = null; // {arr, len, lastId, map}; self-validating, see snapshotIndex()
+function snapshotIndex() {
+  const arr = db.snapshots, len = arr.length, lastId = len ? arr[len - 1].id : null;
+  const c = snapshotIndexCache;
+  if (c && c.arr === arr && c.len === len && c.lastId === lastId) return c.map;
+  const map = new Map();
+  for (const s of arr) {
+    if (!s || !s.videoId) continue;
+    let list = map.get(s.videoId);
+    if (!list) { list = []; map.set(s.videoId, list); }
+    list.push(s);
+  }
+  for (const list of map.values()) list.sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+  snapshotIndexCache = { arr, len, lastId, map };
+  return map;
+}
+const YOUNG_VIDEO_MS = 8 * 864e5, OLD_VIDEO_SNAPSHOT_GAP_MS = 20 * 3600e3;
+// Instagram-API snapshots of videos older than 8 days are throttled to one per
+// ~20h: young videos keep every sync (needed for 24h/72h/7d age matching).
+function snapshotDue(v, source) {
+  if (source !== 'instagram-api' || !v.lastSnapshotAt) return true;
+  const pub = Date.parse(v.publishedAt || '');
+  if (!Number.isFinite(pub) || Date.now() - pub < YOUNG_VIDEO_MS) return true;
+  return Date.now() - Date.parse(v.lastSnapshotAt) >= OLD_VIDEO_SNAPSHOT_GAP_MS;
+}
+// Same cap as before (20,000), but when trimming, redundant rows go first:
+// intraday duplicates of videos that were 8+ days old at capture. A video's
+// first and last snapshot, its first 8 days, and the last snapshot per
+// (video, source, IST day) are kept; only then do the globally oldest go.
+function pruneSnapshots() {
+  if (db.snapshots.length <= SNAPSHOT_CAP + SNAPSHOT_SLACK) return 0;
+  let excess = db.snapshots.length - SNAPSHOT_CAP;
+  const pubOf = new Map(db.videos.map((v) => [v.id, Date.parse(v.publishedAt || '')]));
+  const first = new Map(), last = new Map(), dayLast = new Map();
+  db.snapshots.forEach((s, i) => {
+    const t = Date.parse(s.at);
+    if (!first.has(s.videoId) || t < first.get(s.videoId).t) first.set(s.videoId, { t, i });
+    if (!last.has(s.videoId) || t >= last.get(s.videoId).t) last.set(s.videoId, { t, i });
+    const dk = s.videoId + '|' + s.source + '|' + istDayKey(t);
+    if (!dayLast.has(dk) || t >= dayLast.get(dk).t) dayLast.set(dk, { t, i });
+  });
+  const keep = new Set();
+  for (const m of [first, last, dayLast]) for (const x of m.values()) keep.add(x.i);
+  const candidates = [];
+  db.snapshots.forEach((s, i) => {
+    if (keep.has(i)) return;
+    const pub = pubOf.get(s.videoId), t = Date.parse(s.at);
+    if (Number.isFinite(pub) && t - pub < YOUNG_VIDEO_MS) return;
+    candidates.push({ i, t });
+  });
+  candidates.sort((a, b) => a.t - b.t);
+  const drop = new Set();
+  for (const c of candidates) { if (drop.size >= excess) break; drop.add(c.i); }
+  excess -= drop.size;
+  if (excess > 0) { // fallback: previous behaviour (oldest first)
+    const order = db.snapshots.map((s, i) => ({ i, t: Date.parse(s.at) })).filter((x) => !drop.has(x.i)).sort((a, b) => a.t - b.t);
+    for (const x of order) { if (excess <= 0) break; drop.add(x.i); excess--; }
+  }
+  db.snapshots = db.snapshots.filter((s, i) => !drop.has(i));
+  snapshotIndexCache = null;
+  return drop.size;
+}
+function upsertVideo(fields, snapshotSource, target) {
+  let v = target && db.videos.includes(target) ? target : null;
+  if (!v && fields.accountId && fields.externalId) {
     v = db.videos.find((x) => x.accountId === fields.accountId && x.externalId && x.externalId === fields.externalId);
   }
   if (!v && fields.accountId && fields.publishedUrl) {
     v = db.videos.find((x) => x.accountId === fields.accountId && x.publishedUrl === fields.publishedUrl);
+  }
+  if (!v && fields.accountId && fields.publishedUrl) { // same IG post, URL spelled differently (/p/ vs /reel/)
+    const code = igShortcode(fields.publishedUrl);
+    if (code) v = db.videos.find((x) => x.accountId === fields.accountId && igShortcode(x.publishedUrl) === code);
   }
   if (!v && fields.accountId && fields.contentId) {
     v = db.videos.find((x) => x.accountId === fields.accountId && x.contentId === fields.contentId);
@@ -553,9 +692,11 @@ function upsertVideo(fields, snapshotSource) {
   if (fields.metrics) {
     v.metrics = mergeMetrics(v.metrics, normalizeMetrics(fields.metrics));
     v.metricsUpdatedAt = nowISO();
-    if (snapshotSource) {
+    if (snapshotSource && snapshotDue(v, snapshotSource)) {
       db.snapshots.push({ id: uid('snap'), videoId: v.id, accountId: v.accountId, at: nowISO(), source: snapshotSource, metrics: Object.assign({}, v.metrics) });
-      if (db.snapshots.length > 20000) db.snapshots.splice(0, db.snapshots.length - 20000);
+      v.lastSnapshotAt = nowISO();
+      snapshotIndexCache = null;
+      pruneSnapshots();
     }
   }
   v.updatedAt = nowISO();
@@ -999,7 +1140,101 @@ async function syncYouTubeAccount(acc) {
   saveDb();
   return { videos: videos };
 }
-async function syncInstagramAccount(acc) {
+// ---------------------------------------------------------------- Meta Graph API
+// One version for every Graph call. v21.0 (used before) is only available
+// until 21 Jan 2027 per Meta's version table; v24.0 runs until 18 Feb 2028.
+// Override with META_GRAPH_VERSION (validated) without a code change.
+const GRAPH_VERSION = /^v\d{1,3}\.\d{1,2}$/.test(String(process.env.META_GRAPH_VERSION || ''))
+  ? String(process.env.META_GRAPH_VERSION) : 'v24.0';
+const GRAPH_HOSTS = { instagram: 'https://graph.instagram.com', facebook: 'https://graph.facebook.com' };
+const HOST_LABEL = { instagram: 'graph.instagram.com', facebook: 'graph.facebook.com' };
+const graphQueryAuthHosts = new Set(); // hosts that refused header auth (memory only)
+
+function graphErrorKind(e) {
+  if (e.network) return 'network';
+  const c = Number(e.code);
+  if (c === 190 || c === 102 || c === 463 || c === 467) return 'auth';
+  if (e.httpStatus === 429 || [4, 17, 32, 613].includes(c) || (c >= 80000 && c < 80100)) return 'rate';
+  if (c === 10 || c === 803 || (c >= 200 && c <= 299)) return 'permission';
+  if (c === 100) return 'invalid';
+  if (!c && e.httpStatus === 401) return 'auth';
+  if (!c && e.httpStatus === 403) return 'permission';
+  if (c === 1 || c === 2 || (e.httpStatus && e.httpStatus >= 500)) return 'transient';
+  return 'other';
+}
+function graphError(info) {
+  const raw = scrubSecrets(clampStr(info.message || 'error', 300), [info.token]);
+  const codeTxt = info.code != null && info.code !== '' ? ' (code ' + info.code + (info.subcode ? '/' + info.subcode : '') + ')'
+    : (info.httpStatus ? ' (HTTP ' + info.httpStatus + ')' : '');
+  const e = new Error((info.label ? info.label + ': ' : '') + raw + codeTxt);
+  e.graph = true; e.host = info.host || null; e.network = !!info.network;
+  e.httpStatus = info.httpStatus || null;
+  e.code = info.code != null && info.code !== '' ? Number(info.code) : null;
+  e.subcode = info.subcode != null && info.subcode !== '' ? Number(info.subcode) : null;
+  e.rawMessage = raw; e.retryAfter = info.retryAfter || null;
+  e.kind = graphErrorKind(e);
+  return e; // never carries the token
+}
+function headerAuthRejected(e) {
+  if (e.network) return false;
+  const msg = String(e.rawMessage || '');
+  return Number(e.code) === 2500 ||
+    (Number(e.code) === 100 && /access[_ ]?token/i.test(msg) && /(missing|required|must|provide)/i.test(msg));
+}
+// GET against graph.instagram.com / graph.facebook.com. The token travels in
+// the Authorization header; only if Meta refuses header auth for a host is
+// the access_token query parameter used (and URLs are never logged).
+async function graphRequest(host, pathname, params, token, opts) {
+  const o = opts || {};
+  if (!GRAPH_HOSTS[host]) throw new Error('Unknown Graph host');
+  const qs = new URLSearchParams();
+  for (const [k, v] of Object.entries(params || {})) if (v !== undefined && v !== null && v !== '') qs.set(k, String(v));
+  const base = GRAPH_HOSTS[host] + (o.unversioned ? '' : '/' + GRAPH_VERSION) + pathname;
+  const timeoutMs = o.timeoutMs || 20000;
+  const attempt = async (queryAuth) => {
+    const q = new URLSearchParams(qs);
+    const headers = { Accept: 'application/json' };
+    if (!o.noAuth) { if (queryAuth) q.set('access_token', token); else headers.Authorization = 'Bearer ' + token; }
+    const url = base + (q.toString() ? '?' + q.toString() : '');
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+    let r, text;
+    try {
+      r = await fetch(url, { method: 'GET', headers: headers, signal: ctrl.signal, redirect: 'error' });
+      text = await r.text();
+    } catch (err) {
+      const why = err && err.name === 'AbortError' ? 'timed out after ' + Math.round(timeoutMs / 1000) + 's'
+        : 'network error' + (err && err.cause && err.cause.code ? ' ' + err.cause.code : '');
+      throw graphError({ host, label: o.label, network: true, message: why, token });
+    } finally { clearTimeout(timer); }
+    let data = null;
+    try { data = text ? JSON.parse(text) : null; } catch (err) { data = null; }
+    const ge = data && data.error;
+    if (!r.ok || ge) {
+      throw graphError({ host, label: o.label, httpStatus: r.status, token,
+        code: ge && ge.code, subcode: ge && ge.error_subcode,
+        message: ge ? (ge.error_user_msg || ge.message || 'error') : 'HTTP ' + r.status + (data ? '' : ' (non-JSON response)'),
+        retryAfter: r.headers.get('retry-after') });
+    }
+    if (data === null) throw graphError({ host, label: o.label, httpStatus: r.status, message: 'empty or non-JSON response', token });
+    return data;
+  };
+  const useQuery = !o.noAuth && (o.queryAuth || graphQueryAuthHosts.has(host));
+  try { return await attempt(useQuery); }
+  catch (e) {
+    if (!useQuery && !o.noAuth && !o.noQueryFallback && headerAuthRejected(e)) {
+      graphQueryAuthHosts.add(host);
+      console.warn('[analytics] ' + HOST_LABEL[host] + ' refused header auth; using query auth for this process (URLs are never logged).');
+      return attempt(true);
+    }
+    throw e;
+  }
+}
+
+// ---------------------------------------------------------------- Instagram (legacy Meta OAuth)
+// Facebook-Login accounts connected through /oauth/meta/callback. Same logic
+// as before; tokens now go in the Authorization header instead of the URL.
+async function syncInstagramLegacy(acc) {
   const token = decryptSecret(acc.oauth && (acc.oauth.pageTokenEnc || acc.oauth.accessTokenEnc));
   if (!token) throw new Error('No Meta token stored — reconnect Instagram in Settings.');
   if (acc.oauth.tokenExpiresAt && new Date(acc.oauth.tokenExpiresAt) <= new Date()) {
@@ -1009,23 +1244,22 @@ async function syncInstagramAccount(acc) {
     throw new Error(acc.lastError);
   }
   const igId = acc.oauth.igUserId;
-  const prof = await fetchJson('https://graph.facebook.com/v21.0/' + encodeURIComponent(igId) +
-    '?fields=username,name,profile_picture_url,followers_count,media_count&access_token=' + encodeURIComponent(token), {}, 'Instagram profile');
+  const call = (p, params, label) => graphRequest('facebook', p, params, token, { label: label });
+  const prof = await call('/' + encodeURIComponent(igId),
+    { fields: 'username,name,profile_picture_url,followers_count,media_count' }, 'Instagram profile');
   upsertAccount({
     platform: 'instagram', username: prof.username || acc.username, displayName: prof.name || acc.displayName,
     profilePicture: safeUrl(prof.profile_picture_url), followers: numOrNull(prof.followers_count),
     status: 'connected (Meta OAuth)', source: 'meta-oauth', oauth: { igUserId: igId }
   });
-  const media = await fetchJson('https://graph.facebook.com/v21.0/' + encodeURIComponent(igId) +
-    '/media?fields=id,caption,media_type,permalink,thumbnail_url,media_url,timestamp,like_count,comments_count&limit=50&access_token=' +
-    encodeURIComponent(token), {}, 'Instagram media');
+  const media = await call('/' + encodeURIComponent(igId) + '/media',
+    { fields: 'id,caption,media_type,permalink,thumbnail_url,media_url,timestamp,like_count,comments_count', limit: 50 }, 'Instagram media');
   let videos = 0;
   for (const m of (media && media.data) || []) {
     const metrics = { likes: numOrNull(m.like_count), comments: numOrNull(m.comments_count) };
     // insights: try the full set, then a basic set; missing metrics stay unavailable
     const tryMetrics = async (list) => {
-      const ins = await fetchJson('https://graph.facebook.com/v21.0/' + encodeURIComponent(m.id) +
-        '/insights?metric=' + list + '&access_token=' + encodeURIComponent(token), {}, 'Instagram insights');
+      const ins = await call('/' + encodeURIComponent(m.id) + '/insights', { metric: list }, 'Instagram insights');
       for (const row of (ins && ins.data) || []) {
         const val = row.values && row.values[0] ? row.values[0].value : row.value;
         if (row.name === 'views') metrics.views = numOrNull(val);
@@ -1055,42 +1289,712 @@ async function syncInstagramAccount(acc) {
   saveDb();
   return { videos: videos };
 }
-async function syncAll() {
-  if (syncInProgress) return { skipped: true, message: 'A sync is already running.' };
+
+// ---------------------------------------------------------------- Instagram direct API (paste token)
+// Tokens copied from Meta app › Instagram › API setup are pasted per account in
+// Settings. The host is detected on save (graph.instagram.com for Instagram
+// Login tokens, graph.facebook.com for Unified/Facebook Login tokens) and a
+// token is stored only if Meta reports the expected username.
+const IG_DIRECT_ACCOUNTS = [
+  { key: 'theduskfacts', label: 'Dusk Facts', language: 'english', brand: 'dusk' },
+  { key: 'thetwilightfacts', label: 'Twilight Facts', language: 'english', brand: 'twilight' },
+  { key: 'themidnightmechanics', label: 'Midnight Mechanics', language: 'english', brand: 'midnight' },
+  { key: 'duskfactsin', label: 'Dusk Facts IN', language: 'hindi', brand: 'hindi' }
+];
+const IG_PROBE_TIMEOUT_MS = 15000, IG_SYNC_TIMEOUT_MS = 20000, IG_PROBE_BUDGET_MS = 60000;
+const IG_MEDIA_MAX = 200, IG_MEDIA_DAYS = 90, IG_CONCURRENCY = 4;
+const IG_STALE_MS = 48 * 3600e3, IG_MANUAL_COOLDOWN_MS = 60e3;
+const IG_SAVE_LIMIT = 10, IG_SAVE_WINDOW_MS = 3600e3;
+const IG_REFRESH_EVERY_MS = 7 * 864e5, IG_REFRESH_RETRY_MS = 864e5;
+const IG_ACCOUNT_METRICS = ['views', 'reach', 'accounts_engaged', 'total_interactions', 'likes', 'comments', 'shares', 'saves'];
+const IG_MEDIA_METRICS_FULL = ['views', 'reach', 'likes', 'comments', 'shares', 'saved', 'total_interactions'];
+const IG_REELS_EXTRA = ['ig_reels_avg_watch_time', 'ig_reels_video_view_total_time'];
+const IG_MEDIA_METRICS_REDUCED = ['views', 'reach', 'likes', 'comments', 'shares', 'saved'];
+const IG_MEDIA_METRICS_BASIC = ['reach', 'likes', 'comments', 'shares', 'saved'];
+const igDelay = () => sleep(Number(process.env.IG_DELAY_MS == null ? 150 : process.env.IG_DELAY_MS));
+const igSaveRate = new Map();   // session idHash -> [timestamps]
+const manualSyncAt = new Map(); // account id -> ms of last manual sync
+
+function igDef(key) { return IG_DIRECT_ACCOUNTS.find((d) => d.key === lower(key)) || null; }
+function igState(acc) { if (!acc.igApi || typeof acc.igApi !== 'object') acc.igApi = {}; return acc.igApi; }
+function isIgDirect(acc) {
+  return !!(acc && acc.platform === 'instagram' && acc.oauth && acc.oauth.tokenHost && acc.oauth.accessTokenEnc);
+}
+function findIgDirectAccount(key) {
+  const k = lower(key);
+  const list = db.accounts.filter((a) => a.platform === 'instagram' && lower(a.username) === k);
+  return list.find(isIgDirect) || list[0] || null;
+}
+function tokenHmac(token) { return crypto.createHmac('sha256', secretKey).update('ig-env:' + token).digest('hex'); }
+function normalizeIgToken(raw) {
+  let t = String(raw == null ? '' : raw).trim().replace(/^bearer\s+/i, '').replace(/^access_token=/i, '').trim();
+  if (/^(["']).*\1$/.test(t)) t = t.slice(1, -1).trim();
+  if (!t) return { error: 'Paste a token first. Nothing was saved.' };
+  if (t.includes('|')) return { error: 'That looks like an app access token (it contains “|”). Paste the account token from Meta app › Instagram › API setup › Generate token. Nothing was saved.' };
+  if (t.length < 40) return { error: 'That does not look like a Meta access token (too short). Nothing was saved.' };
+  if (t.length > 4096) return { error: 'That is too long to be a Meta access token. Nothing was saved.' };
+  if (!/^[A-Za-z0-9._-]+$/.test(t)) return { error: 'That does not look like a Meta access token (spaces, quotes or other unexpected characters). Paste only the token itself. Nothing was saved.' };
+  return { token: t };
+}
+function missingPermission(e, ctx) {
+  const m = /\b(instagram_business_[a-z_]+|instagram_[a-z_]+|pages_[a-z_]+|business_management)\b/.exec(String(e && e.rawMessage || ''));
+  if (m) return m[1];
+  const ig = e && e.host === 'instagram';
+  if (ctx === 'insights') return ig ? 'instagram_business_manage_insights' : 'instagram_manage_insights';
+  if (ctx === 'pages') return 'pages_show_list';
+  return ig ? 'instagram_business_basic' : 'instagram_basic';
+}
+// Meta error -> what the owner should do. 190/102: reconnect. 10/200/803:
+// name the permission. 429/613/4/17/32: back off, keep data. Network: stale.
+function igErrorMessage(e, ctx) {
+  if (!e || !e.graph) return clampStr(scrubSecrets(e && e.message), 400);
+  const host = HOST_LABEL[e.host] || 'Meta';
+  switch (e.kind) {
+    case 'auth': return 'Reconnect needed: Meta rejected the token' + (e.code ? ' (code ' + e.code + (e.subcode ? '/' + e.subcode : '') + ')' : '') +
+      ' — invalid, expired or revoked. Generate a new token in Meta app › Instagram › API setup › Generate token and paste it here again. Historical data is kept.';
+    case 'permission': return 'Permission missing: ' + missingPermission(e, ctx) + ' (code ' + (e.code || e.httpStatus) + '). Regenerate the token with that permission enabled in Meta app › Instagram › API setup, then paste it again.';
+    case 'rate': return 'Meta rate limit (' + (e.code ? 'code ' + e.code : 'HTTP 429') + ') — backing off; existing data kept.';
+    case 'network': return 'Could not reach ' + host + ' (' + e.rawMessage + ') — existing data kept, marked stale.';
+    default: return clampStr(e.message, 400);
+  }
+}
+function igBackoffMs(e) {
+  const ra = Number(e && e.retryAfter);
+  return Number.isFinite(ra) && ra > 0 ? Math.min(ra * 1000, 6 * 3600e3) : 3600e3;
+}
+function markIgReconnect(acc, e) {
+  const ia = igState(acc);
+  ia.reconnectNeeded = true;
+  ia.reconnectSince = ia.reconnectSince || nowISO();
+  ia.lastError = clampStr(e && e.graph ? igErrorMessage(e) : scrubSecrets(e && e.message) || 'Reconnect needed', 500);
+  ia.lastErrorKind = 'auth'; ia.lastErrorCode = (e && e.code) || null; ia.lastErrorAt = nowISO();
+  acc.status = 'reconnect needed (Instagram API)';
+  acc.lastError = ia.lastError;
+}
+function igSkipError(message) { const e = new Error(message); e.igSkip = true; return e; }
+// Records a failed direct sync on the account (never deletes data) and returns
+// a clean error for the caller's summary.
+function igFail(acc, e, ctx) {
+  const ia = igState(acc);
+  const msg = clampStr(igErrorMessage(e, ctx), 500);
+  ia.lastError = msg; ia.lastErrorAt = nowISO();
+  ia.lastErrorKind = (e && e.kind) || 'other'; ia.lastErrorCode = (e && e.code) || null;
+  acc.lastError = msg;
+  if (e && e.kind === 'auth') markIgReconnect(acc, e);
+  if (e && e.kind === 'rate') ia.rateLimitedUntil = new Date(Date.now() + igBackoffMs(e)).toISOString();
+  saveDb();
+  const out = new Error(msg); out.kind = (e && e.kind) || 'other'; out.handled = true;
+  return out;
+}
+function igSaveAllowed(sess) {
+  const now = Date.now();
+  const list = (igSaveRate.get(sess.idHash) || []).filter((t) => now - t < IG_SAVE_WINDOW_MS);
+  if (list.length >= IG_SAVE_LIMIT) { igSaveRate.set(sess.idHash, list); return false; }
+  list.push(now); igSaveRate.set(sess.idHash, list);
+  return true;
+}
+function firstNode(r) { return Array.isArray(r && r.data) ? (r.data[0] || {}) : (r || {}); }
+
+// Probe on save: graph.instagram.com first, then graph.facebook.com (Unified
+// Login system-user tokens via /me/assigned_instagram_accounts, Facebook Login
+// user tokens via /me/accounts, Page tokens, then known IG IDs). 15 s per
+// call, 60 s overall, stops at the first host that accepts the token.
+async function probeIgToken(token, handle, knownIgIds) {
+  const deadline = Date.now() + IG_PROBE_BUDGET_MS;
+  const opts = (label) => ({ timeoutMs: Math.max(1000, Math.min(IG_PROBE_TIMEOUT_MS, deadline - Date.now())), label: label });
+  const failures = [];
+  const isMatch = (c) => !!(c && c.username && lower(c.username) === handle);
+  try {
+    const me = firstNode(await graphRequest('instagram', '/me',
+      { fields: 'user_id,username,name,profile_picture_url,followers_count,media_count' }, token, opts('graph.instagram.com /me')));
+    if (me.username) {
+      return { ok: true, host: 'instagram', igUserId: String(me.user_id || me.id || ''), username: String(me.username),
+        profile: me, candidates: [String(me.username)], via: 'instagram-login' };
+    }
+    failures.push({ error: graphError({ host: 'instagram', label: 'graph.instagram.com /me', message: 'no username in response' }), ctx: 'profile' });
+  } catch (e) { failures.push({ error: e, ctx: 'profile' }); }
+  let fbValid = false;
+  try {
+    await graphRequest('facebook', '/me', { fields: 'id,name' }, token, opts('graph.facebook.com /me'));
+    fbValid = true;
+  } catch (e) { failures.push({ error: e, ctx: 'profile' }); }
+  if (fbValid) {
+    const cands = [];
+    const collect = async (label, p, params, map, ctx) => {
+      if (Date.now() > deadline || cands.some(isMatch)) return;
+      try {
+        const r = await graphRequest('facebook', p, params, token, opts(label));
+        for (const x of (r && r.data) || []) { const c = map(x); if (c && c.igUserId) cands.push(c); }
+      } catch (e) { failures.push({ error: e, ctx: ctx }); }
+    };
+    await collect('/me/assigned_instagram_accounts', '/me/assigned_instagram_accounts', { fields: 'id,username', limit: 100 },
+      (x) => ({ igUserId: String(x.id || ''), username: x.username, via: 'unified-login' }), 'profile');
+    await collect('/me/accounts', '/me/accounts', { fields: 'id,name,instagram_business_account{id,username}', limit: 100 },
+      (p) => p && p.instagram_business_account ? { igUserId: String(p.instagram_business_account.id || ''),
+        username: p.instagram_business_account.username, pageId: String(p.id || ''), via: 'facebook-login' } : null, 'pages');
+    if (!cands.some(isMatch) && Date.now() < deadline) {
+      try { // Page token: /me is the Page itself
+        const pg = await graphRequest('facebook', '/me', { fields: 'id,instagram_business_account{id,username}' }, token, opts('page /me'));
+        if (pg && pg.instagram_business_account) cands.push({ igUserId: String(pg.instagram_business_account.id || ''),
+          username: pg.instagram_business_account.username, pageId: String(pg.id || ''), via: 'page-token' });
+      } catch (e) { /* not a Page token — expected */ }
+    }
+    for (const id of knownIgIds || []) {
+      if (cands.some(isMatch) || Date.now() > deadline) break;
+      if (!id || cands.some((c) => c.igUserId === id)) continue;
+      try {
+        const ig = await graphRequest('facebook', '/' + encodeURIComponent(id), { fields: 'id,username' }, token, opts('known Instagram ID'));
+        if (ig && ig.id) cands.push({ igUserId: String(ig.id), username: ig.username, via: 'known-id' });
+      } catch (e) { failures.push({ error: e, ctx: 'profile' }); }
+    }
+    const hit = cands.find(isMatch);
+    if (hit) {
+      let profile = {};
+      try {
+        profile = await graphRequest('facebook', '/' + encodeURIComponent(hit.igUserId),
+          { fields: 'id,username,name,profile_picture_url,followers_count,media_count' }, token, opts('Instagram profile')) || {};
+      } catch (e) { profile = {}; } // optional at save; sync fetches it again
+      return { ok: true, host: 'facebook', igUserId: hit.igUserId, username: String(profile.username || hit.username),
+        pageId: hit.pageId || null, via: hit.via, profile: profile, candidates: cands.map((c) => c.username) };
+    }
+    if (cands.length) return { ok: true, host: 'facebook', igUserId: null, username: null, candidates: cands.map((c) => c.username) };
+  }
+  return { ok: false, failures: failures, fbValid: fbValid };
+}
+function probeFailureMessage(probe) {
+  const f = probe.failures || [];
+  const find = (kind) => f.find((x) => x.error && x.error.kind === kind);
+  const perm = find('permission');
+  if (perm) return igErrorMessage(perm.error, perm.ctx) + ' Nothing was saved.';
+  if (find('rate')) return 'Meta rate limit while testing the token — wait a few minutes and try again. Nothing was saved.';
+  if (probe.fbValid) return 'graph.facebook.com accepts this token, but no Instagram professional account is visible to it (checked assigned Instagram accounts, Pages and known IDs). Make sure the account is added to the app and the token has instagram_basic. Nothing was saved.';
+  const auth = find('auth');
+  if (auth) return 'Meta rejected this token on graph.instagram.com and graph.facebook.com (invalid or expired' + (auth.error.code ? ', code ' + auth.error.code : '') + '). Generate a new token in Meta app › Instagram › API setup and paste it again. Nothing was saved.';
+  const net = find('network');
+  if (net) return 'Could not reach Meta to test the token (' + net.error.rawMessage + '). Nothing was saved — try again.';
+  return 'Token test failed: ' + (f[0] ? f[0].error.message : 'unknown error') + '. Nothing was saved.';
+}
+async function debugFbToken(token) {
+  // Best effort: expiry + granted permissions. input_token must be a query
+  // parameter here; URLs are never logged.
+  const r = await graphRequest('facebook', '/debug_token', { input_token: token }, token,
+    { timeoutMs: IG_PROBE_TIMEOUT_MS, label: 'debug_token', noQueryFallback: true });
+  const d = (r && r.data) || {};
+  const exp = Number(d.expires_at);
+  return {
+    at: exp > 0 ? new Date(exp * 1000).toISOString() : null,
+    source: d.expires_at === 0 || exp === 0 ? 'never' : (exp > 0 ? 'debug_token' : 'unknown'),
+    scopes: Array.isArray(d.scopes) ? d.scopes.slice(0, 40).map((s) => clampStr(s, 80)) : null,
+    type: d.type ? clampStr(d.type, 40) : null
+  };
+}
+async function saveIgDirectToken(key, rawToken, source) {
+  const def = igDef(key);
+  if (!def) return { ok: false, message: 'Unknown Instagram account.' };
+  const norm = normalizeIgToken(rawToken);
+  if (norm.error) return { ok: false, message: norm.error };
+  const token = norm.token;
+  const knownIds = Array.from(new Set(db.accounts
+    .filter((a) => a.platform === 'instagram' && lower(a.username) === def.key && a.oauth && a.oauth.igUserId)
+    .map((a) => String(a.oauth.igUserId))));
+  const probe = await probeIgToken(token, def.key, knownIds);
+  if (!probe.ok) return { ok: false, message: probeFailureMessage(probe) };
+  if (!probe.username || lower(probe.username) !== def.key) {
+    const seen = Array.from(new Set((probe.candidates || []).filter(Boolean).map((x) => '@' + clampStr(x, 60))));
+    return { ok: false, mismatch: true, message: 'Username mismatch: this token ' +
+      (seen.length ? 'belongs to ' + seen.join(', ') : 'does not belong to any visible account') +
+      ' on ' + HOST_LABEL[probe.host] + ', not @' + def.key + '. Nothing was saved.' };
+  }
+  if (!probe.igUserId) return { ok: false, message: 'Meta did not return the Instagram account ID. Nothing was saved.' };
+  let expiry = { at: null, source: 'unknown', scopes: null, type: null };
+  if (probe.host === 'facebook') { try { expiry = await debugFbToken(token); } catch (e) { /* stays unknown */ } }
+  let acc = findIgDirectAccount(def.key) ||
+    db.accounts.find((a) => a.platform === 'instagram' && a.oauth && String(a.oauth.igUserId || '') === probe.igUserId) || null;
+  if (!acc) {
+    acc = upsertAccount({ platform: 'instagram', username: probe.username, language: def.language,
+      status: 'connected (Instagram API)', source: 'instagram-api' });
+  }
+  const prev = acc.oauth || {};
+  const now = nowISO();
+  acc.oauth = Object.assign({}, prev, { // additive: legacy OAuth fields are kept untouched
+    igUserId: probe.igUserId,
+    accessTokenEnc: encryptSecret(token),
+    tokenHost: probe.host,
+    tokenSource: source === 'env' ? 'env' : 'settings',
+    tokenVia: probe.via || null,
+    tokenSavedAt: now,
+    tokenExpiresAt: expiry.at,
+    tokenExpirySource: expiry.source,
+    tokenScopes: expiry.scopes,
+    tokenType: expiry.type,
+    tokenLast4: token.slice(-4),
+    tokenRefreshedAt: null, tokenRefreshCheckedAt: null, tokenRefreshError: null, tokenDisconnectedAt: null,
+    envTokenHmac: source === 'env' ? tokenHmac(token) : (prev.envTokenHmac || null)
+  });
+  if (probe.pageId) acc.oauth.pageId = probe.pageId;
+  const p = probe.profile || {};
+  acc.username = probe.username;
+  if (!acc.language || acc.language === 'other') acc.language = def.language;
+  if (p.name) acc.displayName = clampStr(p.name, 200);
+  if (safeUrl(p.profile_picture_url)) acc.profilePicture = safeUrl(p.profile_picture_url);
+  if (!acc.profileUrl) acc.profileUrl = 'https://www.instagram.com/' + encodeURIComponent(probe.username) + '/';
+  if (numOrNull(p.followers_count) !== null) recordFollowers(acc, p.followers_count, 'instagram-api');
+  acc.status = 'connected (Instagram API)';
+  acc.updatedAt = now;
+  const ia = igState(acc);
+  Object.assign(ia, { verifiedAt: now, verifiedUsername: probe.username, host: probe.host, reconnectNeeded: false,
+    reconnectSince: null, lastError: null, lastErrorKind: null, lastErrorCode: null, rateLimitedUntil: null,
+    mediaCount: numOrNull(p.media_count) });
+  if (acc.lastError && /instagram api|token/i.test(acc.lastError)) acc.lastError = null;
+  addEvent('instagram-api', 'Instagram token saved for @' + probe.username + ' — username verified on ' + HOST_LABEL[probe.host] +
+    (source === 'env' ? ' (from environment)' : '') + '. Stored encrypted.', { status: 'ok', accountId: acc.id });
+  saveDb();
+  return { ok: true, acc: acc, host: probe.host, username: probe.username };
+}
+function disconnectIgDirect(acc) {
+  // Deletes the pasted token only. Videos, snapshots and followers stay.
+  acc.oauth = Object.assign({}, acc.oauth || {}, { accessTokenEnc: null, tokenLast4: null, tokenExpiresAt: null,
+    tokenExpirySource: null, tokenScopes: null, tokenRefreshError: null, envTokenHmac: null, tokenDisconnectedAt: nowISO() });
+  const ia = igState(acc);
+  Object.assign(ia, { reconnectNeeded: false, reconnectSince: null, lastError: null, lastErrorKind: null, rateLimitedUntil: null });
+  if (/instagram api/i.test(String(acc.status))) acc.status = 'disconnected';
+  addEvent('instagram-api', 'Instagram API token removed for ' + accountLabel(acc) + ' — history kept.', { status: 'ok', accountId: acc.id });
+  saveDb();
+}
+function igRefreshDue(acc, now) {
+  if (!isIgDirect(acc)) return false;
+  const o = acc.oauth;
+  if (o.tokenExpirySource === 'never') return false;
+  if (igState(acc).reconnectNeeded) return false;
+  const base = Date.parse(o.tokenRefreshedAt || o.tokenSavedAt || '') || 0;
+  const sinceTry = now - (Date.parse(o.tokenRefreshCheckedAt || '') || 0);
+  const exp = Date.parse(o.tokenExpiresAt || '');
+  if (Number.isFinite(exp) && exp - now <= 14 * 864e5) return sinceTry >= IG_REFRESH_RETRY_MS;
+  return now - base >= IG_REFRESH_EVERY_MS && sinceTry >= IG_REFRESH_EVERY_MS;
+}
+async function igVerifyToken(acc, token) {
+  const o = acc.oauth;
+  return o.tokenHost === 'instagram'
+    ? graphRequest('instagram', '/me', { fields: 'user_id,username' }, token, { timeoutMs: IG_PROBE_TIMEOUT_MS, label: 'token check' })
+    : graphRequest('facebook', '/' + encodeURIComponent(o.igUserId), { fields: 'id,username' }, token, { timeoutMs: IG_PROBE_TIMEOUT_MS, label: 'token check' });
+}
+// Weekly (scheduler) and on sync when the token is 7+ days old. Instagram
+// Login tokens: ig_refresh_token. Facebook-host tokens: fb_exchange_token only
+// when the Meta app secret is configured, otherwise a warning. Success replaces
+// token + expiry in one assignment; failure never deletes the working token.
+async function maybeRefreshIgToken(acc, reason, force) {
+  if (!isIgDirect(acc)) return null;
+  if (!force && !igRefreshDue(acc, Date.now())) return null;
+  const o = acc.oauth;
+  const token = decryptSecret(o.accessTokenEnc);
+  if (!token) return null;
+  o.tokenRefreshCheckedAt = nowISO();
+  try {
+    let r;
+    if (o.tokenHost === 'instagram') {
+      r = await graphRequest('instagram', '/refresh_access_token', { grant_type: 'ig_refresh_token' }, token,
+        { unversioned: true, timeoutMs: IG_PROBE_TIMEOUT_MS, label: 'token refresh' });
+    } else {
+      const cfg = db.oauthConfig || {};
+      const secret = decryptSecret(cfg.metaAppSecretEnc);
+      if (!cfg.metaAppId || !secret) {
+        o.tokenRefreshError = 'Automatic refresh for graph.facebook.com tokens needs the Meta app ID and secret (Settings › OAuth app credentials). ' +
+          (o.tokenExpiresAt ? 'Regenerate before ' + fmtDate(o.tokenExpiresAt) + '.' : 'Expiry unknown — regenerate if Meta starts rejecting it.');
+        saveDb();
+        return null;
+      }
+      r = await graphRequest('facebook', '/oauth/access_token', { grant_type: 'fb_exchange_token', client_id: cfg.metaAppId,
+        client_secret: secret, fb_exchange_token: token }, token, { noAuth: true, timeoutMs: IG_PROBE_TIMEOUT_MS, label: 'token refresh' });
+    }
+    const fresh = r && typeof r.access_token === 'string' ? r.access_token.trim() : '';
+    if (fresh.length < 40 || !/^[A-Za-z0-9._-]+$/.test(fresh)) {
+      throw graphError({ host: o.tokenHost, label: 'token refresh', message: 'no usable token in response', token: token });
+    }
+    const expiresIn = Number(r.expires_in);
+    acc.oauth = Object.assign({}, o, {
+      accessTokenEnc: encryptSecret(fresh), tokenLast4: fresh.slice(-4), tokenRefreshedAt: nowISO(),
+      tokenExpiresAt: expiresIn > 0 ? new Date(Date.now() + expiresIn * 1000).toISOString() : (o.tokenExpiresAt || null),
+      tokenExpirySource: expiresIn > 0 ? 'refresh' : (o.tokenExpirySource || 'unknown'),
+      tokenRefreshCheckedAt: nowISO(), tokenRefreshError: null
+    });
+    addEvent('instagram-api', 'Token refreshed for ' + accountLabel(acc) +
+      (expiresIn > 0 ? ' — valid until ' + fmtDate(acc.oauth.tokenExpiresAt) : ''), { status: 'ok', accountId: acc.id });
+    saveDb();
+    return { token: fresh };
+  } catch (e) {
+    let msg = 'Refresh failed: ' + igErrorMessage(e, 'refresh');
+    if (e && e.kind === 'auth') {
+      // A refused refresh is not proof the token is dead: verify first.
+      try { await igVerifyToken(acc, token); msg = 'Refresh refused (' + clampStr(e.rawMessage, 160) + '), but the current token still works.'; }
+      catch (v) { if (v && v.kind === 'auth') { markIgReconnect(acc, v); msg = igErrorMessage(v); } }
+    }
+    acc.oauth.tokenRefreshError = clampStr(msg, 400);
+    saveDb();
+    return null;
+  }
+}
+async function fetchIgAccountInsights(call, igId) {
+  const until = Math.floor(Date.now() / 1000), since = until - 28 * 86400;
+  const base = { period: 'day', metric_type: 'total_value', since: since, until: until };
+  const values = {}, errors = [];
+  const parse = (r) => {
+    for (const row of (r && r.data) || []) {
+      if (!row || !IG_ACCOUNT_METRICS.includes(row.name)) continue;
+      values[row.name] = row.total_value ? numOrNull(row.total_value.value) : null;
+    }
+  };
+  const p = '/' + encodeURIComponent(igId || 'me') + '/insights';
+  try { parse(await call(p, Object.assign({ metric: IG_ACCOUNT_METRICS.join(',') }, base), 'Account insights')); }
+  catch (e) {
+    if (['auth', 'permission', 'rate', 'network'].includes(e.kind)) throw e;
+    // one unsupported metric fails the whole request: ask one by one
+    for (const m of IG_ACCOUNT_METRICS) {
+      await igDelay();
+      try { parse(await call(p, Object.assign({ metric: m }, base), 'Account insights (' + m + ')')); }
+      catch (e2) { if (['auth', 'permission', 'rate'].includes(e2.kind)) throw e2; errors.push(m + ': ' + clampStr(e2.rawMessage || e2.message, 80)); }
+    }
+  }
+  const unavailable = IG_ACCOUNT_METRICS.filter((m) => values[m] === undefined || values[m] === null);
+  const val = (m) => (values[m] === undefined ? null : values[m]);
+  return {
+    // METRIC_KEYS shape; impressions stays null (deprecated by Meta), never 0
+    metrics: Object.assign(emptyMetrics(), { views: val('views'), reach: val('reach'), likes: val('likes'),
+      comments: val('comments'), shares: val('shares'), saves: val('saves') }),
+    accountsEngaged: val('accounts_engaged'), totalInteractions: val('total_interactions'),
+    since: new Date(since * 1000).toISOString(), until: new Date(until * 1000).toISOString(),
+    fetchedAt: nowISO(), unavailable: unavailable, note: errors.length ? clampStr(errors.join('; '), 300) : null, source: 'instagram-api'
+  };
+}
+async function fetchIgMediaList(call, igId) {
+  // First page (50 newest) always; further pages only while inside 90 days;
+  // hard cap 200 media. Cursor-based so no Meta-built URL is ever followed.
+  const fields = 'id,caption,media_type,media_product_type,permalink,thumbnail_url,media_url,timestamp,like_count,comments_count';
+  const cutoff = Date.now() - IG_MEDIA_DAYS * 864e5;
+  const out = [];
+  let after = null;
+  for (let page = 0; page < 10 && out.length < IG_MEDIA_MAX; page++) {
+    const r = await call('/' + encodeURIComponent(igId || 'me') + '/media', Object.assign({ fields: fields, limit: 50 }, after ? { after: after } : {}), 'Instagram media');
+    const items = Array.isArray(r && r.data) ? r.data : [];
+    let crossed = false;
+    for (const m of items) {
+      if (!m || !m.id) continue;
+      const t = Date.parse(m.timestamp || '');
+      if (page > 0 && Number.isFinite(t) && t < cutoff) { crossed = true; break; }
+      out.push(m);
+      if (out.length >= IG_MEDIA_MAX) break;
+    }
+    const lastItem = items[items.length - 1];
+    const lastT = lastItem ? Date.parse(lastItem.timestamp || '') : NaN;
+    after = r && r.paging && r.paging.cursors && r.paging.cursors.after;
+    if (crossed || !items.length || !after || !(r.paging && r.paging.next) || (Number.isFinite(lastT) && lastT < cutoff)) break;
+    await igDelay();
+  }
+  return out;
+}
+function parseMediaInsights(r) {
+  const metrics = {};
+  let totalInteractions = null;
+  for (const row of (r && r.data) || []) {
+    if (!row || !row.name) continue;
+    const raw = row.values && row.values[0] ? row.values[0].value : (row.total_value ? row.total_value.value : row.value);
+    const val = numOrNull(raw);
+    switch (row.name) {
+      case 'views': metrics.views = val; break;
+      case 'reach': metrics.reach = val; break;
+      case 'likes': metrics.likes = val; break;
+      case 'comments': metrics.comments = val; break;
+      case 'shares': metrics.shares = val; break;
+      case 'saved': metrics.saves = val; break;
+      case 'total_interactions': totalInteractions = val; break;
+      case 'ig_reels_avg_watch_time': metrics.avgWatchTimeSeconds = val === null ? null : val / 1000; break; // ms -> s
+      case 'ig_reels_video_view_total_time': metrics.watchTimeSeconds = val === null ? null : val / 1000; break; // ms -> s
+      default: break;
+    }
+  }
+  for (const k of Object.keys(metrics)) if (metrics[k] === null) delete metrics[k]; // missing stays unknown
+  return { metrics: metrics, totalInteractions: totalInteractions };
+}
+function findIgVideo(accId, mediaId, permalink) {
+  const code = igShortcode(permalink);
+  let byCode = null;
+  for (const v of db.videos) {
+    if (v.accountId !== accId) continue;
+    if (v.igMediaId === mediaId || v.externalId === mediaId) return v;
+    if (!byCode && code && igShortcode(v.publishedUrl) === code) byCode = v;
+  }
+  return byCode;
+}
+const PER_MEDIA_UNAVAILABLE_RE = /not enough viewers|posted before|converted to a business|before the (?:account|user)/i;
+async function syncIgMedia(acc, list, call, opts) {
+  const st = { total: list.length, processed: 0, upserted: 0, full: 0, reduced: 0, basic: 0, none: 0, stories: 0,
+    permErrors: 0, insightsOk: 0, stoppedBy: null, stopError: null, permissionMissing: (opts && opts.permissionMissing) || null };
+  const queue = list.slice();
+  let fatal = null;
+  async function processOne(m) {
+    const product = String(m.media_product_type || '').toUpperCase(), type = String(m.media_type || '').toUpperCase();
+    if (product === 'STORY') { st.stories++; return; } // stories: skipped gracefully
+    const isReel = product === 'REELS' || (!product && type === 'VIDEO');
+    const metrics = { likes: numOrNull(m.like_count), comments: numOrNull(m.comments_count) };
+    let used = 'none', note = null, totalInteractions = null;
+    if (!st.permissionMissing) {
+      const sets = [isReel ? IG_MEDIA_METRICS_FULL.concat(IG_REELS_EXTRA) : IG_MEDIA_METRICS_FULL, IG_MEDIA_METRICS_REDUCED, IG_MEDIA_METRICS_BASIC];
+      const names = ['full', 'reduced', 'basic'];
+      for (let i = 0; i < sets.length; i++) {
+        try {
+          const parsed = parseMediaInsights(await call('/' + encodeURIComponent(m.id) + '/insights', { metric: sets[i].join(',') }, 'Media insights'));
+          Object.assign(metrics, parsed.metrics);
+          totalInteractions = parsed.totalInteractions;
+          used = names[i]; st.insightsOk++; note = null;
+          break;
+        } catch (e) {
+          if (e.kind === 'rate' || e.kind === 'auth') throw e;
+          if (PER_MEDIA_UNAVAILABLE_RE.test(e.rawMessage || '')) { note = clampStr(e.rawMessage, 160); break; }
+          if (e.kind === 'permission') {
+            st.permErrors++;
+            note = igErrorMessage(e, 'insights');
+            if (st.permErrors >= 3 && st.insightsOk === 0) st.permissionMissing = missingPermission(e, 'insights');
+            break;
+          }
+          if (e.kind === 'network') { note = 'network error while fetching insights'; break; }
+          note = clampStr(e.rawMessage || e.message, 160); // unsupported metric: try the smaller set
+        }
+      }
+    } else note = 'insights skipped: permission ' + st.permissionMissing + ' missing';
+    st[used]++;
+    const permalink = safeUrl(m.permalink);
+    const existing = findIgVideo(acc.id, String(m.id), permalink);
+    const caption = clampStr(String(m.caption || '').split('\n')[0].trim(), 500);
+    const v = upsertVideo({
+      externalId: existing && existing.externalId ? existing.externalId : String(m.id),
+      accountId: acc.id, platform: 'instagram', language: acc.language,
+      title: caption || (existing ? undefined : (isReel ? '(untitled reel)' : '(untitled post)')),
+      publishedUrl: permalink, publishedAt: isoOrNull(m.timestamp),
+      thumbnailUrl: safeUrl(m.thumbnail_url) || (type !== 'VIDEO' ? safeUrl(m.media_url) : null),
+      source: 'instagram-api', publishingStatus: 'published', metrics: metrics
+    }, 'instagram-api', existing);
+    v.igMediaId = String(m.id);
+    v.igMediaType = clampStr(type, 30) || null;
+    v.igProductType = clampStr(product, 30) || null;
+    v.igInsights = { set: used, totalInteractions: totalInteractions, note: note, fetchedAt: nowISO() };
+    st.upserted++;
+  }
+  const worker = async () => {
+    while (!st.stoppedBy && !fatal) {
+      const m = queue.shift();
+      if (!m) return;
+      try { await processOne(m); }
+      catch (e) {
+        if (e && e.kind === 'rate') { st.stoppedBy = 'rate'; st.stopError = e; }
+        else if (e && e.kind === 'auth') fatal = e;
+        else { st.errors = (st.errors || 0) + 1; st.lastItemError = clampStr(scrubSecrets(e && e.message), 200); }
+      }
+      st.processed++;
+      if (st.processed % 10 === 0) { syncStep('Instagram ' + accountLabel(acc) + ' · media ' + st.processed + '/' + st.total); saveDb(); }
+      await igDelay();
+    }
+  };
+  await Promise.all(Array.from({ length: Math.max(1, Math.min(IG_CONCURRENCY, queue.length)) }, worker));
+  if (fatal) throw fatal;
+  return st;
+}
+async function syncInstagramDirect(acc, opts) {
+  const o = opts || {};
+  const ia = igState(acc);
+  ia.lastAttemptAt = nowISO();
+  if (!o.ignoreBackoff && ia.rateLimitedUntil && Date.parse(ia.rateLimitedUntil) > Date.now()) {
+    throw igSkipError('Meta rate-limit back-off until ' + fmtDate(ia.rateLimitedUntil) + ' — existing data kept.');
+  }
+  let token = decryptSecret(acc.oauth.accessTokenEnc);
+  if (!token) throw igFail(acc, graphError({ host: acc.oauth.tokenHost, code: 190, message: 'stored token could not be decrypted (secret.txt changed?)' }), 'profile');
+  if (acc.oauth.tokenExpiresAt && Date.parse(acc.oauth.tokenExpiresAt) <= Date.now()) {
+    throw igFail(acc, graphError({ host: acc.oauth.tokenHost, code: 190, subcode: 463, message: 'token expired on ' + fmtDate(acc.oauth.tokenExpiresAt) }), 'profile');
+  }
+  syncStep('Instagram ' + accountLabel(acc) + ' · token check');
+  const refreshed = await maybeRefreshIgToken(acc, 'sync');
+  if (refreshed && refreshed.token) token = refreshed.token;
+  if (igState(acc).reconnectNeeded && !o.manual) throw igSkipError('reconnect needed — paste a new token in Settings.');
+  const host = acc.oauth.tokenHost, igId = String(acc.oauth.igUserId || '');
+  const call = (p, params, label) => graphRequest(host, p, params, token, { timeoutMs: IG_SYNC_TIMEOUT_MS, label: label });
+  const warnings = [];
+  // 1. profile -> followers snapshot
+  syncStep('Instagram ' + accountLabel(acc) + ' · profile');
+  let prof;
+  try {
+    prof = firstNode(host === 'instagram'
+      ? await call('/me', { fields: 'user_id,username,name,profile_picture_url,followers_count,media_count' }, 'Instagram profile')
+      : await call('/' + encodeURIComponent(igId), { fields: 'id,username,name,profile_picture_url,followers_count,media_count' }, 'Instagram profile'));
+  } catch (e) { throw igFail(acc, e, 'profile'); }
+  if (prof.username && lower(prof.username) !== lower(acc.username)) warnings.push('Meta now reports this account as @' + clampStr(prof.username, 60) + '.');
+  else if (prof.username) acc.username = String(prof.username);
+  if (prof.name) acc.displayName = clampStr(prof.name, 200);
+  if (safeUrl(prof.profile_picture_url)) acc.profilePicture = safeUrl(prof.profile_picture_url);
+  if (numOrNull(prof.followers_count) !== null) recordFollowers(acc, prof.followers_count, 'instagram-api');
+  ia.mediaCount = numOrNull(prof.media_count);
+  ia.reconnectNeeded = false; ia.reconnectSince = null;
+  saveDb();
+  // 2. account insights, last 28 days (kept apart from lifetime per-video sums)
+  syncStep('Instagram ' + accountLabel(acc) + ' · account insights');
+  let insightsPermissionMissing = null;
+  try {
+    const ins = await fetchIgAccountInsights(call, igId);
+    acc.metaInsights28d = ins;
+    if (ins.unavailable.length === IG_ACCOUNT_METRICS.length) warnings.push('Account insights returned no data (Meta may lag up to 48h).');
+    else if (ins.unavailable.length) warnings.push('Account insights unavailable: ' + ins.unavailable.join(', ') + '.');
+  } catch (e) {
+    if (e.kind === 'auth' || e.kind === 'rate') throw igFail(acc, e, 'insights');
+    if (e.kind === 'permission') insightsPermissionMissing = missingPermission(e, 'insights');
+    warnings.push('Account insights: ' + igErrorMessage(e, 'insights'));
+  }
+  // 3. media list
+  syncStep('Instagram ' + accountLabel(acc) + ' · media list');
+  let media;
+  try { media = await fetchIgMediaList(call, igId); }
+  catch (e) { throw igFail(acc, e, 'media'); }
+  // 4. per-media insights (concurrency 4, stops on rate limit, keeps rows)
+  let st;
+  try { st = await syncIgMedia(acc, media, call, { permissionMissing: insightsPermissionMissing }); }
+  catch (e) { throw igFail(acc, e, 'insights'); }
+  if (st.permissionMissing) warnings.push('Media insights skipped — permission ' + st.permissionMissing + ' missing.');
+  const at = nowISO();
+  acc.lastSyncAt = at; acc.lastError = null;
+  acc.status = 'connected (Instagram API)';
+  Object.assign(ia, { lastSuccessAt: at, reconnectNeeded: false, lastErrorKind: null, lastErrorCode: null, lastError: null,
+    lastResult: igResultLine(st), warnings: warnings.slice(0, 6) });
+  if (st.stoppedBy === 'rate') {
+    ia.rateLimitedUntil = new Date(Date.now() + igBackoffMs(st.stopError)).toISOString();
+    ia.lastError = 'Meta rate limit after ' + st.upserted + '/' + st.total + ' media — synced rows kept; backing off until ' + fmtDate(ia.rateLimitedUntil) + '.';
+    ia.lastErrorKind = 'rate'; ia.lastErrorAt = at;
+  } else ia.rateLimitedUntil = null;
+  saveDb();
+  return { videos: st.upserted, media: st, warnings: warnings, rateLimited: st.stoppedBy === 'rate' };
+}
+function igResultLine(st) {
+  if (!st) return '';
+  const parts = [st.upserted + ' media'];
+  const ins = [];
+  if (st.full) ins.push(st.full + ' full');
+  if (st.reduced) ins.push(st.reduced + ' reduced');
+  if (st.basic) ins.push(st.basic + ' basic');
+  if (st.none) ins.push(st.none + ' none');
+  if (ins.length) parts.push('insights ' + ins.join(', '));
+  if (st.stories) parts.push(st.stories + ' stories skipped');
+  if (st.stoppedBy === 'rate') parts.push('stopped by Meta rate limit after ' + st.upserted + '/' + st.total + ' (rows kept)');
+  return parts.join(' · ');
+}
+async function syncInstagramAccount(acc, opts) {
+  return isIgDirect(acc) ? syncInstagramDirect(acc, opts) : syncInstagramLegacy(acc);
+}
+// Optional env alternative (secondary to Settings): IG_TOKEN_<HANDLE> is read
+// once at boot, removed from process.env, and goes through the same probe +
+// username match + encrypt path. A token saved in Settings always wins; an env
+// token already imported (HMAC fingerprint) is not re-imported after refresh.
+const igEnvQueue = IG_DIRECT_ACCOUNTS.map((d) => {
+  const name = 'IG_TOKEN_' + d.key.toUpperCase();
+  const raw = process.env[name];
+  if (raw) delete process.env[name];
+  return raw ? { def: d, name: name, raw: raw } : null;
+}).filter(Boolean);
+async function importIgEnvTokens() {
+  while (igEnvQueue.length) {
+    const item = igEnvQueue.shift();
+    const norm = normalizeIgToken(item.raw);
+    item.raw = null;
+    if (norm.error) { console.warn('[analytics] ' + item.name + ' ignored: ' + norm.error); continue; }
+    const acc = findIgDirectAccount(item.def.key);
+    if (acc && acc.oauth && acc.oauth.envTokenHmac && acc.oauth.envTokenHmac === tokenHmac(norm.token)) continue;
+    if (acc && isIgDirect(acc) && acc.oauth.tokenSource !== 'env') {
+      console.warn('[analytics] ' + item.name + ' ignored: a token saved in Settings takes precedence.'); continue;
+    }
+    try {
+      const r = await saveIgDirectToken(item.def.key, norm.token, 'env');
+      console.log('[analytics] ' + item.name + ': ' + (r.ok ? 'verified @' + r.username + ' on ' + HOST_LABEL[r.host] + ', stored encrypted.' : 'not saved — ' + r.message));
+    } catch (e) { console.warn('[analytics] ' + item.name + ' import failed: ' + scrubSecrets(e && e.message, [norm.token])); }
+  }
+}
+if (igEnvQueue.length && !dbError) { const t = setTimeout(() => { importIgEnvTokens().catch(() => {}); }, 2000); if (t.unref) t.unref(); }
+
+// ---------------------------------------------------------------- sync orchestration
+const syncState = { running: false, label: null, startedAt: null, step: null, finishedAt: null };
+function beginSync(label) {
   syncInProgress = true;
+  Object.assign(syncState, { running: true, label: label, startedAt: nowISO(), step: 'starting', finishedAt: null });
+}
+function endSync() {
+  syncInProgress = false;
+  Object.assign(syncState, { running: false, step: null, finishedAt: nowISO() });
+}
+function syncStep(s) { if (syncState.running) syncState.step = clampStr(s, 140); }
+const BACKGROUND = Symbol('background');
+const SYNC_WAIT_MS = Math.max(0, Number(process.env.ANALYTICS_SYNC_WAIT_MS == null ? 25000 : process.env.ANALYTICS_SYNC_WAIT_MS));
+async function awaitOrBackground(promise, ms) {
+  let timer;
+  const timeout = new Promise((resolve) => { timer = setTimeout(() => resolve(BACKGROUND), ms); if (timer.unref) timer.unref(); });
+  try { return await Promise.race([promise, timeout]); } finally { clearTimeout(timer); }
+}
+// Refresh All: Zernio connections, then per account YouTube OAuth, Instagram
+// direct-token (isolated: one bad token never blocks the others) and legacy
+// Meta OAuth. One summary line per account.
+async function syncAll(opts) {
+  if (syncInProgress) return { skipped: true, message: 'A sync is already running.' };
+  beginSync((opts && opts.label) || 'Refresh all');
   const summary = [];
   try {
     for (const conn of db.zernioConnections) {
+      syncStep('Zernio · ' + conn.label);
       try { const r = await syncZernioConnection(conn); summary.push(conn.label + ': ' + r.accounts + ' accounts, ' + r.videos + ' videos'); }
       catch (e) { conn.lastError = clampStr(e.message, 500); summary.push(conn.label + ': FAILED — ' + e.message); saveDb(); }
     }
-    for (const acc of db.accounts) {
+    for (const acc of db.accounts.slice()) {
       if (acc.oauth && acc.oauth.channelId && acc.oauth.refreshTokenEnc) {
+        syncStep('YouTube · ' + accountLabel(acc));
         try { const r = await syncYouTubeAccount(acc); summary.push(accountLabel(acc) + ': ' + r.videos + ' videos'); }
         catch (e) { acc.lastError = clampStr(e.message, 500); summary.push(accountLabel(acc) + ': FAILED — ' + e.message); saveDb(); }
+      } else if (isIgDirect(acc)) {
+        syncStep('Instagram · ' + accountLabel(acc));
+        if (igState(acc).reconnectNeeded) { summary.push(accountLabel(acc) + ': reconnect needed — skipped (paste a new token in Settings)'); continue; }
+        try { const r = await syncInstagramDirect(acc); summary.push(accountLabel(acc) + ': ' + igResultLine(r.media)); }
+        catch (e) {
+          if (e.igSkip) summary.push(accountLabel(acc) + ': skipped — ' + e.message);
+          else { if (!e.handled) { acc.lastError = clampStr(scrubSecrets(e.message), 500); saveDb(); } summary.push(accountLabel(acc) + ': FAILED — ' + clampStr(scrubSecrets(e.message), 300)); }
+        }
       } else if (acc.oauth && acc.oauth.igUserId && (acc.oauth.pageTokenEnc || acc.oauth.accessTokenEnc)) {
-        try { const r = await syncInstagramAccount(acc); summary.push(accountLabel(acc) + ': ' + r.videos + ' videos'); }
-        catch (e) { acc.lastError = clampStr(e.message, 500); summary.push(accountLabel(acc) + ': FAILED — ' + e.message); saveDb(); }
+        syncStep('Instagram (Meta OAuth) · ' + accountLabel(acc));
+        try { const r = await syncInstagramLegacy(acc); summary.push(accountLabel(acc) + ': ' + r.videos + ' videos'); }
+        catch (e) { acc.lastError = clampStr(scrubSecrets(e.message), 500); summary.push(accountLabel(acc) + ': FAILED — ' + scrubSecrets(e.message)); saveDb(); }
       }
     }
     db.settings.lastGlobalSyncAt = nowISO();
+    db.settings.lastGlobalSyncSummary = clampStr(summary.join('; '), 2000);
     addEvent('sync', 'Global sync finished. ' + (summary.join('; ') || 'Nothing connected yet — add a Zernio key or connect an account in Settings.'),
       { status: summary.some((s) => s.includes('FAILED')) ? 'warning' : 'ok' });
     saveDb();
     return { skipped: false, summary: summary };
-  } finally { syncInProgress = false; }
+  } finally { endSync(); }
 }
+async function runIgRefreshChecks() {
+  for (const acc of db.accounts) {
+    if (syncInProgress) return;
+    if (isIgDirect(acc) && igRefreshDue(acc, Date.now())) {
+      try { await maybeRefreshIgToken(acc, 'scheduler'); } catch (e) { /* recorded on the account */ }
+    }
+  }
+}
+let igRefreshRunning = false;
 // scheduler: check every 15 minutes
 const scheduler = setInterval(() => {
   try {
     if (dbError || syncInProgress) return;
+    if (!igRefreshRunning && db.accounts.some((a) => isIgDirect(a) && igRefreshDue(a, Date.now()))) {
+      igRefreshRunning = true;
+      runIgRefreshChecks().catch(() => {}).finally(() => { igRefreshRunning = false; });
+    }
     const hours = Number(db.settings.syncIntervalHours || 6);
     if (!hours || hours <= 0) return;
     const last = db.settings.lastGlobalSyncAt ? new Date(db.settings.lastGlobalSyncAt).getTime() : 0;
     const hasSources = db.zernioConnections.length > 0 ||
       db.accounts.some((a) => a.oauth && (a.oauth.refreshTokenEnc || a.oauth.pageTokenEnc || a.oauth.accessTokenEnc));
-    if (hasSources && Date.now() - last >= hours * 3600e3) {
-      syncAll().catch((e) => console.error('[analytics] scheduled sync failed:', e.message));
+    if (hasSources && !igRefreshRunning && Date.now() - last >= hours * 3600e3) {
+      syncAll({ label: 'Scheduled sync' }).catch((e) => console.error('[analytics] scheduled sync failed:', scrubSecrets(e && e.message)));
     }
   } catch (e) { /* scheduler must never crash the app */ }
 }, 15 * 60 * 1000);
@@ -2126,6 +3030,11 @@ module.exports = {
   _internals: {
     hashPassword, verifyPassword, encryptSecret, decryptSecret, normalizeMetrics, mergeMetrics,
     buildGoogleAuthUrl, buildMetaAuthUrl, mapZernioPost, aggregate, newAgentKey, channelGroups, channelInfoForAccount,
-    getDb: () => db, saveDb: () => saveDb(), upsertAccount, upsertVideo, DATA_DIR, DB_PATH
+    getDb: () => db, saveDb: () => saveDb(), upsertAccount, upsertVideo, DATA_DIR, DB_PATH,
+    // Instagram direct API + redesign helpers (used by the self-test)
+    GRAPH_VERSION, IG_DIRECT_ACCOUNTS, graphRequest, graphErrorKind, scrubSecrets, normalizeIgToken, probeIgToken,
+    saveIgDirectToken, disconnectIgDirect, syncInstagramDirect, syncInstagramAccount, syncAll, maybeRefreshIgToken,
+    igRefreshDue, isIgDirect, findIgDirectAccount, parseMediaInsights, fetchIgAccountInsights, igShortcode,
+    pruneSnapshots, importIgEnvTokens, syncState: () => Object.assign({}, syncState), fmtNum, istDayKey
   }
 };
