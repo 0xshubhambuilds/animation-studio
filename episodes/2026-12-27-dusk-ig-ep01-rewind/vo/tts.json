@@ -1,0 +1,829 @@
+{
+ "voice": "en-US-AndrewNeural",
+ "rate": "-20%",
+ "format": "audio-24khz-96kbitrate-mono-mp3",
+ "vo": "Bea and her twin sister shared everything \u2014 one face, one birthday, one brass watch. Then Bea learned the watch could rewind ten seconds. A spilled cup, undone. A missed train, un-missed. But every rewind cost her a year. Not a year she lived \u2014 a year she skipped. Grey crept into her hair while her sister stayed seventeen. Bea rewound a fall, a fire, a phone call she wished she had never answered. Each time, the mirror kept the receipt. Tonight, on the theatre roof, her sister slips. Ten seconds is all Bea needs. But the watch is hungry, and this rewind is the big one: it will take her all the way to eighty-four. Save her sister, and wake up an old woman. Or break the watch, let the moment stand, and trust her sister to catch herself. The second hand is moving. Bea, choose.",
+ "lines": [
+  {
+   "i": 1,
+   "text": "Bea and her twin sister shared everything \u2014 one face, one birthday, one brass watch.",
+   "bounds": [
+    {
+     "s": 0.1,
+     "e": 0.396875,
+     "w": "Bea"
+    },
+    {
+     "s": 0.4125,
+     "e": 0.490625,
+     "w": "and"
+    },
+    {
+     "s": 0.50625,
+     "e": 0.646875,
+     "w": "her"
+    },
+    {
+     "s": 0.6625,
+     "e": 1.0375,
+     "w": "twin"
+    },
+    {
+     "s": 1.053125,
+     "e": 1.56875,
+     "w": "sister"
+    },
+    {
+     "s": 1.584375,
+     "e": 2.0375,
+     "w": "shared"
+    },
+    {
+     "s": 2.115625,
+     "e": 2.709375,
+     "w": "everything"
+    },
+    {
+     "s": 3.00625,
+     "e": 3.240625,
+     "w": "one"
+    },
+    {
+     "s": 3.25625,
+     "e": 3.834375,
+     "w": "face"
+    },
+    {
+     "s": 4.115625,
+     "e": 4.35,
+     "w": "one"
+    },
+    {
+     "s": 4.365625,
+     "e": 4.990625,
+     "w": "birthday"
+    },
+    {
+     "s": 5.428125,
+     "e": 5.615625,
+     "w": "one"
+    },
+    {
+     "s": 5.63125,
+     "e": 6.021875,
+     "w": "brass"
+    },
+    {
+     "s": 6.0375,
+     "e": 6.553125,
+     "w": "watch"
+    }
+   ]
+  },
+  {
+   "i": 2,
+   "text": "Then Bea learned the watch could rewind ten seconds.",
+   "bounds": [
+    {
+     "s": 0.1,
+     "e": 0.428125,
+     "w": "Then"
+    },
+    {
+     "s": 0.44375,
+     "e": 0.6,
+     "w": "Bea"
+    },
+    {
+     "s": 0.615625,
+     "e": 0.990625,
+     "w": "learned"
+    },
+    {
+     "s": 1.00625,
+     "e": 1.084375,
+     "w": "the"
+    },
+    {
+     "s": 1.1,
+     "e": 1.475,
+     "w": "watch"
+    },
+    {
+     "s": 1.490625,
+     "e": 1.69375,
+     "w": "could"
+    },
+    {
+     "s": 1.709375,
+     "e": 2.31875,
+     "w": "rewind"
+    },
+    {
+     "s": 2.334375,
+     "e": 2.6,
+     "w": "ten"
+    },
+    {
+     "s": 2.615625,
+     "e": 3.35,
+     "w": "seconds"
+    }
+   ]
+  },
+  {
+   "i": 3,
+   "text": "A spilled cup, undone.",
+   "bounds": [
+    {
+     "s": 0.1,
+     "e": 0.303125,
+     "w": "A"
+    },
+    {
+     "s": 0.31875,
+     "e": 0.75625,
+     "w": "spilled"
+    },
+    {
+     "s": 0.771875,
+     "e": 1.1625,
+     "w": "cup"
+    },
+    {
+     "s": 1.646875,
+     "e": 2.084375,
+     "w": "undone"
+    }
+   ]
+  },
+  {
+   "i": 4,
+   "text": "A missed train, un-missed.",
+   "bounds": [
+    {
+     "s": 0.1,
+     "e": 0.271875,
+     "w": "A"
+    },
+    {
+     "s": 0.2875,
+     "e": 0.6,
+     "w": "missed"
+    },
+    {
+     "s": 0.615625,
+     "e": 1.084375,
+     "w": "train"
+    },
+    {
+     "s": 1.428125,
+     "e": 2.0375,
+     "w": "un-missed"
+    }
+   ]
+  },
+  {
+   "i": 5,
+   "text": "But every rewind cost her a year.",
+   "bounds": [
+    {
+     "s": 0.1,
+     "e": 0.334375,
+     "w": "But"
+    },
+    {
+     "s": 0.35,
+     "e": 0.63125,
+     "w": "every"
+    },
+    {
+     "s": 0.646875,
+     "e": 1.19375,
+     "w": "rewind"
+    },
+    {
+     "s": 1.209375,
+     "e": 1.6,
+     "w": "cost"
+    },
+    {
+     "s": 1.615625,
+     "e": 1.75625,
+     "w": "her"
+    },
+    {
+     "s": 1.771875,
+     "e": 1.834375,
+     "w": "a"
+    },
+    {
+     "s": 1.85,
+     "e": 2.31875,
+     "w": "year"
+    }
+   ]
+  },
+  {
+   "i": 6,
+   "text": "Not a year she lived \u2014 a year she skipped.",
+   "bounds": [
+    {
+     "s": 0.1,
+     "e": 0.365625,
+     "w": "Not"
+    },
+    {
+     "s": 0.38125,
+     "e": 0.4125,
+     "w": "a"
+    },
+    {
+     "s": 0.428125,
+     "e": 0.678125,
+     "w": "year"
+    },
+    {
+     "s": 0.69375,
+     "e": 0.896875,
+     "w": "she"
+    },
+    {
+     "s": 0.9125,
+     "e": 1.4125,
+     "w": "lived"
+    },
+    {
+     "s": 1.834375,
+     "e": 1.865625,
+     "w": "a"
+    },
+    {
+     "s": 1.88125,
+     "e": 2.1625,
+     "w": "year"
+    },
+    {
+     "s": 2.178125,
+     "e": 2.365625,
+     "w": "she"
+    },
+    {
+     "s": 2.38125,
+     "e": 2.94375,
+     "w": "skipped"
+    }
+   ]
+  },
+  {
+   "i": 7,
+   "text": "Grey crept into her hair while her sister stayed seventeen.",
+   "bounds": [
+    {
+     "s": 0.1,
+     "e": 0.50625,
+     "w": "Grey"
+    },
+    {
+     "s": 0.521875,
+     "e": 0.896875,
+     "w": "crept"
+    },
+    {
+     "s": 0.9125,
+     "e": 1.13125,
+     "w": "into"
+    },
+    {
+     "s": 1.146875,
+     "e": 1.303125,
+     "w": "her"
+    },
+    {
+     "s": 1.31875,
+     "e": 1.709375,
+     "w": "hair"
+    },
+    {
+     "s": 1.740625,
+     "e": 1.928125,
+     "w": "while"
+    },
+    {
+     "s": 1.94375,
+     "e": 2.084375,
+     "w": "her"
+    },
+    {
+     "s": 2.1,
+     "e": 2.584375,
+     "w": "sister"
+    },
+    {
+     "s": 2.6,
+     "e": 2.975,
+     "w": "stayed"
+    },
+    {
+     "s": 2.990625,
+     "e": 3.81875,
+     "w": "seventeen"
+    }
+   ]
+  },
+  {
+   "i": 8,
+   "text": "Bea rewound a fall, a fire, a phone call she wished she had never answered.",
+   "bounds": [
+    {
+     "s": 0.1,
+     "e": 0.396875,
+     "w": "Bea"
+    },
+    {
+     "s": 0.4125,
+     "e": 0.865625,
+     "w": "rewound"
+    },
+    {
+     "s": 0.88125,
+     "e": 0.928125,
+     "w": "a"
+    },
+    {
+     "s": 0.94375,
+     "e": 1.521875,
+     "w": "fall"
+    },
+    {
+     "s": 1.896875,
+     "e": 1.928125,
+     "w": "a"
+    },
+    {
+     "s": 1.94375,
+     "e": 2.553125,
+     "w": "fire"
+    },
+    {
+     "s": 2.94375,
+     "e": 2.975,
+     "w": "a"
+    },
+    {
+     "s": 2.990625,
+     "e": 3.38125,
+     "w": "phone"
+    },
+    {
+     "s": 3.396875,
+     "e": 3.75625,
+     "w": "call"
+    },
+    {
+     "s": 3.771875,
+     "e": 3.975,
+     "w": "she"
+    },
+    {
+     "s": 3.990625,
+     "e": 4.225,
+     "w": "wished"
+    },
+    {
+     "s": 4.240625,
+     "e": 4.396875,
+     "w": "she"
+    },
+    {
+     "s": 4.4125,
+     "e": 4.584375,
+     "w": "had"
+    },
+    {
+     "s": 4.6,
+     "e": 4.959375,
+     "w": "never"
+    },
+    {
+     "s": 4.975,
+     "e": 5.475,
+     "w": "answered"
+    }
+   ]
+  },
+  {
+   "i": 9,
+   "text": "Each time, the mirror kept the receipt.",
+   "bounds": [
+    {
+     "s": 0.1,
+     "e": 0.459375,
+     "w": "Each"
+    },
+    {
+     "s": 0.475,
+     "e": 0.865625,
+     "w": "time"
+    },
+    {
+     "s": 1.240625,
+     "e": 1.31875,
+     "w": "the"
+    },
+    {
+     "s": 1.334375,
+     "e": 1.725,
+     "w": "mirror"
+    },
+    {
+     "s": 1.740625,
+     "e": 2.0375,
+     "w": "kept"
+    },
+    {
+     "s": 2.053125,
+     "e": 2.146875,
+     "w": "the"
+    },
+    {
+     "s": 2.1625,
+     "e": 2.740625,
+     "w": "receipt"
+    }
+   ]
+  },
+  {
+   "i": 10,
+   "text": "Tonight, on the theatre roof, her sister slips.",
+   "bounds": [
+    {
+     "s": 0.1,
+     "e": 0.678125,
+     "w": "Tonight"
+    },
+    {
+     "s": 1.053125,
+     "e": 1.1625,
+     "w": "on"
+    },
+    {
+     "s": 1.178125,
+     "e": 1.2875,
+     "w": "the"
+    },
+    {
+     "s": 1.303125,
+     "e": 1.81875,
+     "w": "theatre"
+    },
+    {
+     "s": 1.834375,
+     "e": 2.146875,
+     "w": "roof"
+    },
+    {
+     "s": 2.459375,
+     "e": 2.584375,
+     "w": "her"
+    },
+    {
+     "s": 2.6,
+     "e": 3.00625,
+     "w": "sister"
+    },
+    {
+     "s": 3.021875,
+     "e": 3.63125,
+     "w": "slips"
+    }
+   ]
+  },
+  {
+   "i": 11,
+   "text": "Ten seconds is all Bea needs.",
+   "bounds": [
+    {
+     "s": 0.1,
+     "e": 0.44375,
+     "w": "Ten"
+    },
+    {
+     "s": 0.459375,
+     "e": 1.0375,
+     "w": "seconds"
+    },
+    {
+     "s": 1.13125,
+     "e": 1.303125,
+     "w": "is"
+    },
+    {
+     "s": 1.31875,
+     "e": 1.615625,
+     "w": "all"
+    },
+    {
+     "s": 1.63125,
+     "e": 1.7875,
+     "w": "Bea"
+    },
+    {
+     "s": 1.803125,
+     "e": 2.35,
+     "w": "needs"
+    }
+   ]
+  },
+  {
+   "i": 12,
+   "text": "But the watch is hungry, and this rewind is the big one: it will take her all the way to eighty-four.",
+   "bounds": [
+    {
+     "s": 0.1,
+     "e": 0.334375,
+     "w": "But"
+    },
+    {
+     "s": 0.35,
+     "e": 0.459375,
+     "w": "the"
+    },
+    {
+     "s": 0.475,
+     "e": 0.740625,
+     "w": "watch"
+    },
+    {
+     "s": 0.75625,
+     "e": 0.88125,
+     "w": "is"
+    },
+    {
+     "s": 0.896875,
+     "e": 1.475,
+     "w": "hungry"
+    },
+    {
+     "s": 1.81875,
+     "e": 1.959375,
+     "w": "and"
+    },
+    {
+     "s": 1.975,
+     "e": 2.19375,
+     "w": "this"
+    },
+    {
+     "s": 2.209375,
+     "e": 2.85,
+     "w": "rewind"
+    },
+    {
+     "s": 2.865625,
+     "e": 2.959375,
+     "w": "is"
+    },
+    {
+     "s": 2.975,
+     "e": 3.084375,
+     "w": "the"
+    },
+    {
+     "s": 3.1,
+     "e": 3.4125,
+     "w": "big"
+    },
+    {
+     "s": 3.428125,
+     "e": 3.75625,
+     "w": "one"
+    },
+    {
+     "s": 4.25625,
+     "e": 4.31875,
+     "w": "it"
+    },
+    {
+     "s": 4.334375,
+     "e": 4.428125,
+     "w": "will"
+    },
+    {
+     "s": 4.44375,
+     "e": 4.678125,
+     "w": "take"
+    },
+    {
+     "s": 4.69375,
+     "e": 4.865625,
+     "w": "her"
+    },
+    {
+     "s": 4.896875,
+     "e": 5.1625,
+     "w": "all"
+    },
+    {
+     "s": 5.178125,
+     "e": 5.2875,
+     "w": "the"
+    },
+    {
+     "s": 5.303125,
+     "e": 5.459375,
+     "w": "way"
+    },
+    {
+     "s": 5.475,
+     "e": 5.6,
+     "w": "to"
+    },
+    {
+     "s": 5.615625,
+     "e": 6.4125,
+     "w": "eighty-four"
+    }
+   ]
+  },
+  {
+   "i": 13,
+   "text": "Save her sister, and wake up an old woman.",
+   "bounds": [
+    {
+     "s": 0.1,
+     "e": 0.459375,
+     "w": "Save"
+    },
+    {
+     "s": 0.475,
+     "e": 0.6,
+     "w": "her"
+    },
+    {
+     "s": 0.615625,
+     "e": 1.240625,
+     "w": "sister"
+    },
+    {
+     "s": 1.5375,
+     "e": 1.678125,
+     "w": "and"
+    },
+    {
+     "s": 1.69375,
+     "e": 1.94375,
+     "w": "wake"
+    },
+    {
+     "s": 1.959375,
+     "e": 2.053125,
+     "w": "up"
+    },
+    {
+     "s": 2.06875,
+     "e": 2.19375,
+     "w": "an"
+    },
+    {
+     "s": 2.209375,
+     "e": 2.459375,
+     "w": "old"
+    },
+    {
+     "s": 2.475,
+     "e": 2.85,
+     "w": "woman"
+    }
+   ]
+  },
+  {
+   "i": 14,
+   "text": "Or break the watch, let the moment stand, and trust her sister to catch herself.",
+   "bounds": [
+    {
+     "s": 0.1,
+     "e": 0.303125,
+     "w": "Or"
+    },
+    {
+     "s": 0.31875,
+     "e": 0.646875,
+     "w": "break"
+    },
+    {
+     "s": 0.6625,
+     "e": 0.75625,
+     "w": "the"
+    },
+    {
+     "s": 0.771875,
+     "e": 1.31875,
+     "w": "watch"
+    },
+    {
+     "s": 1.63125,
+     "e": 1.771875,
+     "w": "let"
+    },
+    {
+     "s": 1.7875,
+     "e": 1.88125,
+     "w": "the"
+    },
+    {
+     "s": 1.896875,
+     "e": 2.31875,
+     "w": "moment"
+    },
+    {
+     "s": 2.334375,
+     "e": 2.85,
+     "w": "stand"
+    },
+    {
+     "s": 3.19375,
+     "e": 3.2875,
+     "w": "and"
+    },
+    {
+     "s": 3.303125,
+     "e": 3.69375,
+     "w": "trust"
+    },
+    {
+     "s": 3.709375,
+     "e": 3.834375,
+     "w": "her"
+    },
+    {
+     "s": 3.85,
+     "e": 4.31875,
+     "w": "sister"
+    },
+    {
+     "s": 4.334375,
+     "e": 4.428125,
+     "w": "to"
+    },
+    {
+     "s": 4.44375,
+     "e": 4.709375,
+     "w": "catch"
+    },
+    {
+     "s": 4.725,
+     "e": 5.396875,
+     "w": "herself"
+    }
+   ]
+  },
+  {
+   "i": 15,
+   "text": "The second hand is moving.",
+   "bounds": [
+    {
+     "s": 0.1,
+     "e": 0.334375,
+     "w": "The"
+    },
+    {
+     "s": 0.35,
+     "e": 0.81875,
+     "w": "second"
+    },
+    {
+     "s": 0.834375,
+     "e": 1.25625,
+     "w": "hand"
+    },
+    {
+     "s": 1.271875,
+     "e": 1.396875,
+     "w": "is"
+    },
+    {
+     "s": 1.4125,
+     "e": 1.9125,
+     "w": "moving"
+    }
+   ]
+  },
+  {
+   "i": 16,
+   "text": "Bea, choose.",
+   "bounds": [
+    {
+     "s": 0.1,
+     "e": 0.475,
+     "w": "Bea"
+    },
+    {
+     "s": 0.678125,
+     "e": 1.365625,
+     "w": "choose"
+    }
+   ]
+  }
+ ]
+}

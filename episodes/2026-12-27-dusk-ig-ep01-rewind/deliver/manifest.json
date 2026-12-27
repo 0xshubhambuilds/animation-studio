@@ -1,0 +1,174 @@
+{
+ "title": "DUSK IG Series A - Episode 1: Rewind",
+ "slot": "2026-12-27 19:00 IST",
+ "file": "dusk-ig-ep01-rewind.mp4",
+ "bytes": 269124608,
+ "sha256": "623d23823bdc62e38f7dbf816bd9cc6df1d7d5f0c52e8cc94720476bb20aec82",
+ "duration_s": 90.0,
+ "video": {
+  "codec": "h264",
+  "profile": "High",
+  "level": 42,
+  "width": 1080,
+  "height": 1920,
+  "fps": "30/1",
+  "frames": 2700,
+  "pix_fmt": "yuv420p",
+  "color": "bt709",
+  "bit_rate": 23655556
+ },
+ "audio": {
+  "codec": "aac",
+  "profile": "LC",
+  "sample_rate": 48000,
+  "channels": 2,
+  "bit_rate": 257715
+ },
+ "part_size_max_bytes": 10000000,
+ "parts": [
+  {
+   "file": "parts/dusk-ig-ep01-rewind.mp4.part01",
+   "bytes": 10000000,
+   "sha256": "952f31a4265350151f1b091385fd6748b807f64d32ce8308cb9d7ca901557e44"
+  },
+  {
+   "file": "parts/dusk-ig-ep01-rewind.mp4.part02",
+   "bytes": 10000000,
+   "sha256": "09fb12c41e06c2219cca7dabd7bb816a53bea3535b7cb770b2ef71b78bf21eb4"
+  },
+  {
+   "file": "parts/dusk-ig-ep01-rewind.mp4.part03",
+   "bytes": 10000000,
+   "sha256": "13ab912983da3f2cb7c0ea0c034bafc5f2f8515ef3db9a45672d8e0ac7b4fcff"
+  },
+  {
+   "file": "parts/dusk-ig-ep01-rewind.mp4.part04",
+   "bytes": 10000000,
+   "sha256": "a0c46f86d0a25456abe99a1c5fbb76118c99827bf95d8c57cae9f348b2170971"
+  },
+  {
+   "file": "parts/dusk-ig-ep01-rewind.mp4.part05",
+   "bytes": 10000000,
+   "sha256": "e09cb87844fc13bde0a27b9dfc027bc2bbd00fa56208a86dbec6987cb304c30b"
+  },
+  {
+   "file": "parts/dusk-ig-ep01-rewind.mp4.part06",
+   "bytes": 10000000,
+   "sha256": "dba524a28e61004630867fe0fe4abf7adef30a922f905eb325d9991bc419900e"
+  },
+  {
+   "file": "parts/dusk-ig-ep01-rewind.mp4.part07",
+   "bytes": 10000000,
+   "sha256": "ad4f730f8e6de13ff9da0249aa06c5a4c59e31d71bde4914c2d035c3a51d9b4d"
+  },
+  {
+   "file": "parts/dusk-ig-ep01-rewind.mp4.part08",
+   "bytes": 10000000,
+   "sha256": "9325fb953390f81816a107bd349c51cd910b552a1ad20a251d5221b629d92e0d"
+  },
+  {
+   "file": "parts/dusk-ig-ep01-rewind.mp4.part09",
+   "bytes": 10000000,
+   "sha256": "fe0c1a19dc1b12e901ab6439bae0caa7357f3c67879c7cd9b45faedb00501f28"
+  },
+  {
+   "file": "parts/dusk-ig-ep01-rewind.mp4.part10",
+   "bytes": 10000000,
+   "sha256": "79e3f48c32e02d65e20822454eeb852044b268a4f38c5ab6435d45b751f64886"
+  },
+  {
+   "file": "parts/dusk-ig-ep01-rewind.mp4.part11",
+   "bytes": 10000000,
+   "sha256": "30afc9797a85a27c9dc30d77c2187aea6b7159cf3cab7b7486b688b9ef8a711d"
+  },
+  {
+   "file": "parts/dusk-ig-ep01-rewind.mp4.part12",
+   "bytes": 10000000,
+   "sha256": "7b40794956c4b77ecfde954f87630af3f841631575e24dd4bd9872869f0a7e3b"
+  },
+  {
+   "file": "parts/dusk-ig-ep01-rewind.mp4.part13",
+   "bytes": 10000000,
+   "sha256": "6728430907877a22f6ce7b7412bf68aac3e456c892d298ba31f5813971d508f3"
+  },
+  {
+   "file": "parts/dusk-ig-ep01-rewind.mp4.part14",
+   "bytes": 10000000,
+   "sha256": "ecda5685682dc6677bc2bdc914fb450ecbb1e18f74e3be919ab495529274698c"
+  },
+  {
+   "file": "parts/dusk-ig-ep01-rewind.mp4.part15",
+   "bytes": 10000000,
+   "sha256": "e7262ea9ecba86bc800624a438e95cf2206a0d0521a3bd539f5be8099b6093c7"
+  },
+  {
+   "file": "parts/dusk-ig-ep01-rewind.mp4.part16",
+   "bytes": 10000000,
+   "sha256": "27ebfc6596ea4586270bcf56628ffecc624844196866c6426bd49f158abb37b6"
+  },
+  {
+   "file": "parts/dusk-ig-ep01-rewind.mp4.part17",
+   "bytes": 10000000,
+   "sha256": "e646120712ed3f042dde2668acb8866b81541a204b5a0c42818c8c593a47e096"
+  },
+  {
+   "file": "parts/dusk-ig-ep01-rewind.mp4.part18",
+   "bytes": 10000000,
+   "sha256": "5a858709482776658ce52318ec29fe9c353e3e3560ea87ad9fe493e7c7becf85"
+  },
+  {
+   "file": "parts/dusk-ig-ep01-rewind.mp4.part19",
+   "bytes": 10000000,
+   "sha256": "e83c791f8ff7f3c2b04d3dd703751256b558816af3b0f89fd96ba9d7771ad31b"
+  },
+  {
+   "file": "parts/dusk-ig-ep01-rewind.mp4.part20",
+   "bytes": 10000000,
+   "sha256": "75954387ffb43c2d388175dfde75a0e9b1eee85e28f1f5c9a3843561b3c6f162"
+  },
+  {
+   "file": "parts/dusk-ig-ep01-rewind.mp4.part21",
+   "bytes": 10000000,
+   "sha256": "32efa28dee904c9df9d17bd1dae38b6873535c3bc7285f8d8ebe6b9f58b72811"
+  },
+  {
+   "file": "parts/dusk-ig-ep01-rewind.mp4.part22",
+   "bytes": 10000000,
+   "sha256": "a37a65f39ecae440744ff4c8cc1f583874a4f1aae91c1f53a39aa24c2b52e540"
+  },
+  {
+   "file": "parts/dusk-ig-ep01-rewind.mp4.part23",
+   "bytes": 10000000,
+   "sha256": "5a915639448f061b7e70aaf1c50b4c9a3f2f56453db92dd3dfb71ce53efe962c"
+  },
+  {
+   "file": "parts/dusk-ig-ep01-rewind.mp4.part24",
+   "bytes": 10000000,
+   "sha256": "cbf797d1f8f06c8279812b7f21723b1f4361c394f282eca81839e96be68c2524"
+  },
+  {
+   "file": "parts/dusk-ig-ep01-rewind.mp4.part25",
+   "bytes": 10000000,
+   "sha256": "4835bf060b92abcea48220ac606bae23e4f419d9ffa82c43974c47393ba69af1"
+  },
+  {
+   "file": "parts/dusk-ig-ep01-rewind.mp4.part26",
+   "bytes": 10000000,
+   "sha256": "328c5b9215c38fdc8ed3d2f8c02507158dbb71993dce404fb8ef365d2c40855a"
+  },
+  {
+   "file": "parts/dusk-ig-ep01-rewind.mp4.part27",
+   "bytes": 9124608,
+   "sha256": "1ebfb33789d56d1d2db0b9bcca68afa7662245ab3892ea39535cff3124dd781c"
+  }
+ ],
+ "reassemble": {
+  "posix": "cat parts/dusk-ig-ep01-rewind.mp4.part* > dusk-ig-ep01-rewind.mp4 && sha256sum -c SHA256SUMS.txt",
+  "windows_cmd": "copy /b parts\\dusk-ig-ep01-rewind.mp4.part01+parts\\dusk-ig-ep01-rewind.mp4.part02+parts\\dusk-ig-ep01-rewind.mp4.part03+parts\\dusk-ig-ep01-rewind.mp4.part04+parts\\dusk-ig-ep01-rewind.mp4.part05+parts\\dusk-ig-ep01-rewind.mp4.part06+parts\\dusk-ig-ep01-rewind.mp4.part07+parts\\dusk-ig-ep01-rewind.mp4.part08+parts\\dusk-ig-ep01-rewind.mp4.part09+parts\\dusk-ig-ep01-rewind.mp4.part10+parts\\dusk-ig-ep01-rewind.mp4.part11+parts\\dusk-ig-ep01-rewind.mp4.part12+parts\\dusk-ig-ep01-rewind.mp4.part13+parts\\dusk-ig-ep01-rewind.mp4.part14+parts\\dusk-ig-ep01-rewind.mp4.part15+parts\\dusk-ig-ep01-rewind.mp4.part16+parts\\dusk-ig-ep01-rewind.mp4.part17+parts\\dusk-ig-ep01-rewind.mp4.part18+parts\\dusk-ig-ep01-rewind.mp4.part19+parts\\dusk-ig-ep01-rewind.mp4.part20+parts\\dusk-ig-ep01-rewind.mp4.part21+parts\\dusk-ig-ep01-rewind.mp4.part22+parts\\dusk-ig-ep01-rewind.mp4.part23+parts\\dusk-ig-ep01-rewind.mp4.part24+parts\\dusk-ig-ep01-rewind.mp4.part25+parts\\dusk-ig-ep01-rewind.mp4.part26+parts\\dusk-ig-ep01-rewind.mp4.part27 dusk-ig-ep01-rewind.mp4"
+ },
+ "sidecars": [
+  "captions.srt",
+  "captions-words.srt",
+  "cover.jpg"
+ ]
+}

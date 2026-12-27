@@ -1,0 +1,140 @@
+{
+ "resolution": "1080x1920",
+ "fps": 30,
+ "segment_frames": [
+  300,
+  420
+ ],
+ "cpu": "8 vCPU Xeon 8488C, no GPU",
+ "speed": {
+  "6": {
+   "wall_s": 11.02,
+   "sec_per_frame_wall": 0.092,
+   "sec_per_frame_per_worker": 0.735,
+   "projected_full_render_min": 4.1
+  },
+  "12": {
+   "wall_s": 14.47,
+   "sec_per_frame_wall": 0.121,
+   "sec_per_frame_per_worker": 0.965,
+   "projected_full_render_min": 5.4
+  },
+  "16": {
+   "wall_s": 18.04,
+   "sec_per_frame_wall": 0.15,
+   "sec_per_frame_per_worker": 1.202,
+   "projected_full_render_min": 6.8
+  },
+  "24": {
+   "wall_s": 26.3,
+   "sec_per_frame_wall": 0.219,
+   "sec_per_frame_per_worker": 1.753,
+   "projected_full_render_min": 9.9
+  },
+  "32": {
+   "wall_s": 32.47,
+   "sec_per_frame_wall": 0.271,
+   "sec_per_frame_per_worker": 2.165,
+   "projected_full_render_min": 12.2
+  }
+ },
+ "convergence_worst_of_6_moving_frames": {
+  "1": {
+   "ssim_vs_32": 0.99339,
+   "psnr_vs_32_db": 46.69
+  },
+  "6": {
+   "ssim_vs_32": 0.99339,
+   "psnr_vs_32_db": 46.69
+  },
+  "12": {
+   "ssim_vs_32": 0.99617,
+   "psnr_vs_32_db": 50.39
+  },
+  "16": {
+   "ssim_vs_32": 0.9963,
+   "psnr_vs_32_db": 51.71
+  }
+ },
+ "encode_candidates": [
+  {
+   "crf": 18,
+   "preset": "slow",
+   "video_kbps": 16130,
+   "encode_s": 8.9,
+   "bits_per_pixel": 0.2593,
+   "vmaf_mean": 95.66,
+   "vmaf_min": 92.32,
+   "ssim_mean": 0.99815,
+   "psnr_y_mean": 42.62,
+   "frames_compared": 120,
+   "ssim_min": 0.99688,
+   "psnr_y_min": 40.73
+  },
+  {
+   "crf": 16,
+   "preset": "slow",
+   "video_kbps": 21333,
+   "encode_s": 9.7,
+   "bits_per_pixel": 0.3429,
+   "vmaf_mean": 96.42,
+   "vmaf_min": 93.83,
+   "ssim_mean": 0.99882,
+   "psnr_y_mean": 43.96,
+   "frames_compared": 120,
+   "ssim_min": 0.99812,
+   "psnr_y_min": 42.0
+  },
+  {
+   "crf": 14,
+   "preset": "slow",
+   "video_kbps": 27877,
+   "encode_s": 10.3,
+   "bits_per_pixel": 0.4481,
+   "vmaf_mean": 97.04,
+   "vmaf_min": 94.98,
+   "ssim_mean": 0.99923,
+   "psnr_y_mean": 45.34,
+   "frames_compared": 120,
+   "ssim_min": 0.99877,
+   "psnr_y_min": 43.39
+  },
+  {
+   "crf": 12,
+   "preset": "slow",
+   "video_kbps": 36963,
+   "encode_s": 10.8,
+   "bits_per_pixel": 0.5942,
+   "vmaf_mean": 97.54,
+   "vmaf_min": 95.78,
+   "ssim_mean": 0.99949,
+   "psnr_y_mean": 46.8,
+   "frames_compared": 120,
+   "ssim_min": 0.99916,
+   "psnr_y_min": 44.83
+  }
+ ],
+ "repo_references": {
+  "zipper-sfx-only (2026-12-26)": {
+   "video_kbps": 5317,
+   "audio_kbps": 195,
+   "note": "rendered 720x1280, Lanczos-upscaled",
+   "bits_per_pixel": 0.0855,
+   "lufs": -14.2,
+   "tp": -1.9
+  },
+  "otter-rock (2026-12-25)": {
+   "video_kbps": 4561,
+   "audio_kbps": 197,
+   "note": "360x640 art grid x3 nearest",
+   "bits_per_pixel": 0.0733,
+   "lufs": -15.0
+  },
+  "master.py (What If pipeline)": {
+   "audio": "AAC 256 kb/s",
+   "lufs": -14.0,
+   "tp": -1.5
+  }
+ },
+ "vmaf_note": "frame-index synced (settb=1/30,setpts=N); the first pass was misaligned by MKV millisecond timestamps"
+}

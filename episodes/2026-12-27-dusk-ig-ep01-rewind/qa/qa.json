@@ -1,0 +1,159 @@
+{
+ "file": "dusk-ig-ep01-rewind.mp4",
+ "probe": {
+  "size_bytes": 269124608,
+  "duration_s": 90.0,
+  "video": "h264 High L42 1080x1920 30/1 yuv420p bt709 23.66 Mb/s",
+  "video_frames": 2700,
+  "video_start": 0.0,
+  "audio": "aac LC 48000 Hz 2 ch 258 kb/s",
+  "audio_start": 0.0
+ },
+ "forward": {
+  "frames_decoded": 2700,
+  "mean_luma_min": 39.3,
+  "mean_luma_max": 103.2,
+  "black_frames_lt16": [],
+  "frozen_runs_ge10_frames": [],
+  "min_consecutive_diff": 0.009,
+  "median_consecutive_diff": 2.088,
+  "frames_with_diff_lt_0.05": 109
+ },
+ "backward": {
+  "decode": "GOP by GOP from the end (45 independent seeks), frames walked end to start",
+  "frames_decoded": 2700,
+  "frames_not_bit_identical_to_forward": 0,
+  "planned_cuts": 28,
+  "jumps_not_at_a_cut": [
+   {
+    "frame": 2084,
+    "t": 69.467,
+    "diff": 51.6,
+    "explained_by": "impact flash + crack + shake: the watch breaks"
+   },
+   {
+    "frame": 2082,
+    "t": 69.4,
+    "diff": 35.9,
+    "explained_by": "impact flash + crack + shake: the watch breaks"
+   },
+   {
+    "frame": 2081,
+    "t": 69.367,
+    "diff": 19.6,
+    "explained_by": "impact flash + crack + shake: the watch breaks"
+   },
+   {
+    "frame": 1859,
+    "t": 61.967,
+    "diff": 27.2,
+    "explained_by": "flash: the 84 lands"
+   },
+   {
+    "frame": 804,
+    "t": 26.8,
+    "diff": 26.6,
+    "explained_by": "backcloths whip in (0.28 s flies)"
+   },
+   {
+    "frame": 803,
+    "t": 26.767,
+    "diff": 26.3,
+    "explained_by": "backcloths whip in (0.28 s flies)"
+   },
+   {
+    "frame": 802,
+    "t": 26.733,
+    "diff": 24.4,
+    "explained_by": "backcloths whip in (0.28 s flies)"
+   },
+   {
+    "frame": 801,
+    "t": 26.7,
+    "diff": 18.0,
+    "explained_by": "backcloths whip in (0.28 s flies)"
+   }
+  ],
+  "unexplained_jumps": [],
+  "note": "jump = consecutive-frame difference > 8x median and > 18/255"
+ },
+ "encode_fidelity_vs_lossless": {
+  "frames": 2700,
+  "vmaf_mean": 96.83,
+  "vmaf_min": 93.73,
+  "vmaf_harmonic_mean": 96.8,
+  "ssim_mean": 0.9988,
+  "ssim_min": 0.99176,
+  "psnr_y_mean": 44.61,
+  "psnr_y_min": 39.85
+ },
+ "audio": {
+  "integrated_lufs": -14.0,
+  "true_peak_dbtp": -1.4,
+  "lra_lu": 6.3,
+  "silences_ge_1.5s_below_-50dB": [],
+  "target": "-14 LUFS integrated (+/-0.5), true peak <= -1.0 dBTP"
+ },
+ "av_sync": {
+  "decoded_audio_vs_master_ms_at_1_45_80s": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "video_start_s": 0.0,
+  "audio_start_s": 0.0
+ },
+ "caption_sync": {
+  "words_in_script": 145,
+  "words_matched_by_asr": 138,
+  "onset_offset_ms_median": -15,
+  "onset_offset_ms_mean_abs": 80,
+  "onset_offset_ms_p90_abs": 144,
+  "within_100ms": 84.1,
+  "asr_disagreements": [
+   {
+    "script": "ten",
+    "heard": "10"
+   },
+   {
+    "script": "missed train,",
+    "heard": "mistrain"
+   },
+   {
+    "script": "seventeen.",
+    "heard": "17."
+   },
+   {
+    "script": "theatre",
+    "heard": "theater"
+   },
+   {
+    "script": "Ten",
+    "heard": "10"
+   },
+   {
+    "script": "eighty-four.",
+    "heard": "84."
+   },
+   {
+    "script": "",
+    "heard": "Bea choose."
+   }
+  ],
+  "asr_text": "Bea and her twin sister shared everything, one face, one birthday, one brass watch. Then Bea learned the watch could rewind 10 seconds, a spilled cup undone, a mistrain unmissed. But every rewind cost her a year. Not a year she lived, a year she skipped. Grey crept into her hair while her sister stayed 17. Bea rewound a fall, a fire, a phone call she wished she had never answered. Each time, the mirror kept the receipt. Tonight, on the theater roof, her sister slips. 10 seconds is all Bea needs. But the watch is hungry, and this rewind is the big one. It will take her all the way to 84. Save her sister and wake up an old woman. Or break the watch, let the moment stand, and trust her sister to catch herself. The second hand is moving. Bea choose. Bea choose."
+ },
+ "safe_area": {
+  "area": {
+   "x0": 96,
+   "x1": 930,
+   "y0": 250,
+   "y1": 1500
+  },
+  "text_boxes_outside": 0
+ },
+ "video_bitrate_window": {
+  "per_second_max_mbps": 31.0,
+  "sliding_1s_max_mbps": 31.25,
+  "mean_mbps": 23.66
+ }
+}

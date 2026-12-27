@@ -1,0 +1,7 @@
+{
+ "voice_lufs_premaster": -17.31,
+ "music_under_voice_db": 14.5,
+ "fx_under_voice_db": 11.0,
+ "master_lufs_i": -14.04,
+ "master_true_peak_dbtp": -1.54
+}
