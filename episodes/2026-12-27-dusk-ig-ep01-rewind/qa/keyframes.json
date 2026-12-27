@@ -1,0 +1,176 @@
+[
+ {
+  "id": "S01",
+  "label": "wide: curtain rises on the twins and the shared watch",
+  "t": 2.31,
+  "frame": 69
+ },
+ {
+  "id": "S02",
+  "label": "two-shot close: one face (mirrored profiles)",
+  "t": 4.516,
+  "frame": 135
+ },
+ {
+  "id": "S03",
+  "label": "high-angle insert: one birthday (17 candles)",
+  "t": 5.7459999999999996,
+  "frame": 172
+ },
+ {
+  "id": "S04",
+  "label": "macro: one brass watch, swinging on its chain",
+  "t": 7.728,
+  "frame": 232
+ },
+ {
+  "id": "S05a",
+  "label": "close-up: Bea finds the watch can turn back",
+  "t": 9.696,
+  "frame": 291
+ },
+ {
+  "id": "S05b",
+  "label": "macro: the second hand sweeps back ten seconds",
+  "t": 12.363999999999999,
+  "frame": 371
+ },
+ {
+  "id": "S06",
+  "label": "high-angle insert: the spilled cup, undone",
+  "t": 15.758,
+  "frame": 473
+ },
+ {
+  "id": "S07",
+  "label": "wide: the missed train, un-missed",
+  "t": 19.314,
+  "frame": 579
+ },
+ {
+  "id": "S08",
+  "label": "macro: every rewind turns the age window one year",
+  "t": 22.942,
+  "frame": 688
+ },
+ {
+  "id": "S09",
+  "label": "medium-wide: the year she skipped (backcloths fly past)",
+  "t": 27.06,
+  "frame": 812
+ },
+ {
+  "id": "S10a",
+  "label": "close-up: grey creeps into her hair",
+  "t": 29.836,
+  "frame": 895
+ },
+ {
+  "id": "S10b",
+  "label": "two-shot close: her sister stays seventeen",
+  "t": 32.798,
+  "frame": 984
+ },
+ {
+  "id": "S11",
+  "label": "wide high: a fall on the stairs, rewound",
+  "t": 35.44,
+  "frame": 1063
+ },
+ {
+  "id": "S12",
+  "label": "insert: a fire at the curtain, rewound",
+  "t": 36.804,
+  "frame": 1104
+ },
+ {
+  "id": "S13a",
+  "label": "insert: the telephone rings, her hand lifts the receiver",
+  "t": 37.736,
+  "frame": 1132
+ },
+ {
+  "id": "S13b",
+  "label": "close-up: the call she wished she never answered",
+  "t": 40.03,
+  "frame": 1201
+ },
+ {
+  "id": "S14",
+  "label": "medium: the mirror keeps the receipt (lipstick tallies)",
+  "t": 43.903999999999996,
+  "frame": 1317
+ },
+ {
+  "id": "S15",
+  "label": "wide: the theatre roof at night, her sister on the ledge",
+  "t": 47.618,
+  "frame": 1429
+ },
+ {
+  "id": "S16",
+  "label": "medium: her sister slips off the ledge (slow motion)",
+  "t": 50.858000000000004,
+  "frame": 1526
+ },
+ {
+  "id": "S17",
+  "label": "close-up: Bea, older now, raises the watch",
+  "t": 54.164,
+  "frame": 1625
+ },
+ {
+  "id": "S18",
+  "label": "macro: the watch is hungry (gears, ember light)",
+  "t": 58.04,
+  "frame": 1741
+ },
+ {
+  "id": "S19",
+  "label": "macro: the age window rolls all the way to 84",
+  "t": 62.216,
+  "frame": 1866
+ },
+ {
+  "id": "S20a",
+  "label": "insert (option A): she catches her sister\u2019s wrist",
+  "t": 64.78,
+  "frame": 1943
+ },
+ {
+  "id": "S20b",
+  "label": "close-up (option A): she wakes up an old woman",
+  "t": 66.982,
+  "frame": 2009
+ },
+ {
+  "id": "S21",
+  "label": "insert (option B): she breaks the watch on the ledge",
+  "t": 69.928,
+  "frame": 2098
+ },
+ {
+  "id": "S22",
+  "label": "insert (option B): her sister catches herself on the rail",
+  "t": 73.43,
+  "frame": 2203
+ },
+ {
+  "id": "S23",
+  "label": "macro: the second hand is moving",
+  "t": 76.742,
+  "frame": 2302
+ },
+ {
+  "id": "S24",
+  "label": "close-up: Bea, choose",
+  "t": 79.0246,
+  "frame": 2371
+ },
+ {
+  "id": "S25",
+  "label": "end card: A or B",
+  "t": 88.0,
+  "frame": 2640
+ }
+]
