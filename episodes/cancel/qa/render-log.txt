@@ -1,0 +1,71 @@
+render start 16:11:03 IST
+Traceback (most recent call last):
+  File "/projects/sandbox/what-if-animation/studio/../episodes/cancel/source/render_chunks.py", line 109, in <module>
+    render(k, force)
+  File "/projects/sandbox/what-if-animation/studio/../episodes/cancel/source/render_chunks.py", line 78, in render
+    subprocess.run(cmd, check=True)
+  File "/root/.pyenv/versions/3.11.15/lib/python3.11/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['npx', 'remotion', 'render', 'src/index.ts', 'Cancel', '/root/.cache/cancel/frames/chunk0.tmp', '--sequence', '--image-format=png', '--frames=0-299', '--concurrency=8', '--scale=1', '--image-sequence-pattern=f[frame].[ext]', '--log=error']' returned non-zero exit status 1.
+end 16:11:06 IST
+render start 16:11:19 IST
+{"chunk": 0, "frames": "0-299", "ok": true, "problems": [], "mean_luma_min": 180.9, "mean_luma_max": 215.9, "identical_neighbours": 0, "bytes": 566800732, "render_wall_s": 110.2, "s_per_frame": 0.367}
+{"chunk": 1, "frames": "300-599", "ok": true, "problems": [], "mean_luma_min": 189.6, "mean_luma_max": 197.3, "identical_neighbours": 0, "bytes": 523577231, "render_wall_s": 40.5, "s_per_frame": 0.135}
+{"chunk": 2, "frames": "600-899", "ok": true, "problems": [], "mean_luma_min": 59.5, "mean_luma_max": 203.5, "identical_neighbours": 3, "bytes": 479893285, "render_wall_s": 42.9, "s_per_frame": 0.143}
+end 16:15:21 IST
+chunks 3-5 start 16:21:52 IST
+{"chunk": 3, "frames": "900-1199", "ok": true, "problems": [], "mean_luma_min": 154.6, "mean_luma_max": 212.2, "identical_neighbours": 3, "bytes": 524008222, "render_wall_s": 63.0, "s_per_frame": 0.21}
+{"chunk": 4, "frames": "1200-1499", "ok": true, "problems": [], "mean_luma_min": 59.3, "mean_luma_max": 174.2, "identical_neighbours": 0, "bytes": 562358828, "render_wall_s": 75.4, "s_per_frame": 0.251}
+{"chunk": 5, "frames": "1500-1799", "ok": true, "problems": [], "mean_luma_min": 101.5, "mean_luma_max": 155.0, "identical_neighbours": 0, "bytes": 636396369, "render_wall_s": 61.5, "s_per_frame": 0.205}
+end 16:26:02 IST
+chunks 6-8 start 16:31:25 IST
+{"chunk": 6, "frames": "1800-2099", "ok": true, "problems": [], "mean_luma_min": 63.6, "mean_luma_max": 124.4, "identical_neighbours": 0, "bytes": 581810425, "render_wall_s": 90.0, "s_per_frame": 0.3}
+{"chunk": 7, "frames": "2100-2399", "ok": true, "problems": [], "mean_luma_min": 59.3, "mean_luma_max": 245.2, "identical_neighbours": 0, "bytes": 545098444, "render_wall_s": 75.2, "s_per_frame": 0.251}
+{"chunk": 8, "frames": "2400-2699", "ok": true, "problems": [], "mean_luma_min": 108.5, "mean_luma_max": 109.4, "identical_neighbours": 0, "bytes": 519414526, "render_wall_s": 40.2, "s_per_frame": 0.134}
+re-render 1 2 4 5 (re-timed S05/S07/S14) 16:35:40 IST
+{"chunk": 1, "frames": "300-599", "ok": true, "problems": [], "mean_luma_min": 189.6, "mean_luma_max": 197.3, "identical_neighbours": 0, "bytes": 523981800, "render_wall_s": 41.5, "s_per_frame": 0.138}
+{"chunk": 2, "frames": "600-899", "ok": true, "problems": [], "mean_luma_min": 59.5, "mean_luma_max": 203.5, "identical_neighbours": 0, "bytes": 480745130, "render_wall_s": 42.7, "s_per_frame": 0.142}
+{"chunk": 4, "frames": "1200-1499", "ok": true, "problems": [], "mean_luma_min": 59.3, "mean_luma_max": 174.2, "identical_neighbours": 0, "bytes": 562333070, "render_wall_s": 74.3, "s_per_frame": 0.248}
+{"chunk": 5, "frames": "1500-1799", "ok": true, "problems": [], "mean_luma_min": 101.5, "mean_luma_max": 155.0, "identical_neighbours": 0, "bytes": 636343428, "render_wall_s": 63.4, "s_per_frame": 0.211}
+end 16:40:28 IST
+re-render 0 3 5 (caption timing fix) 16:51:49 IST
+{"chunk": 0, "frames": "0-299", "ok": true, "problems": [], "mean_luma_min": 180.9, "mean_luma_max": 215.9, "identical_neighbours": 0, "bytes": 566662579, "render_wall_s": 112.4, "s_per_frame": 0.375}
+{"chunk": 3, "frames": "900-1199", "ok": true, "problems": [], "mean_luma_min": 154.6, "mean_luma_max": 212.2, "identical_neighbours": 3, "bytes": 523844592, "render_wall_s": 62.6, "s_per_frame": 0.209}
+{"chunk": 5, "frames": "1500-1799", "ok": true, "problems": [], "mean_luma_min": 101.9, "mean_luma_max": 155.9, "identical_neighbours": 0, "bytes": 635846141, "render_wall_s": 62.6, "s_per_frame": 0.209}
+end 16:56:37 IST
+final pass chunks 0-4 start 17:06:41 IST
+{"chunk": 0, "frames": "0-299", "ok": true, "problems": [], "mean_luma_min": 180.9, "mean_luma_max": 215.9, "identical_neighbours": 0, "bytes": 567313826, "render_wall_s": 109.8, "s_per_frame": 0.366}
+{"chunk": 1, "frames": "300-599", "ok": true, "problems": [], "mean_luma_min": 189.6, "mean_luma_max": 197.3, "identical_neighbours": 0, "bytes": 524000110, "render_wall_s": 41.3, "s_per_frame": 0.138}
+{"chunk": 2, "frames": "600-899", "ok": true, "problems": [], "mean_luma_min": 59.5, "mean_luma_max": 201.2, "identical_neighbours": 0, "bytes": 480577981, "render_wall_s": 43.1, "s_per_frame": 0.144}
+{"chunk": 3, "frames": "900-1199", "ok": true, "problems": [], "mean_luma_min": 154.6, "mean_luma_max": 212.2, "identical_neighbours": 3, "bytes": 523532220, "render_wall_s": 61.1, "s_per_frame": 0.204}
+{"chunk": 4, "frames": "1200-1499", "ok": true, "problems": [], "mean_luma_min": 59.3, "mean_luma_max": 174.1, "identical_neighbours": 0, "bytes": 564675076, "render_wall_s": 76.2, "s_per_frame": 0.254}
+end 17:13:32 IST
+final pass chunks 5-8 start 17:14:15 IST
+{"chunk": 5, "frames": "1500-1799", "ok": true, "problems": [], "mean_luma_min": 101.9, "mean_luma_max": 155.9, "identical_neighbours": 0, "bytes": 635846229, "render_wall_s": 62.9, "s_per_frame": 0.21}
+{"chunk": 6, "frames": "1800-2099", "ok": true, "problems": [], "mean_luma_min": 63.6, "mean_luma_max": 124.4, "identical_neighbours": 0, "bytes": 581588818, "render_wall_s": 91.7, "s_per_frame": 0.306}
+{"chunk": 7, "frames": "2100-2399", "ok": true, "problems": [], "mean_luma_min": 59.3, "mean_luma_max": 245.2, "identical_neighbours": 0, "bytes": 545971312, "render_wall_s": 71.8, "s_per_frame": 0.239}
+{"chunk": 8, "frames": "2400-2699", "ok": true, "problems": [], "mean_luma_min": 107.5, "mean_luma_max": 108.6, "identical_neighbours": 0, "bytes": 524467257, "render_wall_s": 39.4, "s_per_frame": 0.131}
+end 17:19:48 IST
+final pass 2, chunks 0-4 start 17:30:21 IST
+{"chunk": 0, "frames": "0-299", "ok": true, "problems": [], "mean_luma_min": 180.9, "mean_luma_max": 215.9, "identical_neighbours": 0, "bytes": 567239784, "render_wall_s": 121.0, "s_per_frame": 0.403}
+{"chunk": 1, "frames": "300-599", "ok": true, "problems": [], "mean_luma_min": 189.6, "mean_luma_max": 197.3, "identical_neighbours": 0, "bytes": 523989122, "render_wall_s": 41.2, "s_per_frame": 0.137}
+{"chunk": 2, "frames": "600-899", "ok": true, "problems": [], "mean_luma_min": 59.5, "mean_luma_max": 201.2, "identical_neighbours": 0, "bytes": 480583150, "render_wall_s": 43.5, "s_per_frame": 0.145}
+{"chunk": 3, "frames": "900-1199", "ok": true, "problems": [], "mean_luma_min": 154.6, "mean_luma_max": 212.2, "identical_neighbours": 0, "bytes": 524547334, "render_wall_s": 66.4, "s_per_frame": 0.221}
+{"chunk": 4, "frames": "1200-1499", "ok": true, "problems": [], "mean_luma_min": 59.3, "mean_luma_max": 174.1, "identical_neighbours": 0, "bytes": 564514862, "render_wall_s": 76.8, "s_per_frame": 0.256}
+end 17:37:30 IST
+final pass 2, chunks 5-8 start 17:37:36 IST
+{"chunk": 5, "frames": "1500-1799", "ok": true, "problems": [], "mean_luma_min": 101.9, "mean_luma_max": 155.9, "identical_neighbours": 0, "bytes": 635137085, "render_wall_s": 64.1, "s_per_frame": 0.214}
+{"chunk": 6, "frames": "1800-2099", "ok": true, "problems": [], "mean_luma_min": 63.6, "mean_luma_max": 133.1, "identical_neighbours": 0, "bytes": 584845777, "render_wall_s": 92.7, "s_per_frame": 0.309}
+{"chunk": 7, "frames": "2100-2399", "ok": true, "problems": [], "mean_luma_min": 59.3, "mean_luma_max": 245.2, "identical_neighbours": 0, "bytes": 545948322, "render_wall_s": 72.5, "s_per_frame": 0.242}
+{"chunk": 8, "frames": "2400-2699", "ok": true, "problems": [], "mean_luma_min": 107.5, "mean_luma_max": 108.6, "identical_neighbours": 0, "bytes": 524467257, "render_wall_s": 39.7, "s_per_frame": 0.132}
+end 17:43:13 IST
+end-card fix, chunks 7-8 start 17:49:53 IST
+{"chunk": 7, "frames": "2100-2399", "ok": true, "problems": [], "mean_luma_min": 59.3, "mean_luma_max": 245.2, "identical_neighbours": 0, "bytes": 545900702, "render_wall_s": 78.4, "s_per_frame": 0.261}
+{"chunk": 8, "frames": "2400-2699", "ok": true, "problems": [], "mean_luma_min": 107.7, "mean_luma_max": 108.6, "identical_neighbours": 0, "bytes": 524092942, "render_wall_s": 40.1, "s_per_frame": 0.134}
+end 17:52:24 IST
+leash fix, chunk 3 start 18:02:18 IST
+{"chunk": 3, "frames": "900-1199", "ok": true, "problems": [], "mean_luma_min": 154.6, "mean_luma_max": 212.2, "identical_neighbours": 0, "bytes": 525354796, "render_wall_s": 66.4, "s_per_frame": 0.221}
+end 18:03:41 IST
+S19 motion fix, chunk 7 start 18:16:51 IST
+{"chunk": 7, "frames": "2100-2399", "ok": true, "problems": [], "mean_luma_min": 59.3, "mean_luma_max": 244.8, "identical_neighbours": 0, "bytes": 548419766, "render_wall_s": 80.7, "s_per_frame": 0.269}
+end 18:18:29 IST

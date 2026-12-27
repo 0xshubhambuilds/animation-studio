@@ -4,6 +4,7 @@ import './engine/fonts';
 import { STUDIO } from './studio.config';
 import { EPISODES } from './episodes';
 import { CastSheet } from './CastSheet';
+import { CancelMain, CANCEL } from './episodes/cancel';
 
 // Every episode gets two compositions: <Id> (the film) and <Id>Board (one frame per shot, at its key frame, for the
 // storyboard). Cast renders the cast sheet.
@@ -20,6 +21,8 @@ export const Root: React.FC = () => {
         </React.Fragment>
       ))}
       <Composition id="Cast" component={CastSheet} durationInFrames={1} {...common} />
+      {/* Dusk YT series B, episode 1: a native vertical composition (1080 x 1920, 90 s) with its own engine */}
+      <Composition id={CANCEL.id} component={CancelMain} durationInFrames={CANCEL.durationInFrames} width={CANCEL.width} height={CANCEL.height} fps={CANCEL.fps} />
     </>
   );
 };

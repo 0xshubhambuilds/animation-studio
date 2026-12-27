@@ -1,0 +1,112 @@
+[
+ {
+  "segment": "day_S02_full",
+  "setting": "repo_otter_crf17_medium",
+  "args": "-preset medium -crf 17 -g 60",
+  "video_kbps": 5810,
+  "encode_fps": 38.4,
+  "vmaf": 97.3,
+  "psnr_db": 47.41,
+  "ssim": 0.99419,
+  "frames": 90
+ },
+ {
+  "segment": "day_S02_full",
+  "setting": "repo_zipper_crf23_slow",
+  "args": "-preset slow -crf 23 -g 60",
+  "video_kbps": 2578,
+  "encode_fps": 36.5,
+  "vmaf": 95.58,
+  "psnr_db": 43.94,
+  "ssim": 0.99036,
+  "frames": 90
+ },
+ {
+  "segment": "day_S02_full",
+  "setting": "cand_crf14_slower_anim",
+  "args": "-preset slower -tune animation -crf 14 -g 60",
+  "video_kbps": 7082,
+  "encode_fps": 11.1,
+  "vmaf": 97.99,
+  "psnr_db": 50.15,
+  "ssim": 0.99574,
+  "frames": 90
+ },
+ {
+  "segment": "day_S02_full",
+  "setting": "cand_crf12_slower_anim",
+  "args": "-preset slower -tune animation -crf 12 -g 60",
+  "video_kbps": 9212,
+  "encode_fps": 10.8,
+  "vmaf": 98.18,
+  "psnr_db": 51.17,
+  "ssim": 0.99639,
+  "frames": 90
+ },
+ {
+  "segment": "day_S02_full",
+  "setting": "cand_crf10_veryslow_anim",
+  "args": "-preset veryslow -tune animation -crf 10 -g 60",
+  "video_kbps": 11474,
+  "encode_fps": 8.2,
+  "vmaf": 98.32,
+  "psnr_db": 52.12,
+  "ssim": 0.99692,
+  "frames": 90
+ },
+ {
+  "segment": "night_S15_full",
+  "setting": "repo_otter_crf17_medium",
+  "args": "-preset medium -crf 17 -g 60",
+  "video_kbps": 8029,
+  "encode_fps": 31.4,
+  "vmaf": 98.94,
+  "psnr_db": 46.63,
+  "ssim": 0.99251,
+  "frames": 90
+ },
+ {
+  "segment": "night_S15_full",
+  "setting": "repo_zipper_crf23_slow",
+  "args": "-preset slow -crf 23 -g 60",
+  "video_kbps": 3335,
+  "encode_fps": 31.5,
+  "vmaf": 97.74,
+  "psnr_db": 43.22,
+  "ssim": 0.98847,
+  "frames": 90
+ },
+ {
+  "segment": "night_S15_full",
+  "setting": "cand_crf14_slower_anim",
+  "args": "-preset slower -tune animation -crf 14 -g 60",
+  "video_kbps": 9751,
+  "encode_fps": 8.6,
+  "vmaf": 99.34,
+  "psnr_db": 49.11,
+  "ssim": 0.9942,
+  "frames": 90
+ },
+ {
+  "segment": "night_S15_full",
+  "setting": "cand_crf12_slower_anim",
+  "args": "-preset slower -tune animation -crf 12 -g 60",
+  "video_kbps": 12841,
+  "encode_fps": 7.9,
+  "vmaf": 99.44,
+  "psnr_db": 50.04,
+  "ssim": 0.99497,
+  "frames": 90
+ },
+ {
+  "segment": "night_S15_full",
+  "setting": "cand_crf10_veryslow_anim",
+  "args": "-preset veryslow -tune animation -crf 10 -g 60",
+  "video_kbps": 16161,
+  "encode_fps": 6.1,
+  "vmaf": 99.5,
+  "psnr_db": 50.82,
+  "ssim": 0.99564,
+  "frames": 90
+ }
+]

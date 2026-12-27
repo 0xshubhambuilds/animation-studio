@@ -1,0 +1,88 @@
+{
+ "container": {
+  "size_bytes": 110513761,
+  "duration_s": 90.0,
+  "video": {
+   "codec_name": "h264",
+   "profile": "High",
+   "width": 1080,
+   "height": 1920,
+   "pix_fmt": "yuv420p",
+   "r_frame_rate": "30/1",
+   "avg_frame_rate": "30/1",
+   "nb_read_frames": "2700",
+   "bit_rate": "9494911",
+   "color_space": "bt709",
+   "color_primaries": "bt709",
+   "color_transfer": "bt709",
+   "start_time": "0.000000"
+  },
+  "audio": {
+   "codec_name": "aac",
+   "profile": "LC",
+   "sample_rate": "48000",
+   "channels": 2,
+   "bit_rate": "319584",
+   "start_time": "0.000000",
+   "duration": "90.000000"
+  },
+  "subtitles": [],
+  "pass": true
+ },
+ "loudness": {
+  "ebur128_integrated_lufs": -14.0,
+  "ebur128_lra_lu": 6.6,
+  "ebur128_true_peak_dbtp": -1.2,
+  "loudnorm_input_i": -14.06,
+  "loudnorm_input_tp": -1.18,
+  "pass": true
+ },
+ "av_sync": {
+  "video_start_s": 0.0,
+  "audio_start_s": 0.0,
+  "decoded_audio_vs_master_lag_ms": 0.0,
+  "decoded_samples": 4320000,
+  "pass": true
+ },
+ "frames": {
+  "decoded": 2700,
+  "mean_luma_min": 42.3,
+  "mean_luma_max": 242.4,
+  "black_frames_forward": [],
+  "black_frames_backward": [],
+  "frozen_frames_forward": [],
+  "frozen_frames_backward": [],
+  "ffmpeg_freezedetect": [],
+  "ffmpeg_blackdetect": [],
+  "near_still_runs_over_1s": [],
+  "median_frame_diff": 1.43,
+  "p99_frame_diff_inside_shots": 24.84,
+  "cut_frame_diffs": {
+   "40": 50.72,
+   "150": 48.1,
+   "232": 51.18,
+   "300": 51.26,
+   "400": 38.67,
+   "525": 46.99,
+   "690": 17.84,
+   "790": 62.35,
+   "915": 51.98,
+   "975": 65.19,
+   "1065": 40.48,
+   "1165": 58.89,
+   "1275": 16.07,
+   "1370": 84.29,
+   "1430": 60.9,
+   "1495": 55.86,
+   "1690": 51.47,
+   "1885": 60.61,
+   "1985": 86.28,
+   "2075": 50.77,
+   "2140": 59.23,
+   "2325": 14.35
+  },
+  "first_frame_luma": 182.8,
+  "last_frame_luma": 97.5,
+  "pass": true
+ }
+}
