@@ -1,0 +1,37 @@
+name: add-keenable-skills
+on:
+  push:
+    paths:
+      - kiro-skills-bundle-20261230.zip
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract Keenable skills and update README
+        run: |
+          set -euo pipefail
+          unzip -o kiro-skills-bundle-20261230.zip -d /tmp/bundle >/dev/null
+          for n in keenable keenable-search keenable-fetch keenable-research keenable-docs-lookup keenable-monitors; do
+            src=$(find /tmp/bundle -type d -name "$n" | head -n 1)
+            test -n "$src"
+            test -f "$src/SKILL.md"
+            rm -rf ".kiro/skills/$n"
+            cp -R "$src" ".kiro/skills/$n"
+          done
+          idx=$(find /tmp/bundle -path '*/skills/README.md' | head -n 1)
+          if [ -n "$idx" ]; then cp "$idx" .kiro/skills/README.md; fi
+          sed -i -E 's/\b45 (Kiro|skills)/51 \1/g' README.md .kiro/skills/README.md
+          count=$(find .kiro/skills -mindepth 1 -maxdepth 1 -type d | wc -l)
+          echo "skill folders: $count"
+          ls .kiro/skills | grep keenable
+          test "$count" -eq 51
+          rm -f kiro-skills-bundle-20261230.zip .github/workflows/add-keenable-skills.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Add 6 Keenable skills (51 total)"
+          git push
