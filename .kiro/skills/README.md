@@ -9,7 +9,7 @@ Prepared locally only. NOT pushed to GitHub, no Kiro session changed.
 3. Start a NEW Kiro session on that repo (existing sessions may not reload skills) and verify skills are listed/triggered, e.g. ask Kiro to list available skills.
 4. In render commands, name relevant skills explicitly (e.g. sfx-sync, threejs-skills, video-qa) plus pipeline locks: 28.000s 1080x1920, frame-1 full object identity for mechanisms then zoom/explode, Hindi Yash voice + Roman Hinglish captions no Devanagari + natural hands, soft ASMR every contact, Muse full QA before upload.
 
-## Skills included (45)
+## Skills included (51)
 - sfx-sync
 - cinetic
 - hyperframes
@@ -59,3 +59,14 @@ Prepared locally only. NOT pushed to GitHub, no Kiro session changed.
 Missing/not found: none
 
 Sources: 13 HOOMANN vault adaptations + 6 cryptowluha-list adaptations (OpenMontage, GSAP, Lottie motion, Impeccable, Three.js, Remotion) + existing Shubham video skills. All SKILL.md adapted in own words; no untrusted install scripts included or run.
+
+- keenable
+- keenable-search
+- keenable-fetch
+- keenable-research
+- keenable-docs-lookup
+- keenable-monitors
+
+
+
+
