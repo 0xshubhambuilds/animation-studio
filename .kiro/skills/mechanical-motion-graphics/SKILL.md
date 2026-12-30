@@ -91,7 +91,7 @@ Reference structure (original script/scenes always, never copy):
 - Never claim fix without checking actual frames; new filename revisions.
 
 ## Free/open-source skills integrated (concepts, no code copied)
-- what-if-animation, what_if_batch_generation (existing workflow)
+- animation-studio, what_if_batch_generation (existing workflow)
 - muse-animator, cinematic-direction, story-and-shots,
   dialogue-and-audio, assembly-and-delivery, video-qa,
   editing-existing-footage, model-adapters, video-production

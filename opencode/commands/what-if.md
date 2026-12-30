@@ -1,6 +1,6 @@
 ---
-description: Make a What If episode with the what-if-animation skill
+description: Make a What If episode with the animation-studio skill
 ---
-Load the what-if-animation skill and follow it.
+Load the animation-studio skill and follow it.
 
 $ARGUMENTS

@@ -1,11 +1,11 @@
 # Kiro Skills Bundle — 30 Dec 2026
 
-45 skills for Kiro workspace repo `0xshubhambuilds/what-if-animation`.
+45 skills for Kiro workspace repo `0xshubhambuilds/animation-studio`.
 Prepared locally only. NOT pushed to GitHub, no Kiro session changed.
 
 ## Install (browser/Kiro step)
 1. Unzip `kiro-skills-bundle-20261230.zip` at repo root so paths become `.kiro/skills/<skill-name>/SKILL.md`.
-2. Commit/push to `0xshubhambuilds/what-if-animation` (or upload via GitHub web UI preserving `.kiro/skills/` structure).
+2. Commit/push to `0xshubhambuilds/animation-studio` (or upload via GitHub web UI preserving `.kiro/skills/` structure).
 3. Start a NEW Kiro session on that repo (existing sessions may not reload skills) and verify skills are listed/triggered, e.g. ask Kiro to list available skills.
 4. In render commands, name relevant skills explicitly (e.g. sfx-sync, threejs-skills, video-qa) plus pipeline locks: 28.000s 1080x1920, frame-1 full object identity for mechanisms then zoom/explode, Hindi Yash voice + Roman Hinglish captions no Devanagari + natural hands, soft ASMR every contact, Muse full QA before upload.
 
@@ -54,7 +54,7 @@ Prepared locally only. NOT pushed to GitHub, no Kiro session changed.
 - video-production
 - video-prompt-craft
 - video-qa
-- what-if-animation
+- animation-studio
 
 Missing/not found: none
 
