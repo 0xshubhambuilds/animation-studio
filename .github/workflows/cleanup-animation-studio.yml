@@ -1,0 +1,35 @@
+name: Cleanup animation-studio
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Rename command, fix owner URLs, verify
+        run: |
+          set -x
+          if [ -f opencode/commands/what-if.md ]; then git mv opencode/commands/what-if.md opencode/commands/animation-studio.md; fi
+          grep -rl 'kelano86/animation-studio' --exclude-dir=.git . | xargs -r sed -i 's|kelano86/animation-studio|0xshubhambuilds/animation-studio|g'
+          echo '--- remaining old branding on main ---'
+          grep -rn -i 'what-if-animation' --exclude-dir=.git --exclude-dir=.github . || echo none-what-if-animation
+          grep -rn -i 'free skill' --exclude-dir=.git --exclude-dir=.github . || echo none-free-skill
+          echo '--- counts ---'
+          git ls-files | wc -l
+          find .kiro/skills -mindepth 1 -maxdepth 1 -type d | wc -l
+          find .kiro/skills -type f | wc -l
+          git branch -r | grep -v HEAD
+          git branch -r | grep -v HEAD | wc -l
+          ls opencode/commands/
+          rm -f .github/workflows/cleanup-animation-studio.yml
+      - name: Commit cleanup
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Rename OpenCode command to animation-studio and fix repo URLs" || echo nothing-to-commit
+          git push
