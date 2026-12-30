@@ -1,0 +1,414 @@
+{
+ "probe": {
+  "file": "hindi-premium-3d-dusk-ig-yt.mp4",
+  "size_bytes": 87130459,
+  "sha256": "70ef59e8d238a42c56fcef77132bb89f4a94879a1c378935fae68bb435c93167",
+  "container_duration_s": 28.0,
+  "bit_rate": 24894416,
+  "video": {
+   "codec": "h264",
+   "profile": "High",
+   "width": 1080,
+   "height": 1920,
+   "pix_fmt": "yuv420p",
+   "r_frame_rate": "30/1",
+   "avg_frame_rate": "30/1",
+   "nb_frames": 840,
+   "counted_frames": 840,
+   "duration_s": 28.0,
+   "color": [
+    "bt709",
+    "bt709",
+    "bt709"
+   ],
+   "bit_rate": 24665287
+  },
+  "audio": {
+   "codec": "aac",
+   "profile": "LC",
+   "sample_rate": 48000,
+   "channels": 2,
+   "duration_s": 28.0,
+   "bit_rate": 220358
+  },
+  "pass": true
+ },
+ "picture": {
+  "decoded_frames": 840,
+  "min_mean_luma": 90.9,
+  "black_frames": 0,
+  "median_frame_change": 2.04,
+  "cut_changes": [
+   10.9,
+   47.4,
+   55.0,
+   66.0,
+   64.6,
+   48.5,
+   37.8
+  ],
+  "motion_spikes_inside_shots": [
+   {
+    "frame_index": 209,
+    "t": 6.967,
+    "mad": 9.4,
+    "local_median": 2.06
+   },
+   {
+    "frame_index": 210,
+    "t": 7.0,
+    "mad": 10.93,
+    "local_median": 2.06
+   },
+   {
+    "frame_index": 447,
+    "t": 14.9,
+    "mad": 10.4,
+    "local_median": 1.47
+   },
+   {
+    "frame_index": 448,
+    "t": 14.933,
+    "mad": 11.0,
+    "local_median": 1.47
+   },
+   {
+    "frame_index": 449,
+    "t": 14.967,
+    "mad": 6.9,
+    "local_median": 1.47
+   },
+   {
+    "frame_index": 450,
+    "t": 15.0,
+    "mad": 5.09,
+    "local_median": 1.47
+   },
+   {
+    "frame_index": 476,
+    "t": 15.867,
+    "mad": 4.24,
+    "local_median": 1.11
+   },
+   {
+    "frame_index": 477,
+    "t": 15.9,
+    "mad": 12.57,
+    "local_median": 1.17
+   },
+   {
+    "frame_index": 478,
+    "t": 15.933,
+    "mad": 9.84,
+    "local_median": 1.17
+   },
+   {
+    "frame_index": 479,
+    "t": 15.967,
+    "mad": 4.1,
+    "local_median": 1.17
+   }
+  ],
+  "frozen_runs_ge_10_frames_start_s": []
+ },
+ "audio": {
+  "integrated_lufs": -16.0,
+  "true_peak_dbtp": -2.9,
+  "lra_lu": 2.1,
+  "sample_peak_db": -2.929602,
+  "clipped_samples": 0,
+  "silences_ge_0.6s_at_-50dB": [],
+  "sample_jumps_gt_0.35": 0,
+  "pass": true
+ },
+ "cue_onsets": [
+  {
+   "i": 0,
+   "cue": 0.0,
+   "onset": 0.055,
+   "offset": 1.565,
+   "delta_ms": 55,
+   "text": "एआई ‘कल’ पर अटक गया!"
+  },
+  {
+   "i": 1,
+   "cue": 2.0,
+   "onset": 2.04,
+   "offset": 3.48,
+   "delta_ms": 40,
+   "text": "माँ ने सिर्फ़ ‘कल’ लिखा।"
+  },
+  {
+   "i": 2,
+   "cue": 3.9,
+   "onset": 3.945,
+   "offset": 5.455,
+   "delta_ms": 45,
+   "text": "बीता हुआ या आने वाला?"
+  },
+  {
+   "i": 3,
+   "cue": 5.8,
+   "onset": 5.845,
+   "offset": 7.625,
+   "delta_ms": 45,
+   "text": "“मैंने कल बर्तन धोए थे।”"
+  },
+  {
+   "i": 4,
+   "cue": 7.8,
+   "onset": 7.845,
+   "offset": 9.05,
+   "delta_ms": 45,
+   "text": "यानी बीता हुआ कल।"
+  },
+  {
+   "i": 5,
+   "cue": 9.2,
+   "onset": 9.245,
+   "offset": 10.64,
+   "delta_ms": 45,
+   "text": "“मैं कल बर्तन धोऊँगा।”"
+  },
+  {
+   "i": 6,
+   "cue": 10.8,
+   "onset": 10.845,
+   "offset": 12.095,
+   "delta_ms": 45,
+   "text": "यानी आने वाला कल।"
+  },
+  {
+   "i": 7,
+   "cue": 12.4,
+   "onset": 12.445,
+   "offset": 14.055,
+   "delta_ms": 45,
+   "text": "एआई पूरा वाक्य देखता है।"
+  },
+  {
+   "i": 8,
+   "cue": 14.2,
+   "onset": 14.245,
+   "offset": 16.46,
+   "delta_ms": 45,
+   "text": "सुराग हैं ‘धोए थे’ और ‘धोऊँगा’।"
+  },
+  {
+   "i": 9,
+   "cue": 16.5,
+   "onset": 16.54,
+   "offset": 18.345,
+   "delta_ms": 40,
+   "text": "असली समझदारी है कॉन्टेक्स्ट पकड़ना।"
+  },
+  {
+   "i": 10,
+   "cue": 18.5,
+   "onset": 18.545,
+   "offset": 20.88,
+   "delta_ms": 45,
+   "text": "वरना एआई अंदाज़ा लगाएगा या पूछेगा।"
+  },
+  {
+   "i": 11,
+   "cue": 21.1,
+   "onset": 21.145,
+   "offset": 22.92,
+   "delta_ms": 45,
+   "text": "बेटा बोला, “माँ, कल धोऊँगा।”"
+  },
+  {
+   "i": 12,
+   "cue": 23.0,
+   "onset": 23.04,
+   "offset": 23.705,
+   "delta_ms": 40,
+   "text": "माँ बोलीं,"
+  },
+  {
+   "i": 13,
+   "cue": 24.0,
+   "onset": 24.045,
+   "offset": 25.84,
+   "delta_ms": 45,
+   "text": "“ये तूने कल भी कहा था!”"
+  },
+  {
+   "i": 14,
+   "cue": 26.2,
+   "onset": 26.245,
+   "offset": 27.605,
+   "delta_ms": 45,
+   "text": "तुम्हारा ‘कल’ कब आएगा?"
+  }
+ ],
+ "sfx_levels": {
+  "vo_integrated_lufs": -16.01,
+  "events": [
+   {
+    "t": 0.1,
+    "kind": "phone_tap",
+    "momentary_lufs": -32.0,
+    "below_vo_db": 16.0
+   },
+   {
+    "t": 4.0,
+    "kind": "calendar_flick",
+    "momentary_lufs": -32.0,
+    "below_vo_db": 16.0
+   },
+   {
+    "t": 5.0,
+    "kind": "calendar_flick",
+    "momentary_lufs": -32.0,
+    "below_vo_db": 16.0
+   },
+   {
+    "t": 7.0,
+    "kind": "calendar_flick",
+    "momentary_lufs": -32.0,
+    "below_vo_db": 16.0
+   },
+   {
+    "t": 10.2,
+    "kind": "calendar_flick",
+    "momentary_lufs": -32.0,
+    "below_vo_db": 16.0
+   },
+   {
+    "t": 14.9,
+    "kind": "whoosh",
+    "momentary_lufs": -32.0,
+    "below_vo_db": 16.0
+   },
+   {
+    "t": 15.9,
+    "kind": "whoosh",
+    "momentary_lufs": -32.0,
+    "below_vo_db": 16.0
+   },
+   {
+    "t": 20.8,
+    "kind": "chai_cup",
+    "momentary_lufs": -32.0,
+    "below_vo_db": 16.0
+   },
+   {
+    "t": 24.8,
+    "kind": "calendar_flick",
+    "momentary_lufs": -32.0,
+    "below_vo_db": 16.0
+   }
+  ],
+  "pass": true
+ },
+ "captions": {
+  "captions": 15,
+  "exact_text_match": true,
+  "words": 71,
+  "required_spellings": {
+   "माँ": 3,
+   "धोऊँगा": 3,
+   "कॉन्टेक्स्ट": 1,
+   "अंदाज़ा": 1,
+   "आएगा": 1
+  },
+  "cue_times_match": true,
+  "max_lines": 2,
+  "all_inside_safe_area": true,
+  "boxes": [
+   [
+    248,
+    1265,
+    763,
+    1497
+   ],
+   [
+    280,
+    1265,
+    739,
+    1497
+   ],
+   [
+    278,
+    1265,
+    743,
+    1497
+   ],
+   [
+    251,
+    1265,
+    764,
+    1512
+   ],
+   [
+    147,
+    1382,
+    866,
+    1526
+   ],
+   [
+    113,
+    1382,
+    908,
+    1497
+   ],
+   [
+    141,
+    1382,
+    872,
+    1497
+   ],
+   [
+    237,
+    1265,
+    776,
+    1510
+   ],
+   [
+    219,
+    1265,
+    796,
+    1497
+   ],
+   [
+    175,
+    1265,
+    848,
+    1514
+   ],
+   [
+    171,
+    1265,
+    850,
+    1519
+   ],
+   [
+    236,
+    1265,
+    778,
+    1497
+   ],
+   [
+    344,
+    1382,
+    670,
+    1506
+   ],
+   [
+    271,
+    1265,
+    747,
+    1510
+   ],
+   [
+    276,
+    1275,
+    739,
+    1512
+   ]
+  ],
+  "pass": true
+ }
+}

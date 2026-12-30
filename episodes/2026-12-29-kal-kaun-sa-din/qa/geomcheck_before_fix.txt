@@ -1,0 +1,14 @@
+Scan of the FIRST render's scene (before the QA fixes). Frames scanned: 840
+PENETRATIONS (in-frame vertices > 4 mm deep; table depth saturates at half the 3.8 cm top):
+   kabir.L:table [175-180 verts 9 depth 0.019 m] [277-313 verts 1 depth 0.019 m] [496-539 verts 11 depth 0.019 m] [578-591 verts 2 depth 0.019 m] [634-689 verts 5 depth 0.019 m] [814-840 verts 22 depth 0.019 m]
+   kabir.R:other [662-662 verts 1 depth 0.011 m] [676-676 verts 1 depth 0.012 m]
+   kabir.R:table [175-372 verts 402 depth 0.019 m] [496-543 verts 402 depth 0.019 m] [578-589 verts 402 depth 0.019 m]
+   meera.L:self [75-79 verts 22 depth 0.018 m] [93-112 verts 91 depth 0.028 m] [125-174 verts 370 depth 0.080 m] [277-495 verts 260 depth 0.086 m] [603-613 verts 251 depth 0.084 m] [634-812 verts 298 depth 0.095 m]
+   meera.R:self [75-79 verts 15 depth 0.014 m] [94-111 verts 17 depth 0.016 m] [283-286 verts 4 depth 0.009 m] [331-332 verts 6 depth 0.008 m] [703-724 verts 88 depth 0.032 m]
+   meera.R:table [628-633 verts 141 depth 0.019 m] [697-708 verts 202 depth 0.019 m]
+GARMENT SOLIDIFY SPIKES (even-offset shell vs clamped shell, max vertex deviation > 1 cm, in frame):
+   kabir_pants [175-372 0.02 m] [496-605 0.02 m] [634-840 0.02 m]
+   kabir_tshirt [102-102 0.72 m] [117-119 0.88 m] [175-372 3.17 m] [496-604 1.86 m] [634-840 0.80 m]
+   meera_dupatta [69-136 0.28 m] [141-174 0.41 m] [277-495 0.21 m] [600-607 0.02 m] [634-840 0.32 m]
+   meera_kurta [32-33 0.31 m] [70-84 0.44 m] [106-107 0.04 m] [109-112 0.06 m] [114-133 0.30 m] [149-153 0.01 m] [170-171 0.03 m] [280-330 0.59 m] [333-335 0.22 m] [634-634 0.01 m] [695-695 0.03 m] [708-730 0.14 m] [735-739 0.06 m] [746-776 0.26 m]
+Also found separately: hand-target quaternion sign flips spun Kabir's hands for half a frame at subframes 182.5, 242.5, 690.5 (0.3-0.4 m).

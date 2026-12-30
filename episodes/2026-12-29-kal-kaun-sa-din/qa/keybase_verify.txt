@@ -1,0 +1,10 @@
+logged in as shubhamsrock09 (oneshot device, nothing written to disk)
+local:  87130459 bytes  sha256 70ef59e8d238a42c56fcef77132bb89f4a94879a1c378935fae68bb435c93167
+verify only (no upload): /keybase/private/shubhamsrock09/dusk-facts/29-december/hindi-premium-3d-dusk-ig-yt.mp4
+remote: 87130459 bytes  sha256 70ef59e8d238a42c56fcef77132bb89f4a94879a1c378935fae68bb435c93167
+VERIFIED: size and SHA-256 match
+--- listing of dusk-facts/29-december
+-rw-rw-r--       87130459 Dec 30 10:54 hindi-premium-3d-dusk-ig-yt.mp4
+--- stat
+/private/shubhamsrock09/dusk-facts/29-december/hindi-premium-3d-dusk-ig-yt.mp4
+2026-12-30 10:54:13 UTC	FILE	87130459	hindi-premium-3d-dusk-ig-yt.mp4	shubhamsrock09	COMPLETE

@@ -1,0 +1,215 @@
+{
+ "version": "2026-12-29",
+ "characters": {
+  "meera": {
+   "base": "GEO-body_female_stylized",
+   "scale": 0.985,
+   "eye": [
+    0.0473,
+    -0.0804,
+    1.4633
+   ],
+   "eye_r": 0.0387,
+   "skin": "#84533A",
+   "lips": "#6B3330",
+   "blush": 0.14,
+   "iris": "#4E3019",
+   "iris_r": 0.42,
+   "torso": 0.17,
+   "hips": 0.15,
+   "belly": 0.022,
+   "cheeks": 0.0055,
+   "jaw_w": 1.065,
+   "face_len": 0.003,
+   "folds": 0.0013,
+   "rest_lid": 0.17,
+   "hair": "#141010",
+   "silver": "#B9B6B0",
+   "brow": "#1B1412",
+   "lash_len": 0.0085,
+   "brow_band": 0.0062
+  },
+  "kabir": {
+   "base": "GEO-body_male_stylized",
+   "scale": 0.93,
+   "eye": [
+    0.0407,
+    -0.0843,
+    1.63
+   ],
+   "eye_r": 0.0387,
+   "skin": "#7A4B33",
+   "lips": "#5F332D",
+   "blush": 0.07,
+   "iris": "#432916",
+   "iris_r": 0.45,
+   "torso": -0.09,
+   "hips": -0.05,
+   "belly": 0.0,
+   "cheeks": -0.0015,
+   "jaw_w": 0.94,
+   "face_len": 0.004,
+   "folds": 0.0,
+   "rest_lid": 0.04,
+   "arm_thin": 0.84,
+   "shoulder_w": 0.93,
+   "hair": "#0F0C0B",
+   "silver": null,
+   "brow": "#120E0C",
+   "lash_len": 0.0058,
+   "brow_band": 0.0088
+  }
+ },
+ "wardrobe_colours": {
+  "kurta": "#D79B32",
+  "dupatta": "#18716C",
+  "salwar": "#EFE3C8",
+  "tshirt": "#364A83",
+  "neck_rib": "#F2EBDD",
+  "pants": "#373943",
+  "gold": "#D4A84A",
+  "bindi": "#6E1023",
+  "thread": "#B3121B",
+  "border": "#7A1F2B"
+ },
+ "set": {
+  "TABLE": {
+   "c": [
+    0.0,
+    0.42
+   ],
+   "w": 1.3,
+   "d": 0.82,
+   "h": 0.762
+  },
+  "ROOM": {
+   "x0": -1.7,
+   "x1": 2.05,
+   "y0": -3.0,
+   "y1": 2.35,
+   "h": 2.85
+  },
+  "POS": {
+   "meera": [
+    -0.32,
+    1.0
+   ],
+   "kabir": [
+    0.38,
+    1.1
+   ],
+   "calendar": [
+    -0.3,
+    0.56
+   ],
+   "phone": [
+    -0.55,
+    0.4
+   ],
+   "cup": [
+    -0.62,
+    0.64
+   ],
+   "bowls": [
+    -0.16,
+    0.7
+   ],
+   "saucer": [
+    0.33,
+    0.66
+   ],
+   "sponge": [
+    -0.42,
+    0.74
+   ],
+   "rack": [
+    1.66,
+    1.86
+   ],
+   "sink": [
+    1.73,
+    0.95
+   ],
+   "fridge": [
+    -1.25,
+    1.95
+   ]
+  },
+  "FACING_deg": {
+   "meera": 38.0,
+   "kabir": -40.0
+  }
+ },
+ "calendar": {
+  "14": {
+   "meaning": "yesterday",
+   "ink": "#1F70C4",
+   "band": "#75D8FF",
+   "role": "flip tab"
+  },
+  "15": {
+   "meaning": "today (आज)",
+   "ink": "#34261E",
+   "band": "#C44034",
+   "role": "fixed"
+  },
+  "16": {
+   "meaning": "tomorrow",
+   "ink": "#E2741A",
+   "band": "#FFB279",
+   "role": "flip tab"
+  }
+ },
+ "captions": {
+  "font": "NotoSansDevanagari-Bold",
+  "size_px": 84,
+  "fill": "#FFFFFF",
+  "outline": "#0E1A3A",
+  "ambiguous_kal": "#FFDD6B",
+  "yesterday": "#75D8FF",
+  "tomorrow": "#FFB279",
+  "max_lines": 2,
+  "safe_px": {
+   "top": 180,
+   "bottom": 360,
+   "left": 100,
+   "right": 160
+  }
+ },
+ "voice": {
+  "name": "Samay",
+  "role": "narrator voice only, never a character",
+  "engine": "edge-tts",
+  "voice": "hi-IN-MadhurNeural",
+  "base_rate": "+12%",
+  "comeback_pitch": "+4Hz",
+  "stretch_limits": [
+   0.84,
+   1.12
+  ],
+  "tts_spelling_hints": {
+   "धोऊँगा": "धोऊँऊँगा",
+   "माँ": "मां"
+  }
+ },
+ "audio": {
+  "integrated_lufs": -16.0,
+  "true_peak_max_dbtp": -1.0,
+  "sfx_under_vo_db": [
+   14,
+   18
+  ],
+  "music": null,
+  "sr": 48000
+ },
+ "video": {
+  "w": 1080,
+  "h": 1920,
+  "fps": 30,
+  "lenses_mm": {
+   "env": 35,
+   "faces": 50,
+   "inserts": 85
+  }
+ }
+}

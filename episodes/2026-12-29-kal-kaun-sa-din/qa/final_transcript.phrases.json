@@ -1,0 +1,202 @@
+[
+ {
+  "i": 0,
+  "window": [
+   0.0,
+   2.0
+  ],
+  "script": "एआई ‘कल’ पर अटक गया!",
+  "heard": "AI कल पर अटक गया.",
+  "words": 5,
+  "matched": 5,
+  "boundary_moves": []
+ },
+ {
+  "i": 1,
+  "window": [
+   2.0,
+   3.9
+  ],
+  "script": "माँ ने सिर्फ़ ‘कल’ लिखा।",
+  "heard": "माने सिर्फ कल लिखा",
+  "words": 5,
+  "matched": 5,
+  "boundary_moves": [
+   {
+    "script": "माँ",
+    "heard": "माने",
+    "s": null,
+    "match": "merged"
+   },
+   {
+    "script": "ने",
+    "heard": "माने",
+    "s": null,
+    "match": "merged"
+   }
+  ]
+ },
+ {
+  "i": 2,
+  "window": [
+   3.9,
+   5.8
+  ],
+  "script": "बीता हुआ या आने वाला?",
+  "heard": "बीता हुआ या आने वाला",
+  "words": 5,
+  "matched": 5,
+  "boundary_moves": []
+ },
+ {
+  "i": 3,
+  "window": [
+   5.8,
+   7.8
+  ],
+  "script": "“मैंने कल बर्तन धोए थे।”",
+  "heard": "मैंने कल बर्तन धोए थे",
+  "words": 5,
+  "matched": 5,
+  "boundary_moves": []
+ },
+ {
+  "i": 4,
+  "window": [
+   7.8,
+   9.2
+  ],
+  "script": "यानी बीता हुआ कल।",
+  "heard": "यानि बीता हुआ कल",
+  "words": 4,
+  "matched": 4,
+  "boundary_moves": []
+ },
+ {
+  "i": 5,
+  "window": [
+   9.2,
+   10.8
+  ],
+  "script": "“मैं कल बर्तन धोऊँगा।”",
+  "heard": "मैं कल बर्तन धोऊंगा.",
+  "words": 4,
+  "matched": 4,
+  "boundary_moves": []
+ },
+ {
+  "i": 6,
+  "window": [
+   10.8,
+   12.4
+  ],
+  "script": "यानी आने वाला कल।",
+  "heard": "यानि आने वाला कल",
+  "words": 4,
+  "matched": 4,
+  "boundary_moves": []
+ },
+ {
+  "i": 7,
+  "window": [
+   12.4,
+   14.2
+  ],
+  "script": "एआई पूरा वाक्य देखता है।",
+  "heard": "AI पूरा वाक्य देखता है.",
+  "words": 5,
+  "matched": 5,
+  "boundary_moves": []
+ },
+ {
+  "i": 8,
+  "window": [
+   14.2,
+   16.5
+  ],
+  "script": "सुराग हैं ‘धोए थे’ और ‘धोऊँगा’।",
+  "heard": "सुराग है धोए थे और धोओंगा",
+  "words": 6,
+  "matched": 6,
+  "boundary_moves": []
+ },
+ {
+  "i": 9,
+  "window": [
+   16.5,
+   18.5
+  ],
+  "script": "असली समझदारी है कॉन्टेक्स्ट पकड़ना।",
+  "heard": "असली समुझदारी है कॉंटेक्स्ट पकड़ना",
+  "words": 5,
+  "matched": 5,
+  "boundary_moves": []
+ },
+ {
+  "i": 10,
+  "window": [
+   18.5,
+   21.1
+  ],
+  "script": "वरना एआई अंदाज़ा लगाएगा या पूछेगा।",
+  "heard": "वरना एआई अंडाजा लगाएगा या पूछेगा.",
+  "words": 6,
+  "matched": 6,
+  "boundary_moves": []
+ },
+ {
+  "i": 11,
+  "window": [
+   21.1,
+   23.0
+  ],
+  "script": "बेटा बोला, “माँ, कल धोऊँगा।”",
+  "heard": "बेटा बोला मा कल धो उंगा",
+  "words": 5,
+  "matched": 5,
+  "boundary_moves": [
+   {
+    "script": "धोऊँगा।”",
+    "heard": "धो उंगा",
+    "s": null,
+    "match": "split"
+   }
+  ]
+ },
+ {
+  "i": 12,
+  "window": [
+   23.0,
+   24.0
+  ],
+  "script": "माँ बोलीं,",
+  "heard": "मा बोली",
+  "words": 2,
+  "matched": 2,
+  "boundary_moves": []
+ },
+ {
+  "i": 13,
+  "window": [
+   24.0,
+   26.2
+  ],
+  "script": "“ये तूने कल भी कहा था!”",
+  "heard": "ये तूने कल भी कहा था",
+  "words": 6,
+  "matched": 6,
+  "boundary_moves": []
+ },
+ {
+  "i": 14,
+  "window": [
+   26.2,
+   28.0
+  ],
+  "script": "तुम्हारा ‘कल’ कब आएगा?",
+  "heard": "तुम्हारा कल कब आएगा?",
+  "words": 4,
+  "matched": 4,
+  "boundary_moves": []
+ }
+]

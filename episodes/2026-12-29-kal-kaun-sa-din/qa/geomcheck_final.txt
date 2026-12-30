@@ -1,0 +1,10 @@
+frames scanned: 840
+PENETRATIONS (in-frame vertices > 4 mm deep): 
+   meera.L:self [75-79 verts 22 depth 0.018 m] [93-112 verts 75 depth 0.026 m]
+   meera.R:self [75-79 verts 15 depth 0.014 m] [94-112 verts 17 depth 0.016 m] [703-720 verts 68 depth 0.032 m]
+   meera.R:table [629-632 verts 42 depth 0.017 m] [697-708 verts 202 depth 0.019 m]
+BBOX JUMPS > 6 cm per quarter frame: 
+   cal_card_14 [121-122 0.08 m] [209-210 0.09 m] [301-303 0.09 m] [447-448 0.09 m] [477-479 0.09 m] [744-745 0.09 m]
+   cal_card_16 [150-151 0.08 m] [301-303 0.09 m] [447-449 0.09 m] [477-478 0.09 m] [744-745 0.09 m]
+   phone_case [211-211 0.81 m]
+   phone_screen [211-211 0.81 m]

@@ -1,0 +1,698 @@
+{
+ "model": "large-v3",
+ "language": "hi",
+ "script_words": 71,
+ "matched_words_per_line": 71,
+ "matched_words_per_phrase": 71,
+ "segments": [
+  {
+   "line": 0,
+   "start": -0.33,
+   "end": 1.47,
+   "text": "AI कल पर अटक गया."
+  },
+  {
+   "line": 1,
+   "start": 1.67,
+   "end": 5.35,
+   "text": "माने सिर्फ कल लिखा, बीता हुआ या आने वाला"
+  },
+  {
+   "line": 2,
+   "start": 5.47,
+   "end": 8.99,
+   "text": "मैंने कल बर्तन धोए थे यानि बीता हुआ कल"
+  },
+  {
+   "line": 3,
+   "start": 8.87,
+   "end": 12.03,
+   "text": "मैं कल बर्तन धोऊंगा, यानि आने वाला कल."
+  },
+  {
+   "line": 4,
+   "start": 12.07,
+   "end": 16.37,
+   "text": "AI पूरा वाक्य देखता है, सुराग है, धोए थे और धोओंगा."
+  },
+  {
+   "line": 5,
+   "start": 16.17,
+   "end": 20.79,
+   "text": "असली समुझदारी है कॉंटेक्स्ट पकड़ना, वरना AI अंदाजा लगाएगा या पूछेगा."
+  },
+  {
+   "line": 6,
+   "start": 20.77,
+   "end": 23.53,
+   "text": "बेटा बोला मा कल धोँगा मा बोली"
+  },
+  {
+   "line": 7,
+   "start": 23.67,
+   "end": 27.53,
+   "text": "ये तूने कल भी कहा था, तुम्हारा कल कब आएगा?"
+  }
+ ],
+ "rows": [
+  {
+   "script": "एआई",
+   "heard": "AI",
+   "s": -0.33,
+   "match": "equal",
+   "line": 0,
+   "phrase": 0,
+   "k": 0
+  },
+  {
+   "script": "‘कल’",
+   "heard": "कल",
+   "s": 0.21,
+   "match": "equal",
+   "line": 0,
+   "phrase": 0,
+   "k": 1
+  },
+  {
+   "script": "पर",
+   "heard": "पर",
+   "s": 0.61,
+   "match": "equal",
+   "line": 0,
+   "phrase": 0,
+   "k": 2
+  },
+  {
+   "script": "अटक",
+   "heard": "अटक",
+   "s": 0.83,
+   "match": "equal",
+   "line": 0,
+   "phrase": 0,
+   "k": 3
+  },
+  {
+   "script": "गया!",
+   "heard": "गया.",
+   "s": 1.15,
+   "match": "equal",
+   "line": 0,
+   "phrase": 0,
+   "k": 4
+  },
+  {
+   "script": "माँ",
+   "heard": "माने",
+   "s": 1.67,
+   "match": "merged",
+   "line": 1,
+   "phrase": 1,
+   "k": 0
+  },
+  {
+   "script": "ने",
+   "heard": "माने",
+   "s": 1.67,
+   "match": "merged",
+   "line": 1,
+   "phrase": 1,
+   "k": 1
+  },
+  {
+   "script": "सिर्फ़",
+   "heard": "सिर्फ",
+   "s": 2.37,
+   "match": "equal",
+   "line": 1,
+   "phrase": 1,
+   "k": 2
+  },
+  {
+   "script": "‘कल’",
+   "heard": "कल",
+   "s": 2.81,
+   "match": "equal",
+   "line": 1,
+   "phrase": 1,
+   "k": 3
+  },
+  {
+   "script": "लिखा।",
+   "heard": "लिखा,",
+   "s": 3.03,
+   "match": "equal",
+   "line": 1,
+   "phrase": 1,
+   "k": 4
+  },
+  {
+   "script": "बीता",
+   "heard": "बीता",
+   "s": 3.43,
+   "match": "equal",
+   "line": 1,
+   "phrase": 2,
+   "k": 0
+  },
+  {
+   "script": "हुआ",
+   "heard": "हुआ",
+   "s": 4.25,
+   "match": "equal",
+   "line": 1,
+   "phrase": 2,
+   "k": 1
+  },
+  {
+   "script": "या",
+   "heard": "या",
+   "s": 4.51,
+   "match": "equal",
+   "line": 1,
+   "phrase": 2,
+   "k": 2
+  },
+  {
+   "script": "आने",
+   "heard": "आने",
+   "s": 4.81,
+   "match": "equal",
+   "line": 1,
+   "phrase": 2,
+   "k": 3
+  },
+  {
+   "script": "वाला?",
+   "heard": "वाला",
+   "s": 5.05,
+   "match": "equal",
+   "line": 1,
+   "phrase": 2,
+   "k": 4
+  },
+  {
+   "script": "“मैंने",
+   "heard": "मैंने",
+   "s": 5.47,
+   "match": "equal",
+   "line": 2,
+   "phrase": 3,
+   "k": 0
+  },
+  {
+   "script": "कल",
+   "heard": "कल",
+   "s": 6.21,
+   "match": "equal",
+   "line": 2,
+   "phrase": 3,
+   "k": 1
+  },
+  {
+   "script": "बर्तन",
+   "heard": "बर्तन",
+   "s": 6.51,
+   "match": "equal",
+   "line": 2,
+   "phrase": 3,
+   "k": 2
+  },
+  {
+   "script": "धोए",
+   "heard": "धोए",
+   "s": 6.97,
+   "match": "equal",
+   "line": 2,
+   "phrase": 3,
+   "k": 3
+  },
+  {
+   "script": "थे।”",
+   "heard": "थे",
+   "s": 7.27,
+   "match": "equal",
+   "line": 2,
+   "phrase": 3,
+   "k": 4
+  },
+  {
+   "script": "यानी",
+   "heard": "यानि",
+   "s": 7.57,
+   "match": "close",
+   "line": 2,
+   "phrase": 4,
+   "k": 0
+  },
+  {
+   "script": "बीता",
+   "heard": "बीता",
+   "s": 8.09,
+   "match": "equal",
+   "line": 2,
+   "phrase": 4,
+   "k": 1
+  },
+  {
+   "script": "हुआ",
+   "heard": "हुआ",
+   "s": 8.43,
+   "match": "equal",
+   "line": 2,
+   "phrase": 4,
+   "k": 2
+  },
+  {
+   "script": "कल।",
+   "heard": "कल",
+   "s": 8.69,
+   "match": "equal",
+   "line": 2,
+   "phrase": 4,
+   "k": 3
+  },
+  {
+   "script": "“मैं",
+   "heard": "मैं",
+   "s": 8.87,
+   "match": "equal",
+   "line": 3,
+   "phrase": 5,
+   "k": 0
+  },
+  {
+   "script": "कल",
+   "heard": "कल",
+   "s": 9.37,
+   "match": "equal",
+   "line": 3,
+   "phrase": 5,
+   "k": 1
+  },
+  {
+   "script": "बर्तन",
+   "heard": "बर्तन",
+   "s": 9.63,
+   "match": "equal",
+   "line": 3,
+   "phrase": 5,
+   "k": 2
+  },
+  {
+   "script": "धोऊँगा।”",
+   "heard": "धोऊंगा,",
+   "s": 10.01,
+   "match": "equal",
+   "line": 3,
+   "phrase": 5,
+   "k": 3
+  },
+  {
+   "script": "यानी",
+   "heard": "यानि",
+   "s": 10.61,
+   "match": "close",
+   "line": 3,
+   "phrase": 6,
+   "k": 0
+  },
+  {
+   "script": "आने",
+   "heard": "आने",
+   "s": 11.09,
+   "match": "equal",
+   "line": 3,
+   "phrase": 6,
+   "k": 1
+  },
+  {
+   "script": "वाला",
+   "heard": "वाला",
+   "s": 11.43,
+   "match": "equal",
+   "line": 3,
+   "phrase": 6,
+   "k": 2
+  },
+  {
+   "script": "कल।",
+   "heard": "कल.",
+   "s": 11.73,
+   "match": "equal",
+   "line": 3,
+   "phrase": 6,
+   "k": 3
+  },
+  {
+   "script": "एआई",
+   "heard": "AI",
+   "s": 12.07,
+   "match": "equal",
+   "line": 4,
+   "phrase": 7,
+   "k": 0
+  },
+  {
+   "script": "पूरा",
+   "heard": "पूरा",
+   "s": 12.55,
+   "match": "equal",
+   "line": 4,
+   "phrase": 7,
+   "k": 1
+  },
+  {
+   "script": "वाक्य",
+   "heard": "वाक्य",
+   "s": 12.99,
+   "match": "equal",
+   "line": 4,
+   "phrase": 7,
+   "k": 2
+  },
+  {
+   "script": "देखता",
+   "heard": "देखता",
+   "s": 13.37,
+   "match": "equal",
+   "line": 4,
+   "phrase": 7,
+   "k": 3
+  },
+  {
+   "script": "है।",
+   "heard": "है,",
+   "s": 13.77,
+   "match": "equal",
+   "line": 4,
+   "phrase": 7,
+   "k": 4
+  },
+  {
+   "script": "सुराग",
+   "heard": "सुराग",
+   "s": 14.05,
+   "match": "equal",
+   "line": 4,
+   "phrase": 8,
+   "k": 0
+  },
+  {
+   "script": "हैं",
+   "heard": "है,",
+   "s": 14.53,
+   "match": "close",
+   "line": 4,
+   "phrase": 8,
+   "k": 1
+  },
+  {
+   "script": "‘धोए",
+   "heard": "धोए",
+   "s": 14.81,
+   "match": "equal",
+   "line": 4,
+   "phrase": 8,
+   "k": 2
+  },
+  {
+   "script": "थे’",
+   "heard": "थे",
+   "s": 15.23,
+   "match": "equal",
+   "line": 4,
+   "phrase": 8,
+   "k": 3
+  },
+  {
+   "script": "और",
+   "heard": "और",
+   "s": 15.51,
+   "match": "equal",
+   "line": 4,
+   "phrase": 8,
+   "k": 4
+  },
+  {
+   "script": "‘धोऊँगा’।",
+   "heard": "धोओंगा.",
+   "s": 15.81,
+   "match": "close",
+   "line": 4,
+   "phrase": 8,
+   "k": 5
+  },
+  {
+   "script": "असली",
+   "heard": "असली",
+   "s": 16.17,
+   "match": "equal",
+   "line": 5,
+   "phrase": 9,
+   "k": 0
+  },
+  {
+   "script": "समझदारी",
+   "heard": "समुझदारी",
+   "s": 16.73,
+   "match": "close",
+   "line": 5,
+   "phrase": 9,
+   "k": 1
+  },
+  {
+   "script": "है",
+   "heard": "है",
+   "s": 17.23,
+   "match": "equal",
+   "line": 5,
+   "phrase": 9,
+   "k": 2
+  },
+  {
+   "script": "कॉन्टेक्स्ट",
+   "heard": "कॉंटेक्स्ट",
+   "s": 17.41,
+   "match": "close",
+   "line": 5,
+   "phrase": 9,
+   "k": 3
+  },
+  {
+   "script": "पकड़ना।",
+   "heard": "पकड़ना,",
+   "s": 17.95,
+   "match": "equal",
+   "line": 5,
+   "phrase": 9,
+   "k": 4
+  },
+  {
+   "script": "वरना",
+   "heard": "वरना",
+   "s": 18.33,
+   "match": "equal",
+   "line": 5,
+   "phrase": 10,
+   "k": 0
+  },
+  {
+   "script": "एआई",
+   "heard": "AI",
+   "s": 18.77,
+   "match": "equal",
+   "line": 5,
+   "phrase": 10,
+   "k": 1
+  },
+  {
+   "script": "अंदाज़ा",
+   "heard": "अंदाजा",
+   "s": 19.03,
+   "match": "equal",
+   "line": 5,
+   "phrase": 10,
+   "k": 2
+  },
+  {
+   "script": "लगाएगा",
+   "heard": "लगाएगा",
+   "s": 19.63,
+   "match": "equal",
+   "line": 5,
+   "phrase": 10,
+   "k": 3
+  },
+  {
+   "script": "या",
+   "heard": "या",
+   "s": 20.13,
+   "match": "equal",
+   "line": 5,
+   "phrase": 10,
+   "k": 4
+  },
+  {
+   "script": "पूछेगा।",
+   "heard": "पूछेगा.",
+   "s": 20.31,
+   "match": "equal",
+   "line": 5,
+   "phrase": 10,
+   "k": 5
+  },
+  {
+   "script": "बेटा",
+   "heard": "बेटा",
+   "s": 20.77,
+   "match": "equal",
+   "line": 6,
+   "phrase": 11,
+   "k": 0
+  },
+  {
+   "script": "बोला,",
+   "heard": "बोला",
+   "s": 21.35,
+   "match": "equal",
+   "line": 6,
+   "phrase": 11,
+   "k": 1
+  },
+  {
+   "script": "“माँ,",
+   "heard": "मा",
+   "s": 21.63,
+   "match": "close",
+   "line": 6,
+   "phrase": 11,
+   "k": 2
+  },
+  {
+   "script": "कल",
+   "heard": "कल",
+   "s": 21.93,
+   "match": "equal",
+   "line": 6,
+   "phrase": 11,
+   "k": 3
+  },
+  {
+   "script": "धोऊँगा।”",
+   "heard": "धोँगा",
+   "s": 22.31,
+   "match": "close",
+   "line": 6,
+   "phrase": 11,
+   "k": 4
+  },
+  {
+   "script": "माँ",
+   "heard": "मा",
+   "s": 22.85,
+   "match": "close",
+   "line": 6,
+   "phrase": 12,
+   "k": 0
+  },
+  {
+   "script": "बोलीं,",
+   "heard": "बोली",
+   "s": 23.15,
+   "match": "close",
+   "line": 6,
+   "phrase": 12,
+   "k": 1
+  },
+  {
+   "script": "“ये",
+   "heard": "ये",
+   "s": 23.67,
+   "match": "equal",
+   "line": 7,
+   "phrase": 13,
+   "k": 0
+  },
+  {
+   "script": "तूने",
+   "heard": "तूने",
+   "s": 24.21,
+   "match": "equal",
+   "line": 7,
+   "phrase": 13,
+   "k": 1
+  },
+  {
+   "script": "कल",
+   "heard": "कल",
+   "s": 24.59,
+   "match": "equal",
+   "line": 7,
+   "phrase": 13,
+   "k": 2
+  },
+  {
+   "script": "भी",
+   "heard": "भी",
+   "s": 24.95,
+   "match": "equal",
+   "line": 7,
+   "phrase": 13,
+   "k": 3
+  },
+  {
+   "script": "कहा",
+   "heard": "कहा",
+   "s": 25.13,
+   "match": "equal",
+   "line": 7,
+   "phrase": 13,
+   "k": 4
+  },
+  {
+   "script": "था!”",
+   "heard": "था,",
+   "s": 25.49,
+   "match": "equal",
+   "line": 7,
+   "phrase": 13,
+   "k": 5
+  },
+  {
+   "script": "तुम्हारा",
+   "heard": "तुम्हारा",
+   "s": 25.79,
+   "match": "equal",
+   "line": 7,
+   "phrase": 14,
+   "k": 0
+  },
+  {
+   "script": "‘कल’",
+   "heard": "कल",
+   "s": 26.57,
+   "match": "equal",
+   "line": 7,
+   "phrase": 14,
+   "k": 1
+  },
+  {
+   "script": "कब",
+   "heard": "कब",
+   "s": 26.85,
+   "match": "equal",
+   "line": 7,
+   "phrase": 14,
+   "k": 2
+  },
+  {
+   "script": "आएगा?",
+   "heard": "आएगा?",
+   "s": 27.09,
+   "match": "equal",
+   "line": 7,
+   "phrase": 14,
+   "k": 3
+  }
+ ]
+}
