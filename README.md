@@ -8,9 +8,9 @@ Shubham's own animated-shorts studio: one repo for the code, episodes, data and 
 - **duskfacts (English)** - retention-first fact shorts.
 - Formats in rotation: What If premise episodes, anatomy reveals, isometric explainers, voxel scenes, kinetic type, stick-figure stories, UI/screen stories and object transformations. What If is one format here, not the name of the studio.
 
-## The 45 Kiro skills
+## The 51 Kiro skills
 
-Agent skills live in `.kiro/skills/` (45 skills, each with its own `SKILL.md`). Start from `.kiro/skills/README.md` for the index, the per-episode stack picker and the locked production rules. The library covers:
+Agent skills live in `.kiro/skills/` (51 skills, each with its own `SKILL.md`). Start from `.kiro/skills/README.md` for the index, the per-episode stack picker and the locked production rules. The library covers:
 
 - **Direction and story:** cinematic-direction, story-writing, script-writing, hook-and-title, what-if-script, fact-checking, viral-youtube-short-anatomy, virality-reviewer, retention-optimizer
 - **Look and motion:** motion-design, motion-graphics, animation-3d, remotion-3d-animation, claude-3d-animated-shorts, cinetic, kinetic-typography, isometric-illustration, isometric-explainer, anatomy-isometric, anatomy-reveal, voxel-art, stick-figure-animation, transitions-and-effects, ui-screen-animation, object-transformation, parallax-and-depth, lighting-and-color
@@ -42,7 +42,7 @@ Agent skills live in `.kiro/skills/` (45 skills, each with its own `SKILL.md`). 
 
 | Path | What |
 | --- | --- |
-| `.kiro/skills/` | The 45 Kiro agent skills plus their index and stack picker |
+| `.kiro/skills/` | The 51 Kiro agent skills plus their index and stack picker |
 | `SKILL.md` | The studio's root agent skill: routing, rules and pipeline |
 | `references/` | Formula, look, kit, sound and traps references for episode work |
 | `studio/` | The Remotion project: engine, cast, sets and episodes (`rewind`, `copy-paste` are the reference episodes) |

@@ -1,6 +1,6 @@
 # Kiro Skills Bundle — 30 Dec 2026
 
-45 skills for Kiro workspace repo `0xshubhambuilds/animation-studio`.
+51 skills for Kiro workspace repo `0xshubhambuilds/animation-studio`.
 Prepared locally only. NOT pushed to GitHub, no Kiro session changed.
 
 ## Install (browser/Kiro step)
