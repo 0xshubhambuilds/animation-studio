@@ -1,0 +1,10 @@
+logged in as shubhamsrock09 (oneshot device, nothing written to disk)
+local:  96864422 bytes  sha256 4a1f5ccc4eed39a8bcdd0e0308a7288429dca7f38024194d405a3fa79d0682fb
+uploaded -> /keybase/private/shubhamsrock09/dusk-facts/2-january/padlock-pin-tumbler-gears-ig-midnight-yt.mp4
+remote: 96864422 bytes  sha256 4a1f5ccc4eed39a8bcdd0e0308a7288429dca7f38024194d405a3fa79d0682fb
+VERIFIED: size and SHA-256 match
+--- listing of dusk-facts/2-january
+-rw-rw-r--      96864422 Jan 02 06:47 padlock-pin-tumbler-gears-ig-midnight-yt.mp4
+--- stat
+/private/shubhamsrock09/dusk-facts/2-january/padlock-pin-tumbler-gears-ig-midnight-yt.mp4
+2027-01-02 06:47:51 UTC	FILE	96864422	padlock-pin-tumbler-gears-ig-midnight-yt.mp4	shubhamsrock09	COMPLETE

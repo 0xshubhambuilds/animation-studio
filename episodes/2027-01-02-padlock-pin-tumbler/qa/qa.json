@@ -1,0 +1,196 @@
+{
+ "file": "padlock-pin-tumbler-gears-ig-midnight-yt.mp4",
+ "size_bytes": 96864422,
+ "sha256": "4a1f5ccc4eed39a8bcdd0e0308a7288429dca7f38024194d405a3fa79d0682fb",
+ "video": {
+  "codec": "h264",
+  "profile": "High",
+  "w": 1080,
+  "h": 1920,
+  "fps": "30/1",
+  "avg_fps": "30/1",
+  "frames": "840",
+  "duration": "28.000000",
+  "pix_fmt": "yuv420p",
+  "color": "bt709"
+ },
+ "audio": {
+  "codec": "aac",
+  "sr": "48000",
+  "ch": 2,
+  "duration": "28.000000",
+  "bitrate": "257755"
+ },
+ "container_duration": "28.000000",
+ "decoded_audio_s": 28.0107,
+ "silence": {
+  "-50dBFS": {
+   "max_gap_s": 0.13,
+   "longest": [
+    [
+     24.05,
+     0.13
+    ],
+    [
+     6.5,
+     0.08
+    ],
+    [
+     27.17,
+     0.08
+    ],
+    [
+     8.84,
+     0.06
+    ],
+    [
+     0.0,
+     0.02
+    ]
+   ],
+   "coverage": 0.9814
+  },
+  "-45dBFS": {
+   "max_gap_s": 0.16,
+   "longest": [
+    [
+     24.02,
+     0.16
+    ],
+    [
+     6.48,
+     0.1
+    ],
+    [
+     27.17,
+     0.08
+    ],
+    [
+     8.84,
+     0.06
+    ],
+    [
+     0.0,
+     0.02
+    ]
+   ],
+   "coverage": 0.9743
+  },
+  "coverage_50ms_-45dBFS": 0.9875
+ },
+ "silencedetect_-50dB_0.1s": [
+  "[silencedetect @ 0x7fb580002880] silence_start: 24.069979",
+  "[silencedetect @ 0x7fb580002880] silence_end: 24.181812 | silence_duration: 0.111833"
+ ],
+ "loudness": "Summary:\n\n  Integrated loudness:\n    I:         -17.5 LUFS\n    Threshold: -27.7 LUFS\n\n  Loudness range:\n    LRA:         9.2 LU\n    Threshold: -37.7 LUFS\n    LRA low:   -22.7 LUFS\n    LRA high:  -13.4 LUFS\n\n  True peak:\n    Peak:       -2.3 dBFS\n[out#0/null @ 0x29eadd00] video:361KiB audio:5252KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: unknown\nframe=  840 fps=371 q=-0.0 Lsize=N/A time=00:00:28.00 bitrate=N/A speed=12.4x",
+ "sync_global_offset_ms": [
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0
+ ],
+ "sync_hero_onsets_ms": [
+  [
+   "red key seats",
+   6.4,
+   0.7
+  ],
+  [
+   "blocked knock 1",
+   9.1,
+   -19.2
+  ],
+  [
+   "blocked knock 2",
+   9.55,
+   0.4
+  ],
+  [
+   "plug springs back to zero",
+   9.92,
+   0.5
+  ],
+  [
+   "brass key seats",
+   15.7,
+   -21.4
+  ],
+  [
+   "cam lobe meets bolt",
+   19.198,
+   -24.8
+  ],
+  [
+   "shackle springs open (hits stop +0.085 s)",
+   20.3111,
+   -10.0
+  ],
+  [
+   "plug reaches 90 deg stop",
+   20.7,
+   -22.1
+  ],
+  [
+   "bolt springs forward",
+   21.887,
+   -20.5
+  ],
+  [
+   "plug back at zero",
+   22.5,
+   0.7
+  ],
+  [
+   "thumb touches shackle",
+   27.25,
+   9.1
+  ],
+  [
+   "latch snaps into the notch: locked",
+   27.8,
+   0.7
+  ]
+ ],
+ "sync_dense_naive": {
+  "n": 431,
+  "median_ms": 0.44,
+  "p95_abs_ms": 56.06,
+  "max_abs_ms": 59.75,
+  "within_1_frame": 267,
+  "worst": [
+   [
+    12.507,
+    59.8,
+    "pin0 lift"
+   ],
+   [
+    1.859,
+    59.7,
+    "pin1 lift"
+   ],
+   [
+    1.661,
+    -59.4,
+    "pin0 lift"
+   ],
+   [
+    13.786,
+    59.4,
+    "pin2 lift"
+   ],
+   [
+    5.173,
+    59.4,
+    "pin1 land"
+   ]
+  ]
+ },
+ "frames": {
+  "frames_decoded": 840,
+  "black_frames": 0,
+  "min_mean_luma": 39.1,
+  "frozen_runs_10plus": [],
+  "median_frame_diff": 2.213
+ }
+}

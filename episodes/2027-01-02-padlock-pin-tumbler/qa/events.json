@@ -1,0 +1,2703 @@
+[
+{
+"t": 0.02,
+"name": "grip settles",
+"kind": "contact",
+"pan": -0.3
+},
+{
+"t": 0.031,
+"name": "red key slide",
+"kind": "continuous"
+},
+{
+"t": 0.144,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 0.638,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 0.672,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 0.704,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 0.736,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 0.766,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 0.797,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 0.827,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 1.136,
+"name": "pin1 lift",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 1.16,
+"name": "pin0 land",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 1.191,
+"name": "pin0 land",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 1.222,
+"name": "pin0 land",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 1.254,
+"name": "pin0 land",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 1.372,
+"name": "pin0 land",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 1.374,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 1.406,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 1.437,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 1.469,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 1.5,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 1.518,
+"name": "pin0 land",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 1.532,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 1.556,
+"name": "pin0 land",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 1.564,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 1.588,
+"name": "pin0 land",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 1.596,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 1.62,
+"name": "pin0 land",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 1.628,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 1.652,
+"name": "pin0 land",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 1.661,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 1.685,
+"name": "pin0 land",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 1.693,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 1.718,
+"name": "pin0 land",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 1.726,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 1.751,
+"name": "pin0 land",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 1.759,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 1.784,
+"name": "pin0 land",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 1.859,
+"name": "pin1 lift",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 1.894,
+"name": "pin1 lift",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 1.929,
+"name": "pin1 lift",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 1.965,
+"name": "pin1 lift",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 2.0,
+"name": "pin1 lift",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 2.035,
+"name": "pin1 lift",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 2.4,
+"name": "housing turns transparent",
+"kind": "accent",
+"pan": 0.0
+},
+{
+"t": 2.456,
+"name": "pin2 lift",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 2.5,
+"name": "covers slide apart",
+"kind": "continuous",
+"pan": 0.0
+},
+{
+"t": 3.336,
+"name": "pin2 lift",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 3.369,
+"name": "pin2 lift",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 3.401,
+"name": "pin2 lift",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 3.433,
+"name": "pin2 lift",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 3.464,
+"name": "pin2 lift",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 3.496,
+"name": "pin2 lift",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 3.527,
+"name": "pin2 lift",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 3.565,
+"name": "pin2 lift",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 3.973,
+"name": "pin3 lift",
+"kind": "contact",
+"pan": 0.31
+},
+{
+"t": 4.793,
+"name": "pin3 lift",
+"kind": "contact",
+"pan": 0.31
+},
+{
+"t": 4.823,
+"name": "pin3 lift",
+"kind": "contact",
+"pan": 0.31
+},
+{
+"t": 4.86,
+"name": "pin3 lift",
+"kind": "contact",
+"pan": 0.31
+},
+{
+"t": 4.896,
+"name": "pin3 lift",
+"kind": "contact",
+"pan": 0.31
+},
+{
+"t": 4.931,
+"name": "pin3 lift",
+"kind": "contact",
+"pan": 0.31
+},
+{
+"t": 4.966,
+"name": "pin3 lift",
+"kind": "contact",
+"pan": 0.31
+},
+{
+"t": 5.0,
+"name": "pin3 lift",
+"kind": "contact",
+"pan": 0.31
+},
+{
+"t": 5.009,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 5.012,
+"name": "pin1 land",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 5.02,
+"name": "pin0 land",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 5.02,
+"name": "pin1 lift",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 5.042,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 5.045,
+"name": "pin1 land",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 5.053,
+"name": "pin0 land",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 5.075,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 5.078,
+"name": "pin1 land",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 5.086,
+"name": "pin0 land",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 5.107,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 5.11,
+"name": "pin1 land",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 5.117,
+"name": "pin0 land",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 5.138,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 5.141,
+"name": "pin1 land",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 5.149,
+"name": "pin0 land",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 5.169,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 5.173,
+"name": "pin1 land",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 5.179,
+"name": "pin0 land",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 5.205,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 5.209,
+"name": "pin0 land",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 5.245,
+"name": "pin0 land",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 5.279,
+"name": "pin0 land",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 5.313,
+"name": "pin0 land",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 5.321,
+"name": "pin3 land",
+"kind": "contact",
+"pan": 0.31
+},
+{
+"t": 5.333,
+"name": "pin4 lift",
+"kind": "contact",
+"pan": 0.37
+},
+{
+"t": 5.354,
+"name": "pin3 land",
+"kind": "contact",
+"pan": 0.31
+},
+{
+"t": 5.386,
+"name": "pin3 land",
+"kind": "contact",
+"pan": 0.31
+},
+{
+"t": 5.418,
+"name": "pin3 land",
+"kind": "contact",
+"pan": 0.31
+},
+{
+"t": 5.53,
+"name": "pin0 land",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 5.53,
+"name": "pin1 land",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 5.53,
+"name": "pin2 land",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 5.53,
+"name": "pin3 land",
+"kind": "contact",
+"pan": 0.31
+},
+{
+"t": 5.531,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 5.531,
+"name": "pin1 lift",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 5.531,
+"name": "pin2 lift",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 5.531,
+"name": "pin3 lift",
+"kind": "contact",
+"pan": 0.31
+},
+{
+"t": 5.561,
+"name": "pin3 lift",
+"kind": "contact",
+"pan": 0.31
+},
+{
+"t": 5.595,
+"name": "pin3 lift",
+"kind": "contact",
+"pan": 0.31
+},
+{
+"t": 5.629,
+"name": "pin3 lift",
+"kind": "contact",
+"pan": 0.31
+},
+{
+"t": 5.656,
+"name": "pin3 land",
+"kind": "contact",
+"pan": 0.31
+},
+{
+"t": 5.662,
+"name": "pin3 lift",
+"kind": "contact",
+"pan": 0.31
+},
+{
+"t": 5.693,
+"name": "pin3 land",
+"kind": "contact",
+"pan": 0.31
+},
+{
+"t": 5.694,
+"name": "pin3 lift",
+"kind": "contact",
+"pan": 0.31
+},
+{
+"t": 5.725,
+"name": "pin3 land",
+"kind": "contact",
+"pan": 0.31
+},
+{
+"t": 5.727,
+"name": "pin3 lift",
+"kind": "contact",
+"pan": 0.31
+},
+{
+"t": 5.757,
+"name": "pin3 land",
+"kind": "contact",
+"pan": 0.31
+},
+{
+"t": 5.763,
+"name": "pin3 lift",
+"kind": "contact",
+"pan": 0.31
+},
+{
+"t": 5.768,
+"name": "pin2 lift",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 5.789,
+"name": "pin3 land",
+"kind": "contact",
+"pan": 0.31
+},
+{
+"t": 5.8,
+"name": "pin2 lift",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 5.82,
+"name": "pin3 land",
+"kind": "contact",
+"pan": 0.31
+},
+{
+"t": 5.831,
+"name": "pin2 lift",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 5.85,
+"name": "pin3 land",
+"kind": "contact",
+"pan": 0.31
+},
+{
+"t": 5.864,
+"name": "pin2 lift",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 5.883,
+"name": "pin3 land",
+"kind": "contact",
+"pan": 0.31
+},
+{
+"t": 5.895,
+"name": "pin4 lift",
+"kind": "contact",
+"pan": 0.37
+},
+{
+"t": 5.896,
+"name": "pin2 lift",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 5.897,
+"name": "pin1 lift",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 5.911,
+"name": "pin2 land",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 5.927,
+"name": "pin4 lift",
+"kind": "contact",
+"pan": 0.37
+},
+{
+"t": 5.928,
+"name": "pin2 lift",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 5.929,
+"name": "pin1 lift",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 5.942,
+"name": "pin2 land",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 5.958,
+"name": "pin4 lift",
+"kind": "contact",
+"pan": 0.37
+},
+{
+"t": 5.96,
+"name": "pin1 lift",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 5.962,
+"name": "pin2 lift",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 5.97,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 5.973,
+"name": "pin2 land",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 5.989,
+"name": "pin4 lift",
+"kind": "contact",
+"pan": 0.37
+},
+{
+"t": 5.99,
+"name": "pin1 lift",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 6.001,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 6.003,
+"name": "pin2 land",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 6.008,
+"name": "pin1 land",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 6.024,
+"name": "pin1 lift",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 6.034,
+"name": "pin2 land",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 6.035,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 6.042,
+"name": "pin1 land",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 6.055,
+"name": "pin1 lift",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 6.065,
+"name": "pin2 land",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 6.066,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 6.069,
+"name": "pin0 land",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 6.073,
+"name": "pin1 land",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 6.097,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 6.1,
+"name": "pin0 land",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 6.104,
+"name": "pin1 land",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 6.129,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 6.132,
+"name": "pin0 land",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 6.137,
+"name": "pin1 land",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 6.162,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 6.165,
+"name": "pin0 land",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 6.17,
+"name": "pin1 land",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 6.196,
+"name": "pin0 land",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 6.199,
+"name": "pin4 land",
+"kind": "contact",
+"pan": 0.37
+},
+{
+"t": 6.228,
+"name": "pin0 land",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 6.231,
+"name": "pin4 land",
+"kind": "contact",
+"pan": 0.37
+},
+{
+"t": 6.261,
+"name": "pin0 land",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 6.264,
+"name": "pin4 land",
+"kind": "contact",
+"pan": 0.37
+},
+{
+"t": 6.356,
+"name": "pin0 land",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 6.356,
+"name": "pin1 land",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 6.356,
+"name": "pin2 land",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 6.356,
+"name": "pin3 land",
+"kind": "contact",
+"pan": 0.31
+},
+{
+"t": 6.356,
+"name": "pin4 land",
+"kind": "contact",
+"pan": 0.37
+},
+{
+"t": 6.4,
+"name": "red key seats",
+"kind": "contact",
+"pan": 0.05
+},
+{
+"t": 6.78,
+"name": "key play tick (wiggle)",
+"kind": "contact",
+"pan": 0.1
+},
+{
+"t": 6.85,
+"name": "shear line shows blocking driver",
+"kind": "accent",
+"pan": 0.2
+},
+{
+"t": 7.02,
+"name": "key play tick (wiggle)",
+"kind": "contact",
+"pan": 0.1
+},
+{
+"t": 7.298,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 7.298,
+"name": "pin1 lift",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 7.298,
+"name": "pin2 lift",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 7.298,
+"name": "pin3 lift",
+"kind": "contact",
+"pan": 0.31
+},
+{
+"t": 7.298,
+"name": "pin4 lift",
+"kind": "contact",
+"pan": 0.37
+},
+{
+"t": 7.4,
+"name": "jiggle pin tick",
+"kind": "contact",
+"pan": 0.3
+},
+{
+"t": 7.503,
+"name": "pin0 land",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 7.503,
+"name": "pin1 land",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 7.503,
+"name": "pin2 land",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 7.503,
+"name": "pin3 land",
+"kind": "contact",
+"pan": 0.31
+},
+{
+"t": 7.503,
+"name": "pin4 land",
+"kind": "contact",
+"pan": 0.37
+},
+{
+"t": 7.55,
+"name": "red key re-seats (jiggle)",
+"kind": "contact",
+"pan": 0.05
+},
+{
+"t": 7.62,
+"name": "key play tick (wiggle)",
+"kind": "contact",
+"pan": 0.1
+},
+{
+"t": 7.84,
+"name": "key play tick (wiggle)",
+"kind": "contact",
+"pan": 0.1
+},
+{
+"t": 8.2,
+"name": "jiggle pin tick",
+"kind": "contact",
+"pan": 0.3
+},
+{
+"t": 8.35,
+"name": "red key re-seats (jiggle)",
+"kind": "contact",
+"pan": 0.05
+},
+{
+"t": 8.42,
+"name": "key play tick (wiggle)",
+"kind": "contact",
+"pan": 0.1
+},
+{
+"t": 8.62,
+"name": "key play tick (wiggle)",
+"kind": "contact",
+"pan": 0.1
+},
+{
+"t": 8.9,
+"name": "torque creak 1",
+"kind": "continuous",
+"pan": 0.1
+},
+{
+"t": 9.1,
+"name": "blocked knock 1",
+"kind": "contact",
+"pan": 0.15
+},
+{
+"t": 9.36,
+"name": "torque creak 2",
+"kind": "continuous",
+"pan": 0.1
+},
+{
+"t": 9.55,
+"name": "blocked knock 2",
+"kind": "contact",
+"pan": 0.15
+},
+{
+"t": 9.92,
+"name": "plug springs back to zero",
+"kind": "contact",
+"pan": 0.1
+},
+{
+"t": 10.028,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 10.028,
+"name": "pin1 lift",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 10.028,
+"name": "pin2 lift",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 10.028,
+"name": "pin3 lift",
+"kind": "contact",
+"pan": 0.31
+},
+{
+"t": 10.028,
+"name": "pin4 lift",
+"kind": "contact",
+"pan": 0.37
+},
+{
+"t": 10.125,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 10.132,
+"name": "pin4 lift",
+"kind": "contact",
+"pan": 0.37
+},
+{
+"t": 10.154,
+"name": "pin1 lift",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 10.157,
+"name": "pin0 land",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 10.164,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 10.19,
+"name": "pin1 land",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 10.191,
+"name": "pin1 lift",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 10.193,
+"name": "pin4 land",
+"kind": "contact",
+"pan": 0.37
+},
+{
+"t": 10.197,
+"name": "pin2 lift",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 10.223,
+"name": "pin2 land",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 10.269,
+"name": "pin3 lift",
+"kind": "contact",
+"pan": 0.31
+},
+{
+"t": 10.289,
+"name": "pin3 land",
+"kind": "contact",
+"pan": 0.31
+},
+{
+"t": 10.321,
+"name": "pin0 land",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 10.321,
+"name": "pin1 land",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 10.321,
+"name": "pin2 land",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 10.321,
+"name": "pin3 land",
+"kind": "contact",
+"pan": 0.31
+},
+{
+"t": 10.321,
+"name": "pin3 lift",
+"kind": "contact",
+"pan": 0.31
+},
+{
+"t": 10.322,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 10.322,
+"name": "pin1 lift",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 10.322,
+"name": "pin2 lift",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 10.363,
+"name": "pin4 land",
+"kind": "contact",
+"pan": 0.37
+},
+{
+"t": 10.391,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 10.4,
+"name": "pin0 land",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 10.413,
+"name": "pin1 lift",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 10.424,
+"name": "pin1 land",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 10.48,
+"name": "pin0 land",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 10.48,
+"name": "pin1 land",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 10.48,
+"name": "pin2 land",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 10.481,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 10.481,
+"name": "pin1 lift",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 10.481,
+"name": "pin2 lift",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 10.504,
+"name": "pin3 land",
+"kind": "contact",
+"pan": 0.31
+},
+{
+"t": 10.59,
+"name": "pin0 land",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 10.59,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 10.59,
+"name": "pin1 land",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 10.59,
+"name": "pin1 lift",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 10.611,
+"name": "pin2 land",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 10.692,
+"name": "pin0 land",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 10.693,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 10.714,
+"name": "pin1 land",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 10.827,
+"name": "pin0 land",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 10.969,
+"name": "red key tip leaves keyway",
+"kind": "contact",
+"pan": 0.0
+},
+{
+"t": 10.98,
+"name": "spring 0 rings after reset",
+"kind": "continuous",
+"pan": 0.3
+},
+{
+"t": 11.01,
+"name": "spring 1 rings after reset",
+"kind": "continuous",
+"pan": 0.3
+},
+{
+"t": 11.04,
+"name": "spring 2 rings after reset",
+"kind": "continuous",
+"pan": 0.3
+},
+{
+"t": 11.07,
+"name": "spring 3 rings after reset",
+"kind": "continuous",
+"pan": 0.3
+},
+{
+"t": 11.1,
+"name": "spring 4 rings after reset",
+"kind": "continuous",
+"pan": 0.3
+},
+{
+"t": 11.548,
+"name": "brass key tip meets keyway",
+"kind": "contact",
+"pan": 0.0
+},
+{
+"t": 11.549,
+"name": "brass key slide",
+"kind": "continuous"
+},
+{
+"t": 12.507,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 12.913,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 12.946,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 12.978,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 13.147,
+"name": "pin0 land",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 13.153,
+"name": "pin1 lift",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 13.179,
+"name": "pin0 land",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 13.275,
+"name": "pin0 land",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 13.276,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 13.308,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 13.339,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 13.371,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 13.396,
+"name": "pin0 land",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 13.403,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 13.428,
+"name": "pin0 land",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 13.46,
+"name": "pin0 land",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 13.492,
+"name": "pin0 land",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 13.544,
+"name": "pin1 lift",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 13.576,
+"name": "pin1 lift",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 13.609,
+"name": "pin1 lift",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 13.78,
+"name": "pin1 land",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 13.786,
+"name": "pin2 lift",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 13.814,
+"name": "pin1 land",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 13.914,
+"name": "pin0 land",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 13.914,
+"name": "pin1 land",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 13.915,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 13.915,
+"name": "pin1 lift",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 13.948,
+"name": "pin1 lift",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 13.981,
+"name": "pin1 lift",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 14.011,
+"name": "pin1 lift",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 14.036,
+"name": "pin1 land",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 14.043,
+"name": "pin1 lift",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 14.072,
+"name": "pin1 land",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 14.104,
+"name": "pin1 land",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 14.136,
+"name": "pin1 land",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 14.191,
+"name": "pin2 lift",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 14.222,
+"name": "pin2 lift",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 14.248,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 14.254,
+"name": "pin2 lift",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 14.279,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 14.31,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 14.341,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 14.343,
+"name": "pin0 land",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 14.374,
+"name": "pin0 land",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 14.407,
+"name": "pin0 land",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 14.41,
+"name": "pin2 land",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 14.415,
+"name": "pin3 lift",
+"kind": "contact",
+"pan": 0.31
+},
+{
+"t": 14.437,
+"name": "pin0 land",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 14.443,
+"name": "pin2 land",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 14.531,
+"name": "pin0 land",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 14.531,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 14.531,
+"name": "pin1 land",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 14.531,
+"name": "pin1 lift",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 14.531,
+"name": "pin2 land",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 14.531,
+"name": "pin2 lift",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 14.562,
+"name": "pin2 lift",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 14.595,
+"name": "pin2 lift",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 14.63,
+"name": "pin2 lift",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 14.646,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 14.679,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 14.683,
+"name": "pin2 land",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 14.712,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 14.713,
+"name": "pin2 land",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 14.738,
+"name": "pin0 land",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 14.746,
+"name": "pin2 land",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 14.768,
+"name": "pin0 land",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 14.794,
+"name": "pin3 lift",
+"kind": "contact",
+"pan": 0.31
+},
+{
+"t": 14.801,
+"name": "pin0 land",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 14.828,
+"name": "pin3 lift",
+"kind": "contact",
+"pan": 0.31
+},
+{
+"t": 14.834,
+"name": "pin0 land",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 14.843,
+"name": "pin1 lift",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 14.873,
+"name": "pin1 lift",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 14.904,
+"name": "pin1 lift",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 14.933,
+"name": "pin1 land",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 14.934,
+"name": "pin1 lift",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 14.963,
+"name": "pin1 land",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 14.996,
+"name": "pin1 land",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 14.999,
+"name": "pin3 land",
+"kind": "contact",
+"pan": 0.31
+},
+{
+"t": 15.005,
+"name": "pin4 lift",
+"kind": "contact",
+"pan": 0.37
+},
+{
+"t": 15.027,
+"name": "pin1 land",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 15.032,
+"name": "pin3 land",
+"kind": "contact",
+"pan": 0.31
+},
+{
+"t": 15.119,
+"name": "pin0 land",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 15.119,
+"name": "pin1 land",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 15.119,
+"name": "pin2 land",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 15.119,
+"name": "pin3 land",
+"kind": "contact",
+"pan": 0.31
+},
+{
+"t": 15.12,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 15.12,
+"name": "pin1 lift",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 15.12,
+"name": "pin2 lift",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 15.12,
+"name": "pin3 lift",
+"kind": "contact",
+"pan": 0.31
+},
+{
+"t": 15.153,
+"name": "pin3 lift",
+"kind": "contact",
+"pan": 0.31
+},
+{
+"t": 15.185,
+"name": "pin3 lift",
+"kind": "contact",
+"pan": 0.31
+},
+{
+"t": 15.217,
+"name": "pin3 lift",
+"kind": "contact",
+"pan": 0.31
+},
+{
+"t": 15.235,
+"name": "pin1 lift",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 15.248,
+"name": "pin3 land",
+"kind": "contact",
+"pan": 0.31
+},
+{
+"t": 15.267,
+"name": "pin1 lift",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 15.282,
+"name": "pin3 land",
+"kind": "contact",
+"pan": 0.31
+},
+{
+"t": 15.298,
+"name": "pin1 lift",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 15.313,
+"name": "pin3 land",
+"kind": "contact",
+"pan": 0.31
+},
+{
+"t": 15.33,
+"name": "pin1 land",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 15.361,
+"name": "pin1 land",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 15.379,
+"name": "pin4 lift",
+"kind": "contact",
+"pan": 0.37
+},
+{
+"t": 15.409,
+"name": "pin4 lift",
+"kind": "contact",
+"pan": 0.37
+},
+{
+"t": 15.422,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 15.422,
+"name": "pin2 lift",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 15.455,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 15.455,
+"name": "pin2 lift",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 15.499,
+"name": "pin0 land",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 15.499,
+"name": "pin2 land",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 15.532,
+"name": "pin0 land",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 15.532,
+"name": "pin2 land",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 15.546,
+"name": "pin4 land",
+"kind": "contact",
+"pan": 0.37
+},
+{
+"t": 15.563,
+"name": "pin0 land",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 15.563,
+"name": "pin2 land",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 15.579,
+"name": "pin4 land",
+"kind": "contact",
+"pan": 0.37
+},
+{
+"t": 15.678,
+"name": "pin0 land",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 15.678,
+"name": "pin1 land",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 15.678,
+"name": "pin2 land",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 15.678,
+"name": "pin3 land",
+"kind": "contact",
+"pan": 0.31
+},
+{
+"t": 15.678,
+"name": "pin4 land",
+"kind": "contact",
+"pan": 0.37
+},
+{
+"t": 15.7,
+"name": "brass key seats",
+"kind": "contact",
+"pan": 0.05
+},
+{
+"t": 15.712,
+"name": "five splits align at the shear line",
+"kind": "contact",
+"pan": 0.22
+},
+{
+"t": 16.2,
+"name": "plug rotation (out and back)",
+"kind": "continuous"
+},
+{
+"t": 17.316,
+"name": "driver 0 onto plug surface",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 17.32,
+"name": "driver 1 onto plug surface",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 17.324,
+"name": "driver 2 onto plug surface",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 17.328,
+"name": "driver 3 onto plug surface",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 17.332,
+"name": "driver 4 onto plug surface",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 19.198,
+"name": "cam lobe meets bolt",
+"kind": "contact",
+"pan": -0.05
+},
+{
+"t": 19.198,
+"name": "latch spring compresses",
+"kind": "continuous",
+"pan": -0.1
+},
+{
+"t": 20.3111,
+"name": "shackle springs open (hits stop +0.085 s)",
+"kind": "contact",
+"pan": -0.05
+},
+{
+"t": 20.3311,
+"name": "heel spring extends",
+"kind": "continuous",
+"pan": -0.25
+},
+{
+"t": 20.3961,
+"name": "shackle hits heel stop",
+"kind": "contact"
+},
+{
+"t": 20.7,
+"name": "plug reaches 90 deg stop",
+"kind": "contact",
+"pan": 0.0
+},
+{
+"t": 21.887,
+"name": "bolt springs forward",
+"kind": "contact",
+"pan": -0.1
+},
+{
+"t": 22.275,
+"name": "driver 0 back over its chamber",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 22.28,
+"name": "driver 1 back over its chamber",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 22.285,
+"name": "driver 2 back over its chamber",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 22.29,
+"name": "driver 3 back over its chamber",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 22.295,
+"name": "driver 4 back over its chamber",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 22.5,
+"name": "plug back at zero",
+"kind": "contact",
+"pan": 0.0
+},
+{
+"t": 22.644,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 22.644,
+"name": "pin1 lift",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 22.644,
+"name": "pin2 lift",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 22.644,
+"name": "pin3 lift",
+"kind": "contact",
+"pan": 0.31
+},
+{
+"t": 22.644,
+"name": "pin4 lift",
+"kind": "contact",
+"pan": 0.37
+},
+{
+"t": 22.736,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 22.736,
+"name": "pin2 lift",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 22.741,
+"name": "pin4 lift",
+"kind": "contact",
+"pan": 0.37
+},
+{
+"t": 22.766,
+"name": "pin0 land",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 22.766,
+"name": "pin2 land",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 22.767,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 22.767,
+"name": "pin2 lift",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 22.802,
+"name": "pin4 land",
+"kind": "contact",
+"pan": 0.37
+},
+{
+"t": 22.838,
+"name": "pin1 lift",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 22.86,
+"name": "pin1 land",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 22.868,
+"name": "pin3 lift",
+"kind": "contact",
+"pan": 0.31
+},
+{
+"t": 22.923,
+"name": "pin0 land",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 22.923,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 22.923,
+"name": "pin1 land",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 22.923,
+"name": "pin1 lift",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 22.923,
+"name": "pin2 land",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 22.923,
+"name": "pin2 lift",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 22.923,
+"name": "pin3 land",
+"kind": "contact",
+"pan": 0.31
+},
+{
+"t": 22.923,
+"name": "pin3 lift",
+"kind": "contact",
+"pan": 0.31
+},
+{
+"t": 22.966,
+"name": "pin4 land",
+"kind": "contact",
+"pan": 0.37
+},
+{
+"t": 22.974,
+"name": "pin3 lift",
+"kind": "contact",
+"pan": 0.31
+},
+{
+"t": 22.977,
+"name": "pin1 lift",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 23.051,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 23.094,
+"name": "pin2 land",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 23.122,
+"name": "pin0 land",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 23.122,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 23.122,
+"name": "pin1 land",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 23.122,
+"name": "pin1 lift",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 23.122,
+"name": "pin2 lift",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 23.155,
+"name": "pin3 land",
+"kind": "contact",
+"pan": 0.31
+},
+{
+"t": 23.165,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 23.173,
+"name": "pin0 land",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 23.239,
+"name": "pin1 lift",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 23.249,
+"name": "pin1 land",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 23.279,
+"name": "pin0 land",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 23.279,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 23.279,
+"name": "pin1 land",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 23.279,
+"name": "pin1 lift",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 23.309,
+"name": "pin2 land",
+"kind": "contact",
+"pan": 0.25
+},
+{
+"t": 23.392,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 23.399,
+"name": "pin0 land",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 23.431,
+"name": "pin0 land",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 23.432,
+"name": "pin0 lift",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 23.464,
+"name": "pin1 land",
+"kind": "contact",
+"pan": 0.19
+},
+{
+"t": 23.656,
+"name": "pin0 land",
+"kind": "contact",
+"pan": 0.13
+},
+{
+"t": 23.903,
+"name": "brass key tip leaves keyway",
+"kind": "contact",
+"pan": 0.0
+},
+{
+"t": 24.15,
+"name": "covers slide back, seat at 24.95",
+"kind": "continuous",
+"pan": 0.0
+},
+{
+"t": 24.25,
+"name": "housing turns solid",
+"kind": "accent",
+"pan": 0.0
+},
+{
+"t": 24.96,
+"name": "open shackle swings on its heel leg",
+"kind": "continuous"
+},
+{
+"t": 25.22,
+"name": "open shackle clinks in its bore",
+"kind": "contact",
+"pan": -0.15
+},
+{
+"t": 25.6,
+"name": "open shackle clinks in its bore",
+"kind": "contact",
+"pan": -0.15
+},
+{
+"t": 26.0,
+"name": "open shackle clinks in its bore",
+"kind": "contact",
+"pan": -0.15
+},
+{
+"t": 26.4,
+"name": "open shackle clinks in its bore",
+"kind": "contact",
+"pan": -0.15
+},
+{
+"t": 26.8,
+"name": "open shackle clinks in its bore",
+"kind": "contact",
+"pan": -0.15
+},
+{
+"t": 27.25,
+"name": "thumb touches shackle",
+"kind": "contact",
+"pan": -0.05
+},
+{
+"t": 27.25,
+"name": "shackle slides down",
+"kind": "continuous",
+"pan": -0.05
+},
+{
+"t": 27.33,
+"name": "toe re-enters its bore",
+"kind": "contact",
+"pan": -0.1
+},
+{
+"t": 27.5,
+"name": "toe cams the bolt back",
+"kind": "continuous",
+"pan": 0.05
+},
+{
+"t": 27.8,
+"name": "latch snaps into the notch: locked",
+"kind": "contact",
+"pan": 0.0
+}
+]
